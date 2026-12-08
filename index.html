@@ -6,20 +6,21 @@
 <title>Time Game Prototype</title>
 <meta name="claude:search" content="A playable prototype of a text-based time-travel roguelike. Pick a strategy, start at the first life on Earth and bet your way through history and into the far future, steering five visible world stats to carry humanity as far as it can go. Animated glitchy ASCII scenes, a map of your journey, and a survival ladder from first life to the galaxy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/departure-mono@5.2.2/index.css" rel="stylesheet">
 <style>
 /* VOICE occasion: a quiet, eerie game, read in the dark
-   IDEA an old terminal at the edge of time, looking back down the timeline
-   PICTURE a live ASCII scene of the current moment, torn by glitches on every jump
-   COLOUR near-black ground, pale ink, sea-glass green for life, coral for danger, lilac for the entity
-   TYPE IBM Plex Mono for scenes, stats and numbers + IBM Plex Sans for story text
+   IDEA Night Signal: a black screen at the edge of time; each era of history lights it in its own colour
+   PICTURE a live line-drawn ASCII scene of the current moment, torn by glitches on every jump
+   COLOUR black ground, pale grey ink; one accent per era (--a) for art and highlights; red only for loss and the end
+   TYPE Departure Mono (pixel) for scenes, titles, stats and numbers + Atkinson Hyperlegible Next for story text
    LAYOUT laptop: scene, stats and story left, ladder and map right; phone: bar, scene, stats, story, choices, map */
-:root{color-scheme:dark;--bg:#080b11;--panel:#0e131c;--line:#1f2836;--ink:#dde2ea;--dim:#8a95a5;--life:#8fd6c0;--hot:#ff7a66;--cold:#86b6ff;--ent:#bca9ff;--faint:#3c4656}
+:root{color-scheme:dark;--a:#e8e6df;--bg:#070707;--panel:#0f0f0e;--line:#2e2d2a;--ink:#e8e6df;--dim:#a3a19a;--life:var(--a);--hot:#ff4b3a;--cold:var(--a);--ent:#c9c6bd;--faint:#7a7873;--fire:#ff7a45;--water:#6fb3ff}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible Next",system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit}
-#bar{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:10px max(16px,3vw);border-bottom:1px solid var(--line);font:14px/1.3 "IBM Plex Mono",monospace;background:var(--bg);position:sticky;top:0;z-index:5}
+#bar{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:10px max(16px,3vw);border-bottom:1px solid var(--line);font:14px/1.3 "Departure Mono",monospace;background:var(--bg);position:sticky;top:0;z-index:5}
 #yr{font-weight:600;white-space:nowrap}
 #era{color:var(--dim)}
 .clk{position:relative;white-space:nowrap;cursor:help;outline:none;color:var(--ink)}
@@ -27,7 +28,7 @@ button{font:inherit;color:inherit}
 .clk.near b{color:var(--hot)}
 .clk.tick{animation:tick .5s steps(2) 3}
 @keyframes tick{50%{color:var(--hot);opacity:.4}}
-.clk .tip{display:none;position:absolute;left:0;top:calc(100% + 8px);z-index:7;background:var(--panel);border:1px solid var(--dim);padding:9px 11px;border-radius:5px;width:min(260px,80vw);font:14px/1.45 "IBM Plex Sans",sans-serif;color:var(--ink);white-space:normal}
+.clk .tip{display:none;position:absolute;left:0;top:calc(100% + 8px);z-index:7;background:var(--panel);border:1px solid var(--dim);padding:9px 11px;border-radius:2px;width:min(260px,80vw);font:14px/1.45 "Atkinson Hyperlegible Next",sans-serif;color:var(--ink);white-space:normal}
 .clk:hover .tip,.clk:focus .tip{display:block}
 #res{display:flex;gap:14px;margin-left:auto;white-space:nowrap}
 #res b{font-weight:600;color:var(--cold)}
@@ -36,98 +37,100 @@ button{font:inherit;color:inherit}
 #peekBtn[hidden]{display:none}
 #main{display:grid;grid-template-columns:minmax(0,1fr) 300px;max-width:1240px;margin:0 auto}
 #stage{padding:16px max(16px,3vw) 32px;border-right:1px solid var(--line)}
-#scene{margin:0;font:13px/1.18 "IBM Plex Mono",monospace;color:var(--faint);background:#05070b;border:1px solid var(--line);border-radius:6px;padding:10px 8px;overflow:hidden;white-space:pre;min-height:230px;user-select:none}
+#scene{margin:0;font:13px/1.15 "Departure Mono",monospace;color:color-mix(in srgb,var(--a) 60%,#6e6c67);background:transparent;border:0;border-bottom:1px solid var(--line);padding:10px 0;overflow:hidden;white-space:pre;min-height:230px;user-select:none}
 #scene.tear{animation:tear .12s steps(2) 6}
 @keyframes tear{0%{transform:translateX(-3px) skewX(-2deg)}100%{transform:translateX(3px) skewX(2deg)}}
-.c1{color:var(--life)}.c2{color:var(--hot)}.c3{color:var(--cold)}.c4{color:var(--ent)}.c5{color:#566173}.c6{color:var(--ink)}
-#stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:10px;font:13px "IBM Plex Mono",monospace}
+.c1{color:var(--a)}.c2{color:var(--fire)}.c3{color:var(--water)}.c4{color:var(--ent)}.c5{color:color-mix(in srgb,var(--a) 35%,#6e6c67)}.c6{color:#f4f1ea}
+#stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:10px;font:13px "Departure Mono",monospace}
 #stats[hidden]{display:none}
 .st{position:relative;cursor:help;outline:none;border-radius:3px}
 .st:focus-visible{box-shadow:0 0 0 2px var(--cold)}
-.st .tip{display:none;position:absolute;left:0;top:calc(100% + 6px);z-index:6;background:var(--panel);border:1px solid var(--dim);padding:9px 11px;border-radius:5px;width:min(240px,80vw);font:14px/1.45 "IBM Plex Sans",sans-serif;color:var(--ink)}
+.st .tip{display:none;position:absolute;left:0;top:calc(100% + 6px);z-index:6;background:var(--panel);border:1px solid var(--dim);padding:9px 11px;border-radius:2px;width:min(240px,80vw);font:14px/1.45 "Atkinson Hyperlegible Next",sans-serif;color:var(--ink)}
 .st .tip b{display:block;margin-bottom:2px}
 .st:nth-child(n+4) .tip{left:auto;right:0}
 .st:hover .tip,.st:focus .tip{display:block}
 .zone{display:grid;grid-template-columns:repeat(20,1fr);gap:1px;width:100px;margin:6px 0 0 auto}
-.zone i{height:6px;background:#3a4454}.zone i.w{background:var(--life)}.zone i.k{background:var(--hot)}
-.dice{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin:14px 0 6px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px}
-.die{margin:0;font:600 18px/1.15 "IBM Plex Mono",monospace;color:var(--ink)}
+.zone i{height:6px;background:var(--line)}.zone i.w{background:var(--life)}.zone i.k{background:var(--hot)}
+.dice{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin:14px 0 6px;background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:14px}
+.die{margin:0;font:600 18px/1.15 "Departure Mono",monospace;color:var(--ink)}
 .die.w{color:var(--life)}.die.k{color:var(--hot)}.die.n{color:var(--dim)}
 .strip{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:2px}
-.strip i{font:11px/1 "IBM Plex Mono",monospace;font-style:normal;text-align:center;padding:6px 0;border-radius:2px;background:#2a3240;color:var(--dim)}
+.strip i{font:11px/1 "Departure Mono",monospace;font-style:normal;text-align:center;padding:6px 0;border-radius:0;background:#1c1b19;color:var(--dim)}
 .strip i.w{background:color-mix(in srgb,var(--life) 30%,transparent);color:var(--ink)}
 .strip i.k{background:color-mix(in srgb,var(--hot) 30%,transparent);color:var(--ink)}
 .strip i.on{outline:2px solid var(--ink);color:var(--bg);background:var(--ink)}
 .dl2{margin:8px 0 0;font-size:14px;color:var(--dim)}
-.coinbox{display:flex;gap:14px;align-items:center;margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
-.coin{font:600 22px/1 "IBM Plex Mono",monospace;color:var(--ent);white-space:pre;min-width:5ch;text-align:center}
+.coinbox{display:flex;gap:14px;align-items:center;margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:12px 14px}
+.coin{font:600 22px/1 "Departure Mono",monospace;color:var(--ent);white-space:pre;min-width:5ch;text-align:center}
 @media(max-width:600px){.strip i{font-size:0;padding:5px 0}.dice{grid-template-columns:minmax(0,1fr)}.die{font-size:15px}}
 .st .l{display:flex;justify-content:space-between;color:var(--dim)}
 .st .l b{color:var(--ink);font-weight:600}
 .st .m{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;margin-top:4px}
 .st .m i{height:8px;background:var(--line);border-radius:1px}
-.st .m i.on{background:var(--life)}
+.st .m i.on{background:var(--ink)}
 .st.low .m i.on{background:var(--hot)}
 .st.low .l b{color:var(--hot)}
 .st .dl{font-weight:600;margin-left:4px}
 .st .dl.up{color:var(--life)}.st .dl.dn{color:var(--hot)}
 #panel{padding-top:18px;max-width:72ch}
-h1,h2{font-weight:600;line-height:1.1;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
-h1{font-size:clamp(28px,4vw,40px)}
-h2{font-size:22px;margin-top:22px}
-.story{font-size:17px;min-height:1.5em;margin:0 0 8px}
+h1,h2{font-family:"Departure Mono",monospace;font-weight:400;line-height:1.1;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+h1{font-size:clamp(26px,3.6vw,33px)}
+h2{font-size:22px;margin-top:24px}
+.story{font-size:18px;min-height:1.5em;margin:0 0 8px}
 .why{color:var(--dim);margin:0 0 6px}
 .why b{color:var(--ink);font-weight:500}
 .clue{color:var(--dim);font-style:italic;margin:6px 0 0}
-.aside{color:var(--ent);font:14px/1.5 "IBM Plex Mono",monospace;margin:14px 0 0}
-.warn{color:var(--hot);font:14px "IBM Plex Mono",monospace;margin:0 0 8px}
+.aside{color:var(--ent);font:14px/1.5 "Departure Mono",monospace;margin:14px 0 0}
+.warn{color:var(--hot);font:14px "Departure Mono",monospace;margin:0 0 8px}
 .muted{color:var(--dim);font-size:14px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
-.tag{font:12px/1 "IBM Plex Mono",monospace;padding:5px 8px;border-radius:3px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+.tag{font:12px/1 "Departure Mono",monospace;padding:5px 8px;border-radius:3px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
 .tag.w-filter{border-color:var(--hot);color:var(--hot)}
-.tag.w-calamity{border-color:#a5694f;color:#e3a48a}
+.tag.w-calamity{border-color:var(--fire);color:var(--fire)}
 .tag.w-turn{border-color:var(--cold);color:var(--cold)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .choices{display:grid;gap:10px;margin-top:16px}
-.ch{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;cursor:pointer;transition:border-color .15s}
+.ch{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:12px 14px;cursor:pointer;transition:border-color .15s}
 .ch:hover,.ch:focus-visible{border-color:var(--life);outline:none}
-.ch .t{font-weight:500;font-size:17px}
-.ch .fx{font:13px/1.5 "IBM Plex Mono",monospace;color:var(--dim)}
+.ch .t{font-weight:600;font-size:17px}
+.ch .fx:nth-child(2)::before{content:'\2713  ';color:var(--ink)}
+.ch .fx:nth-child(3)::before{content:'\2717  ';color:var(--hot)}
+.ch .fx{font:13px/1.5 "Departure Mono",monospace;color:var(--dim)}
 .ch .fx .up{color:var(--life)}.ch .fx .dn{color:var(--hot)}
 .ch .pc{grid-row:1/4;grid-column:2;text-align:right}
-.ch .p{display:block;font:600 28px/1 "IBM Plex Mono",monospace;color:var(--life);white-space:nowrap}
-.ch .b{display:block;font:12px "IBM Plex Mono",monospace;color:var(--hot);margin-top:4px;white-space:nowrap}
-.ch .bd{font:12px/1.5 "IBM Plex Mono",monospace;color:var(--faint)}
+.ch .p{display:block;font:400 33px/1 "Departure Mono",monospace;color:var(--life);white-space:nowrap}
+.ch .b{display:block;font:12px "Departure Mono",monospace;color:var(--hot);margin-top:4px;white-space:nowrap}
+.ch .bd{font:12px/1.5 "Departure Mono",monospace;color:var(--faint)}
 .ch:hover .bd,.ch:focus-visible .bd{color:var(--dim)}
-.btn{background:var(--ink);color:var(--bg);border:0;border-radius:5px;padding:11px 18px;min-height:44px;font-weight:600;cursor:pointer}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:2px;padding:11px 18px;min-height:44px;font-weight:600;cursor:pointer}
 .btn:hover,.btn:focus-visible{background:var(--life);outline:none}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn.ghost:hover,.btn.ghost:focus-visible{border-color:var(--ink)}
 .btn[disabled]{opacity:.4;cursor:not-allowed}
-.result{font:600 clamp(26px,4vw,36px) "IBM Plex Mono",monospace;margin:6px 0;letter-spacing:-.01em}
+.result{font:400 clamp(26px,4vw,36px) "Departure Mono",monospace;margin:6px 0;letter-spacing:-.01em}
 .good{color:var(--life)}.bad{color:var(--hot)}.flat{color:var(--dim)}
 .log{margin:12px 0 0;padding:8px 12px;border-left:2px solid var(--line);color:var(--dim);font-size:14px}
 .log p{margin:2px 0}
 .strats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0 18px}
-.sg{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;cursor:pointer;min-height:120px}
+.sg{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:12px 14px;cursor:pointer;min-height:120px}
 .sg:hover,.sg:focus-visible{border-color:var(--dim);outline:none}
 .sg.on{border-color:var(--life);box-shadow:inset 3px 0 0 var(--life)}
 .sg b{display:block;font-size:17px;font-weight:600;margin-bottom:4px}
 .sg span{display:block;color:var(--dim);font-size:14px}
-.sg small{display:block;margin-top:6px;font:12px "IBM Plex Mono",monospace;color:var(--cold)}
+.sg small{display:block;margin-top:6px;font:12px "Departure Mono",monospace;color:var(--cold)}
 .sg[disabled]{cursor:not-allowed;opacity:.5}
 .trail{display:grid;gap:8px;margin-top:12px}
-.tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 14px;min-height:56px;cursor:pointer}
+.tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:10px 14px;min-height:56px;cursor:pointer}
 .tr:hover,.tr:focus-visible{border-color:var(--cold);outline:none}
-.tr .d{font:12px "IBM Plex Mono",monospace;color:var(--cold);white-space:nowrap}
+.tr .d{font:12px "Departure Mono",monospace;color:var(--cold);white-space:nowrap}
 .tr .y{color:var(--dim);font-size:14px;display:block}
 .tr .y .x{color:var(--hot)}
-.tr .c{font:600 15px "IBM Plex Mono",monospace;white-space:nowrap}
+.tr .c{font:600 15px "Departure Mono",monospace;white-space:nowrap}
 .tr[disabled]{opacity:.4;cursor:not-allowed}
 .atlas{margin-top:26px;border-top:1px solid var(--line);padding-top:6px}
 .atlas li{margin:4px 0;font-size:14px;color:var(--dim)}
 .atlas li b{color:var(--ink);font-weight:500}
-#side{padding:16px 14px 32px;font:13px/1.35 "IBM Plex Mono",monospace}
+#side{padding:16px 14px 32px;font:13px/1.35 "Departure Mono",monospace}
 .sh{color:var(--dim);margin:0 0 8px}
 .ladder{margin:0 0 18px;padding:0;list-style:none}
 .ladder li{display:flex;gap:8px;padding:2px 0;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -135,7 +138,7 @@ h2{font-size:22px;margin-top:22px}
 .ladder li.best{color:var(--dim)}
 .ladder li.got.now{color:var(--ink)}
 .band{padding:6px 8px 8px;border-radius:4px;margin-bottom:2px}
-.band:nth-child(odd){background:#0c1119}
+.band{border-left:1px solid color-mix(in srgb,var(--a) 45%,transparent);border-radius:0;padding-left:12px}
 .band .bn{color:var(--dim);font-size:12px;margin-bottom:2px}
 .node{display:flex;gap:6px;white-space:nowrap;overflow:hidden}
 .node span:last-child{overflow:hidden;text-overflow:ellipsis}
@@ -144,27 +147,41 @@ h2{font-size:22px;margin-top:22px}
 .node.opt:hover,.node.opt:focus-visible{color:var(--ink);outline:none}
 .node .g{color:var(--life)}.node .x{color:var(--hot)}
 .key{color:var(--faint);font-size:12px;margin-top:12px}
-.now{background:#0c1119;border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin-bottom:18px}
-#mini{margin:0 0 8px;font:13px/1.15 "IBM Plex Mono",monospace;color:var(--faint);overflow:hidden}
+.now{--ink:#151412;--dim:#57544d;--line:#cfc9bc;--faint:#6e6a60;--panel:#e2ddd0;background:#ece8dd;color:var(--ink);border:0;border-radius:2px;padding:10px 12px 12px;margin-bottom:18px;position:relative}
+.now::after{content:'2026';position:absolute;top:-10px;right:-6px;transform:rotate(6deg);width:34px;height:38px;display:grid;place-items:center;background:#f4b8b0;color:#8a2a20;font:11px "Departure Mono",monospace;outline:2px dashed #f4b8b0;outline-offset:2px}
+.now .sh{padding-right:36px}
+.now .c1,.now .c6{color:#151412}.now .c3{color:#1d4ed8}.now .c5{color:#8a867c}.now .c2{color:#b3261e}
+#mini{margin:0 0 8px;font:13px/1.15 "Departure Mono",monospace;color:#6e6a60;overflow:hidden}
+#ticker{display:flex;align-items:center;gap:8px;margin:6px 0 8px;padding:4px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);cursor:pointer;font:12px "Departure Mono",monospace;overflow:hidden}
+#ticker[hidden]{display:none}
+.tk-l{flex:none;padding:1px 5px;background:var(--ticker-label,#c94a3a);color:#fff;font-weight:700;letter-spacing:.06em}
+.tk-w{flex:1;overflow:hidden;white-space:nowrap;position:relative}
+.tk-t{display:inline-block;white-space:nowrap}
+.tk-t.run{padding-left:100%;animation:tk var(--tkd,12s) linear var(--tkn,2) forwards}
+.tk-t.still{overflow:hidden;text-overflow:ellipsis;max-width:100%;display:block;white-space:normal;animation:tkin .4s ease}
+.tk-new{color:var(--ink);font-weight:600}
+@keyframes tk{to{transform:translateX(-100%)}}
+@keyframes tkin{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.tk-t.run{animation:none;padding-left:0;white-space:normal}}
 #news .news{border-top:0;margin-top:0;padding-top:0}
 #news .news+.news{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
 #news .news p{font-size:13px;line-height:1.4}
-:root{--title-ink:#dde2ea;--title-dim:#566173;--title-a:#8fd6c0;--title-b:#ff7a66;--title-c:#86b6ff}
+:root{--title-ink:#e8e6df;--title-dim:#5a5955;--title-a:#ffd166;--title-b:#ff8a1f;--title-c:#7fe0d4}
 #title{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;grid-template-rows:minmax(0,1fr) auto;cursor:pointer;overflow:hidden}
 #title[hidden]{display:none}
-#tart{margin:0;font:12px/1.1 "IBM Plex Mono",monospace;color:var(--title-dim);white-space:pre;overflow:hidden;align-self:stretch;padding:10px}
+#tart{margin:0;font:12px/1.1 "Departure Mono",monospace;color:var(--title-dim);white-space:pre;overflow:hidden;align-self:stretch;padding:10px}
 #tart .a{color:var(--title-a)}#tart .b{color:var(--title-b)}#tart .c{color:var(--title-c)}#tart .i{color:var(--title-ink)}
 #tbox{position:absolute;left:0;right:0;top:12%;text-align:center;pointer-events:none;padding:0 16px}
-#tbox h1{font:600 clamp(40px,8vw,96px)/1 "IBM Plex Mono",monospace;letter-spacing:-.03em;margin:0;color:var(--title-ink);text-shadow:0 0 18px var(--bg),0 0 4px var(--bg)}
+#tbox h1{font:400 clamp(40px,8vw,99px)/1 "Departure Mono",monospace;letter-spacing:-.03em;margin:0;color:var(--title-ink);text-shadow:0 0 18px var(--bg),0 0 4px var(--bg)}
 #tbox p{margin:12px 0 0;color:var(--dim);font-size:clamp(15px,2vw,18px);text-shadow:0 0 10px var(--bg)}
-#tpress{padding:18px 16px 26px;text-align:center;font:600 16px "IBM Plex Mono",monospace;color:var(--title-ink);animation:blink 1.2s steps(2) infinite}
+#tpress{padding:18px 16px 26px;text-align:center;font:600 16px "Departure Mono",monospace;color:var(--title-ink);animation:blink 1.2s steps(2) infinite}
 @keyframes blink{50%{opacity:.25}}
 @media(prefers-reduced-motion:reduce){#tpress{animation:none}}
 #peek{position:fixed;inset:0;background:rgba(3,5,8,.82);display:grid;place-items:center;padding:16px;z-index:10}
 #peek[hidden]{display:none}
-.pk{background:var(--panel);border:1px solid var(--ent);border-radius:8px;padding:20px;width:min(560px,100%);max-height:90vh;overflow:auto}
+.pk{background:var(--panel);border:1px solid var(--ent);border-radius:2px;padding:20px;width:min(560px,100%);max-height:90vh;overflow:auto}
 .news{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
-.news p{margin:4px 0;font-family:"IBM Plex Mono",monospace;font-size:14px}
+.news p{margin:4px 0;font-family:"Departure Mono",monospace;font-size:14px}
 footer{max-width:1240px;margin:0 auto;padding:12px max(16px,3vw) 24px;color:var(--faint);font-size:13px;border-top:1px solid var(--line)}
 @media(max-width:820px){#main{grid-template-columns:minmax(0,1fr)}#stage{border-right:0}#side{border-top:1px solid var(--line);padding-inline:max(16px,3vw)}}
 @media(max-width:600px){#scene{font-size:11px;min-height:190px}#stats{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;font-size:11px}.st .l{flex-direction:column}#res{margin-left:0}.ch .p{font-size:22px}.ch{grid-template-columns:minmax(0,1fr) auto}}
@@ -181,13 +198,13 @@ footer{max-width:1240px;margin:0 auto;padding:12px max(16px,3vw) 24px;color:var(
     <div id="panel" aria-live="polite"></div>
   </section>
   <aside id="side" aria-label="Survival ladder and your journey">
-    <div class="now"><p class="sh">2026, in this timeline</p><pre id="mini" aria-hidden="true"></pre><div id="news"></div></div><p class="sh">How far humanity got</p><ol class="ladder" id="ladder"></ol>
+    <div class="now"><p class="sh">2026, in this timeline</p><pre id="mini" aria-hidden="true"></pre><div id="ticker" role="button" tabindex="0" title="Tap to replay the news" hidden><span class="tk-l">NEWS</span><div class="tk-w"><span class="tk-t" id="tkt"></span></div></div><div id="news"></div></div><p class="sh">How far humanity got</p><ol class="ladder" id="ladder"></ol>
     <p class="sh">Your journey</p><div id="map"></div>
     <p class="key">o small moment &nbsp;O big moment &nbsp;# disaster you can only soften &nbsp;X could end humanity</p>
   </aside>
 </main>
 <div id="peek" hidden role="dialog" aria-label="Look at 2026"></div>
-<footer>Prototype v0.8. Every event, chance, cost and stat change here is a placeholder to tune in playtesting.</footer>
+<footer>Prototype v0.9 (new look: Night Signal). Every event, chance, cost and stat change here is a placeholder to tune in playtesting.</footer>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -554,7 +571,8 @@ const panel=$('#panel');
 const wait=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
 function typeOut(el,text,slow){return new Promise(res=>{if(RM||!text){el.textContent=text;res();return}let i=0,stop=false;const sp=slow?40:9;const skip=()=>{stop=true};panel.addEventListener('click',skip,{once:true});(function step(){if(stop||!el.isConnected){el.textContent=text;res();return}i++;el.textContent=text.slice(0,i);if(i>=text.length){panel.removeEventListener('click',skip);res();return}setTimeout(step,slow&&text[i-1]==='.'?550:sp)})()})}
 const isTele=()=>{const y=curY();return S.cur&&y>=1700&&y<1946};
-function bar(y,label){$('#yr').textContent=y==null?'The end of time':fmtY(y);$('#era').textContent=label||'';const on=S.scr!=='start';$('#res').innerHTML=on?(isTele()?`<span>ENERGY <b>${S.drift}</b> STOP</span>`:`<span>Energy: <b>${S.drift}</b></span>`):'';const ck=$('#clk');if(S.scr==='death'){ck.hidden=false;ck.className='clk near';ck.innerHTML='Doomsday clock: <b>midnight</b>'}else if(on&&S.strat){const s=clockSecs();const prev=S.clock;ck.hidden=false;ck.className='clk'+(s<120?' near':'')+(prev&&s<prev&&!RM?' tick':'');ck.innerHTML=`Doomsday clock: <b>${clockText(s)}</b><span class="tip"><b>Doomsday clock</b><br>How close humanity is to ending. It moves toward midnight when your weakest stats fall, or when a moment that could end humanity is coming up. It moves away when things get better.</span>`;S.clockPrev=prev;S.clock=s}else ck.hidden=true;const pb=$('#peekBtn');pb.hidden=true;pb.textContent=S.fp.includes('Latin everywhere')||S.fp.includes('Rome never fell')?'Look at 2026 · specta':'Look at 2026'}
+const ACC={'Early life':'#7fe0d4','First humans':'#ff8a1f','First farms':'#b7d66b','Ancient world':'#f1c27a','Middle Ages':'#c9a2ff','Industrial age':'#e9d24a','Cold War and after':'#8fd0ff','The Present':'#f4f1ea','Near future':'#5ce0a0','AI age':'#ff7ad9','Space age':'#cfd8ff','Beyond humans':'#b4f06a','Far future':'#ffb3c7'};
+function bar(y,label){document.documentElement.style.setProperty('--a',S.scr==='death'?'#ff4b3a':ACC[label]||'#e8e6df');$('#yr').textContent=y==null?'The end of time':fmtY(y);$('#era').textContent=label||'';const on=S.scr!=='start';$('#res').innerHTML=on?(isTele()?`<span>ENERGY <b>${S.drift}</b> STOP</span>`:`<span>Energy: <b>${S.drift}</b></span>`):'';const ck=$('#clk');if(S.scr==='death'){ck.hidden=false;ck.className='clk near';ck.innerHTML='Doomsday clock: <b>midnight</b>'}else if(on&&S.strat){const s=clockSecs();const prev=S.clock;ck.hidden=false;ck.className='clk'+(s<120?' near':'')+(prev&&s<prev&&!RM?' tick':'');ck.innerHTML=`Doomsday clock: <b>${clockText(s)}</b><span class="tip"><b>Doomsday clock</b><br>How close humanity is to ending. It moves toward midnight when your weakest stats fall, or when a moment that could end humanity is coming up. It moves away when things get better.</span>`;S.clockPrev=prev;S.clock=s}else ck.hidden=true;const pb=$('#peekBtn');pb.hidden=true;pb.textContent=S.fp.includes('Latin everywhere')||S.fp.includes('Rome never fell')?'Look at 2026 · specta':'Look at 2026'}
 const ly=y=>y<2026?-Math.log10(2027-y):Math.log10(y-2025);
 const unly=v=>v<0?2027-Math.pow(10,-v):2025+Math.pow(10,v);
 function odometer(a,b,ms=1000){return new Promise(r=>{if(RM||a==null){r();return}const la=ly(a),lb=ly(b),st=performance.now();(function f(){const k=Math.min(1,(performance.now()-st)/ms),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;$('#yr').textContent=fmtY(Math.round(unly(la+(lb-la)*e)));if(k<1)requestAnimationFrame(f);else r()})()})}
@@ -609,7 +627,12 @@ function renderDeath(){scrollTo(0,0);S.scr='death';const R=finish();setScene('vo
 function renderEnd(){scrollTo(0,0);S.scr='end';const R=finish();setScene(S.galaxy?'ships':'void');bar(null,'');refresh();panel.innerHTML=`<p class="result ${S.galaxy?'good':'flat'}">${S.galaxy?'The top of the ladder':'Among the stars'}</p><h1>${S.galaxy?'Across the galaxy':'Scattered worlds'}</h1><p class="story">${esc(R.end)}</p>${summary(R)}`}
 
 /* ---------- peek ---------- */
-function renderNow(){if(RM)drawMini(1);if(S.scr==='start'||!S.strat){$('#news').innerHTML='<p class="muted">Starts when you begin a run.</p>';return}const d=S.st,news=[];if(S.fp.includes('Neanderthals survived')||S.fp.includes('Denisovans survived'))news.push('Cousin turnout hits a record in the city elections.');if(S.fp.includes('Rome never fell')||S.fp.includes('Latin everywhere'))news.push('Senatus votes on the budget today.');if(S.fp.includes('Tame dinosaurs'))news.push('Raptor stables closed for the holidays.');if(S.fp.includes('Five-eyed animals'))news.push('New glasses for five-eyed pets, in five sizes.');const dl=[['life',d.life,'Wolves back in the suburbs, again.','Third heat record this year.'],['peace',d.peace,'No wars this year, a first on record.','Border guns fire for a fifth night.'],['tech',d.tech,'Lab says its machine wrote its own successor.','Radio is still the fastest news in most places.'],['fair',d.fair,'Free school and clinics now in every country.','Four companies now own most homes.'],['reach',d.reach,'Moon crew rotates on schedule.','Space agency budget cut again.']].sort((a,b)=>Math.abs(b[1]-3)-Math.abs(a[1]-3));dl.slice(0,2).forEach(x=>{if(x[1]>=5)news.push(x[2]);else if(x[1]<=1)news.push(x[3])});if(!news.length)news.push('A crowded, warm, noisy world. Nothing unusual.');const next=avail().find(e=>e.y>curY()&&e.w==='filter'&&!S.done.includes(e.id)&&!S.skip.includes(e.id));const weak=TR().slice().sort((a,b)=>S.st[a]-S.st[b])[0];$('#news').innerHTML=`<div class="news">${news.map(n=>`<p>${esc(n)}</p>`).join('')}</div><div class="news"><p class="muted" style="font-family:inherit">Weakest stat: <b>${SN[weak]} ${S.st[weak]}</b>.${next?` Next moment that could end humanity: <b>${esc(next.n)}</b>, ${esc(fmtY(next.y))}. It depends on ${[...new Set(next.skip.use.map(mapStat).filter(Boolean))].map(k=>SN[k]).join(' and ')||'luck alone'}; skipped right now it is ${skipChance(next)}% safe.`:' Nothing ahead can end humanity now.'}</p></div>`}
+let tkPrev=null,tkTimer=0,tkAll=[],tkFresh=[];
+function tkSettle(){const t=$('#tkt');t.className='tk-t still';const h=tkFresh[0]||tkAll[0];t.innerHTML=esc(h)+(tkAll.length>1?` <span class="muted">(+${tkAll.length-1} more)</span>`:'')}
+function tkRun(){const t=$('#tkt');clearTimeout(tkTimer);t.className='tk-t';t.innerHTML=tkAll.map(n=>tkFresh.includes(n)?`<span class="tk-new">${esc(n)}</span>`:esc(n)).join('   ·   ');if(RM){t.className='tk-t still';return}const sec=Math.max(8,Math.round(tkAll.join('').length/9));t.style.setProperty('--tkd',sec+'s');t.style.setProperty('--tkn',1);void t.offsetWidth;t.className='tk-t run';tkTimer=setTimeout(tkSettle,sec*1000+100)}
+function ticker(news){const el=$('#ticker');el.hidden=false;const key=news.join('|');if(key===tkPrev)return;tkFresh=tkPrev===null?[]:news.filter(n=>!tkPrev.split('|').includes(n));tkPrev=key;tkAll=news.slice();tkRun()}
+$('#ticker').addEventListener('click',tkRun);$('#ticker').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tkRun()}});
+function renderNow(){if(RM)drawMini(1);if(S.scr==='start'||!S.strat){$('#news').innerHTML='<p class="muted">Starts when you begin a run.</p>';tkPrev=null;$('#ticker').hidden=true;return}const d=S.st,news=[];if(S.fp.includes('Neanderthals survived')||S.fp.includes('Denisovans survived'))news.push('Cousin turnout hits a record in the city elections.');if(S.fp.includes('Rome never fell')||S.fp.includes('Latin everywhere'))news.push('Senatus votes on the budget today.');if(S.fp.includes('Tame dinosaurs'))news.push('Raptor stables closed for the holidays.');if(S.fp.includes('Five-eyed animals'))news.push('New glasses for five-eyed pets, in five sizes.');const dl=[['life',d.life,'Wolves back in the suburbs, again.','Third heat record this year.'],['peace',d.peace,'No wars this year, a first on record.','Border guns fire for a fifth night.'],['tech',d.tech,'Lab says its machine wrote its own successor.','Radio is still the fastest news in most places.'],['fair',d.fair,'Free school and clinics now in every country.','Four companies now own most homes.'],['reach',d.reach,'Moon crew rotates on schedule.','Space agency budget cut again.'],['wealth',d.wealth,'Markets hit another record high.','Bread queues in three capitals.'],['people',d.people,'Ten billion people, and still counting.','Schools close for lack of children.'],['trust',d.trust,'Most people say they trust the news again.','Nobody believes the election result.'],['health',d.health,'Last case of malaria recorded.','New fever spreads through the ports.'],['unity',d.unity,'World vote passes with no one against.','Another country splits in two.'],['wisdom',d.wisdom,'Libraries busier than ever.','Old mistakes, repeated on schedule.']].filter(x=>TR().includes(x[0])).sort((a,b)=>Math.abs(b[1]-3)-Math.abs(a[1]-3));dl.slice(0,3).forEach(x=>{if(x[1]>=5)news.push(x[2]);else if(x[1]<=1)news.push(x[3])});for(const f of ['Football final goes to penalties.','Coffee prices up again.','City traffic, slow as ever.'])if(news.length<3)news.push(f);ticker(news);const next=avail().find(e=>e.y>curY()&&e.w==='filter'&&!S.done.includes(e.id)&&!S.skip.includes(e.id));const weak=TR().slice().sort((a,b)=>S.st[a]-S.st[b])[0];$('#news').innerHTML=`<div class="news"><p class="muted" style="font-family:inherit">Weakest stat: <b>${SN[weak]} ${S.st[weak]}</b>.${next?` Next moment that could end humanity: <b>${esc(next.n)}</b>, ${esc(fmtY(next.y))}. It depends on ${[...new Set(next.skip.use.map(mapStat).filter(Boolean))].map(k=>SN[k]).join(' and ')||'luck alone'}; skipped right now it is ${skipChance(next)}% safe.`:' Nothing ahead can end humanity now.'}</p></div>`}
 addEventListener('keydown',e=>{if(/^[1-4]$/.test(e.key)){const bs=document.querySelectorAll(S.scr==='event'?'.ch':S.scr==='trail'?'.tr':'.none');const b=bs[+e.key-1];if(b&&!b.disabled)b.click()}});
 const ro=new ResizeObserver(()=>{measure();if(RM)draw(1)});ro.observe(pre);
 
