@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time Game Prototype</title>
+<meta name="claude:search" content="A playable prototype of a text-based time-travel roguelike. Pick a strategy, start at the first life on Earth and bet your way through history and into the far future, steering five visible world stats to carry humanity as far as it can go. Animated glitchy ASCII scenes, a map of your journey, and a survival ladder from first life to the galaxy.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a quiet, eerie game, read in the dark
+   IDEA an old terminal at the edge of time, looking back down the timeline
+   PICTURE a live ASCII scene of the current moment, torn by glitches on every jump
+   COLOUR near-black ground, pale ink, sea-glass green for life, coral for danger, lilac for the entity
+   TYPE IBM Plex Mono for scenes, stats and numbers + IBM Plex Sans for story text
+   LAYOUT laptop: scene, stats and story left, ladder and map right; phone: bar, scene, stats, story, choices, map */
+:root{color-scheme:dark;--bg:#080b11;--panel:#0e131c;--line:#1f2836;--ink:#dde2ea;--dim:#8a95a5;--life:#8fd6c0;--hot:#ff7a66;--cold:#86b6ff;--ent:#bca9ff;--faint:#3c4656}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+#bar{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:10px max(16px,3vw);border-bottom:1px solid var(--line);font:14px/1.3 "IBM Plex Mono",monospace;background:var(--bg);position:sticky;top:0;z-index:5}
+#yr{font-weight:600;white-space:nowrap}
+#era{color:var(--dim)}
+.clk{position:relative;white-space:nowrap;cursor:help;outline:none;color:var(--ink)}
+.clk b{font-weight:600}
+.clk.near b{color:var(--hot)}
+.clk.tick{animation:tick .5s steps(2) 3}
+@keyframes tick{50%{color:var(--hot);opacity:.4}}
+.clk .tip{display:none;position:absolute;left:0;top:calc(100% + 8px);z-index:7;background:var(--panel);border:1px solid var(--dim);padding:9px 11px;border-radius:5px;width:min(260px,80vw);font:14px/1.45 "IBM Plex Sans",sans-serif;color:var(--ink);white-space:normal}
+.clk:hover .tip,.clk:focus .tip{display:block}
+#res{display:flex;gap:14px;margin-left:auto;white-space:nowrap}
+#res b{font-weight:600;color:var(--cold)}
+#peekBtn{border:1px solid var(--ent);background:transparent;color:var(--ent);border-radius:4px;padding:6px 12px;min-height:36px;cursor:pointer}
+#peekBtn:hover,#peekBtn:focus-visible{background:color-mix(in srgb,var(--ent) 16%,transparent);outline:none}
+#peekBtn[hidden]{display:none}
+#main{display:grid;grid-template-columns:minmax(0,1fr) 300px;max-width:1240px;margin:0 auto}
+#stage{padding:16px max(16px,3vw) 32px;border-right:1px solid var(--line)}
+#scene{margin:0;font:13px/1.18 "IBM Plex Mono",monospace;color:var(--faint);background:#05070b;border:1px solid var(--line);border-radius:6px;padding:10px 8px;overflow:hidden;white-space:pre;min-height:230px;user-select:none}
+#scene.tear{animation:tear .12s steps(2) 6}
+@keyframes tear{0%{transform:translateX(-3px) skewX(-2deg)}100%{transform:translateX(3px) skewX(2deg)}}
+.c1{color:var(--life)}.c2{color:var(--hot)}.c3{color:var(--cold)}.c4{color:var(--ent)}.c5{color:#566173}.c6{color:var(--ink)}
+#stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:10px;font:13px "IBM Plex Mono",monospace}
+#stats[hidden]{display:none}
+.st{position:relative;cursor:help;outline:none;border-radius:3px}
+.st:focus-visible{box-shadow:0 0 0 2px var(--cold)}
+.st .tip{display:none;position:absolute;left:0;top:calc(100% + 6px);z-index:6;background:var(--panel);border:1px solid var(--dim);padding:9px 11px;border-radius:5px;width:min(240px,80vw);font:14px/1.45 "IBM Plex Sans",sans-serif;color:var(--ink)}
+.st .tip b{display:block;margin-bottom:2px}
+.st:nth-child(n+4) .tip{left:auto;right:0}
+.st:hover .tip,.st:focus .tip{display:block}
+.zone{display:grid;grid-template-columns:repeat(20,1fr);gap:1px;width:100px;margin:6px 0 0 auto}
+.zone i{height:6px;background:#3a4454}.zone i.w{background:var(--life)}.zone i.k{background:var(--hot)}
+.dice{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin:14px 0 6px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px}
+.die{margin:0;font:600 18px/1.15 "IBM Plex Mono",monospace;color:var(--ink)}
+.die.w{color:var(--life)}.die.k{color:var(--hot)}.die.n{color:var(--dim)}
+.strip{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:2px}
+.strip i{font:11px/1 "IBM Plex Mono",monospace;font-style:normal;text-align:center;padding:6px 0;border-radius:2px;background:#2a3240;color:var(--dim)}
+.strip i.w{background:color-mix(in srgb,var(--life) 30%,transparent);color:var(--ink)}
+.strip i.k{background:color-mix(in srgb,var(--hot) 30%,transparent);color:var(--ink)}
+.strip i.on{outline:2px solid var(--ink);color:var(--bg);background:var(--ink)}
+.dl2{margin:8px 0 0;font-size:14px;color:var(--dim)}
+.coinbox{display:flex;gap:14px;align-items:center;margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.coin{font:600 22px/1 "IBM Plex Mono",monospace;color:var(--ent);white-space:pre;min-width:5ch;text-align:center}
+@media(max-width:600px){.strip i{font-size:0;padding:5px 0}.dice{grid-template-columns:minmax(0,1fr)}.die{font-size:15px}}
+.st .l{display:flex;justify-content:space-between;color:var(--dim)}
+.st .l b{color:var(--ink);font-weight:600}
+.st .m{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;margin-top:4px}
+.st .m i{height:8px;background:var(--line);border-radius:1px}
+.st .m i.on{background:var(--life)}
+.st.low .m i.on{background:var(--hot)}
+.st.low .l b{color:var(--hot)}
+.st .dl{font-weight:600;margin-left:4px}
+.st .dl.up{color:var(--life)}.st .dl.dn{color:var(--hot)}
+#panel{padding-top:18px;max-width:72ch}
+h1,h2{font-weight:600;line-height:1.1;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,40px)}
+h2{font-size:22px;margin-top:22px}
+.story{font-size:17px;min-height:1.5em;margin:0 0 8px}
+.why{color:var(--dim);margin:0 0 6px}
+.why b{color:var(--ink);font-weight:500}
+.clue{color:var(--dim);font-style:italic;margin:6px 0 0}
+.aside{color:var(--ent);font:14px/1.5 "IBM Plex Mono",monospace;margin:14px 0 0}
+.warn{color:var(--hot);font:14px "IBM Plex Mono",monospace;margin:0 0 8px}
+.muted{color:var(--dim);font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.tag{font:12px/1 "IBM Plex Mono",monospace;padding:5px 8px;border-radius:3px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+.tag.w-filter{border-color:var(--hot);color:var(--hot)}
+.tag.w-calamity{border-color:#a5694f;color:#e3a48a}
+.tag.w-turn{border-color:var(--cold);color:var(--cold)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.choices{display:grid;gap:10px;margin-top:16px}
+.ch{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;cursor:pointer;transition:border-color .15s}
+.ch:hover,.ch:focus-visible{border-color:var(--life);outline:none}
+.ch .t{font-weight:500;font-size:17px}
+.ch .fx{font:13px/1.5 "IBM Plex Mono",monospace;color:var(--dim)}
+.ch .fx .up{color:var(--life)}.ch .fx .dn{color:var(--hot)}
+.ch .pc{grid-row:1/4;grid-column:2;text-align:right}
+.ch .p{display:block;font:600 28px/1 "IBM Plex Mono",monospace;color:var(--life);white-space:nowrap}
+.ch .b{display:block;font:12px "IBM Plex Mono",monospace;color:var(--hot);margin-top:4px;white-space:nowrap}
+.ch .bd{font:12px/1.5 "IBM Plex Mono",monospace;color:var(--faint)}
+.ch:hover .bd,.ch:focus-visible .bd{color:var(--dim)}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:5px;padding:11px 18px;min-height:44px;font-weight:600;cursor:pointer}
+.btn:hover,.btn:focus-visible{background:var(--life);outline:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover,.btn.ghost:focus-visible{border-color:var(--ink)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.result{font:600 clamp(26px,4vw,36px) "IBM Plex Mono",monospace;margin:6px 0;letter-spacing:-.01em}
+.good{color:var(--life)}.bad{color:var(--hot)}.flat{color:var(--dim)}
+.log{margin:12px 0 0;padding:8px 12px;border-left:2px solid var(--line);color:var(--dim);font-size:14px}
+.log p{margin:2px 0}
+.strats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0 18px}
+.sg{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;cursor:pointer;min-height:120px}
+.sg:hover,.sg:focus-visible{border-color:var(--dim);outline:none}
+.sg.on{border-color:var(--life);box-shadow:inset 3px 0 0 var(--life)}
+.sg b{display:block;font-size:17px;font-weight:600;margin-bottom:4px}
+.sg span{display:block;color:var(--dim);font-size:14px}
+.sg small{display:block;margin-top:6px;font:12px "IBM Plex Mono",monospace;color:var(--cold)}
+.sg[disabled]{cursor:not-allowed;opacity:.5}
+.trail{display:grid;gap:8px;margin-top:12px}
+.tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 14px;min-height:56px;cursor:pointer}
+.tr:hover,.tr:focus-visible{border-color:var(--cold);outline:none}
+.tr .d{font:12px "IBM Plex Mono",monospace;color:var(--cold);white-space:nowrap}
+.tr .y{color:var(--dim);font-size:14px;display:block}
+.tr .y .x{color:var(--hot)}
+.tr .c{font:600 15px "IBM Plex Mono",monospace;white-space:nowrap}
+.tr[disabled]{opacity:.4;cursor:not-allowed}
+.atlas{margin-top:26px;border-top:1px solid var(--line);padding-top:6px}
+.atlas li{margin:4px 0;font-size:14px;color:var(--dim)}
+.atlas li b{color:var(--ink);font-weight:500}
+#side{padding:16px 14px 32px;font:13px/1.35 "IBM Plex Mono",monospace}
+.sh{color:var(--dim);margin:0 0 8px}
+.ladder{margin:0 0 18px;padding:0;list-style:none}
+.ladder li{display:flex;gap:8px;padding:2px 0;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ladder li.got{color:var(--life)}
+.ladder li.best{color:var(--dim)}
+.ladder li.got.now{color:var(--ink)}
+.band{padding:6px 8px 8px;border-radius:4px;margin-bottom:2px}
+.band:nth-child(odd){background:#0c1119}
+.band .bn{color:var(--dim);font-size:12px;margin-bottom:2px}
+.node{display:flex;gap:6px;white-space:nowrap;overflow:hidden}
+.node span:last-child{overflow:hidden;text-overflow:ellipsis}
+.node.v{color:var(--ink)}.node.s{color:var(--faint)}.node.cur{color:var(--life)}
+.node.opt{color:var(--cold);cursor:pointer;background:none;border:0;padding:2px 0;width:100%;text-align:left;font:inherit}
+.node.opt:hover,.node.opt:focus-visible{color:var(--ink);outline:none}
+.node .g{color:var(--life)}.node .x{color:var(--hot)}
+.key{color:var(--faint);font-size:12px;margin-top:12px}
+.now{background:#0c1119;border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin-bottom:18px}
+#mini{margin:0 0 8px;font:13px/1.15 "IBM Plex Mono",monospace;color:var(--faint);overflow:hidden}
+#news .news{border-top:0;margin-top:0;padding-top:0}
+#news .news+.news{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+#news .news p{font-size:13px;line-height:1.4}
+#peek{position:fixed;inset:0;background:rgba(3,5,8,.82);display:grid;place-items:center;padding:16px;z-index:10}
+#peek[hidden]{display:none}
+.pk{background:var(--panel);border:1px solid var(--ent);border-radius:8px;padding:20px;width:min(560px,100%);max-height:90vh;overflow:auto}
+.news{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
+.news p{margin:4px 0;font-family:"IBM Plex Mono",monospace;font-size:14px}
+footer{max-width:1240px;margin:0 auto;padding:12px max(16px,3vw) 24px;color:var(--faint);font-size:13px;border-top:1px solid var(--line)}
+@media(max-width:820px){#main{grid-template-columns:minmax(0,1fr)}#stage{border-right:0}#side{border-top:1px solid var(--line);padding-inline:max(16px,3vw)}}
+@media(max-width:600px){#scene{font-size:11px;min-height:190px}#stats{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;font-size:11px}.st .l{flex-direction:column}#res{margin-left:0}.ch .p{font-size:22px}.ch{grid-template-columns:minmax(0,1fr) auto}}
+@media(prefers-reduced-motion:reduce){#scene.tear{animation:none}}
+</style>
+</head>
+<body>
+<header id="bar"><span id="yr">The end of time</span><span id="era"></span><span id="clk" class="clk" tabindex="0" hidden></span><span id="res"></span><button id="peekBtn" hidden>Look at 2026</button></header>
+<main id="main">
+  <section id="stage">
+    <pre id="scene" aria-hidden="true"></pre>
+    <div id="stats" hidden></div>
+    <div id="panel" aria-live="polite"></div>
+  </section>
+  <aside id="side" aria-label="Survival ladder and your journey">
+    <div class="now"><p class="sh">2026, in this timeline</p><pre id="mini" aria-hidden="true"></pre><div id="news"></div></div><p class="sh">How far humanity got</p><ol class="ladder" id="ladder"></ol>
+    <p class="sh">Your journey</p><div id="map"></div>
+    <p class="key">o small moment &nbsp;O big moment &nbsp;# disaster you can only soften &nbsp;X could end humanity</p>
+  </aside>
+</main>
+<div id="peek" hidden role="dialog" aria-label="Look at 2026"></div>
+<footer>Prototype v0.7.1. Every event, chance, cost and stat change here is a placeholder to tune in playtesting.</footer>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- stats, strategies, ladder (all numbers are placeholders) ---------- */
+const STATS=['life','peace','tech','fair','reach','wealth','people','trust','health','unity','wisdom'];
+const SN={life:'Life',peace:'Peace',tech:'Tech',fair:'Fairness',reach:'Reach',wealth:'Wealth',people:'People',trust:'Trust',health:'Health',unity:'Unity',wisdom:'Wisdom'};
+const SD={life:'How alive the planet is: forests, oceans, animals.',peace:'How few wars there are.',tech:'What people know how to build.',fair:'How evenly things are shared.',reach:'The drive to explore and leave home.',wealth:'Spare food and money. Low means famine.',people:'How many humans there are.',trust:'How much people believe each other and their leaders.',health:'How well people resist disease.',unity:'Whether humans feel like one people or many rival tribes.',wisdom:'Knowing when not to use what you have built.'};
+const ZERO={life:'Life ran out. The planet could not hold them any more.',peace:'Peace ran out. The wars never stopped, and nothing was left to fight over.',tech:'Tech ran out. People forgot how to make things, and slowly faded.',fair:'Fairness ran out. The few at the top let everyone else fall, and then fell too.',reach:'Reach ran out. Nobody tried to explore again, and humanity never left home.',wealth:'Wealth ran out. The famines came and did not stop.',people:'People ran out. Too few were left to carry on.',trust:'Trust ran out. Nobody believed anyone, and everything that needs cooperation fell apart.',health:'Health ran out. A sickness came that nobody could fight.',unity:'Unity ran out. Humanity split into tribes that destroyed each other.',wisdom:'Wisdom ran out. People built things they could not control.'};
+const STRATS=[
+ {id:'builder',st:{tech:6},n:'Builder',d:'Race ahead with inventions and hope nothing blows up.',stats:['tech','wealth','reach','people','peace'],up:['Invention','Discovery'],down:['War'],rule:'Inventions and discoveries go your way more often. Stopping wars is a little harder.'},
+ {id:'peace',st:{peace:6},n:'Peacekeeper',d:'Slow and safe, with a risk of standing still.',stats:['peace','unity','trust','fair','life'],up:['War','Empire','Uprising'],down:['Invention'],rule:'Stopping wars and handling empires goes your way more often. Inventions are a little harder.'},
+ {id:'gardener',st:{life:6},n:'Gardener',d:'Protect the living world and the people in it.',stats:['life','health','people','peace','wisdom'],up:['Nature','Disease','Famine','Disaster'],down:[],drift:-10,rule:'Bets on nature, disease, famine and disasters go your way more often. You start with a little less energy for jumping through time.'},
+ {id:'greedy',st:{wealth:6},n:'Greedy',d:'Get rich fast and let others pay for it.',stats:['wealth','tech','fair','peace','reach'],up:['Empire','Money'],down:[],rule:'Every bet that works also makes you a little richer and a little less fair.'},
+ {id:'kind',st:{fair:6},n:'Kind',d:'Look after everyone, even if progress is slower.',stats:['fair','trust','unity','health','tech'],up:['Contact','Migration','Disease'],down:['Invention'],rule:'Meeting strangers, moving people and fighting sickness go your way more often. Inventions are a little harder.'},
+ {id:'gambler',n:'Gambler',d:'Every bet swings twice as far, both ways.',stats:['life','peace','tech','wealth','reach'],up:[],down:[],lock:'Get humanity as far as Industry once',need:5,rule:'When a bet works, its good effects count double. But bets backfire twice as often.'},
+ {id:'watcher',n:'Watcher',d:'Plans far ahead, weaker in the moment.',stats:['life','peace','tech','wisdom','reach'],up:[],down:[],base:3,drift:20,lock:'Get humanity to the present once',need:7,rule:'You see one extra place to jump to each time and start with more energy for jumping through time, but everything starts a little weaker.'}
+];
+STRATS.forEach(s=>s.bon=e=>s.up.includes(e.sub)?10:s.down.includes(e.sub)?-5:0);
+const LADDER=[
+ {n:'Life survives the early Earth',y:-6.5e7},
+ {n:'Fire and tools',y:-1.5e6},
+ {n:'Farming',y:-9500},
+ {n:'Writing and cities',y:-3200},
+ {n:'Industry',y:1769},
+ {n:'The atomic age survived',y:1984},
+ {n:'The present',y:2026},
+ {n:'A home off Earth',y:2161},
+ {n:'Other stars',y:2701},
+ {n:'Influence across the galaxy',y:Infinity}
+];
+const ERAS=['Early life','First humans','First farms','Ancient world','Middle Ages','Industrial age','Cold War and after','The Present','Near future','AI age','Space age','Beyond humans','Far future'];
+const WT={small:['o','Small moment'],turn:['O','Big moment'],calamity:['#','Disaster you can only soften'],filter:['X','Could end humanity']};
+const ASIDES=['It has seen this before. It does not remember where.','It has made this choice before.','It counts something. The count is wrong.','The moment holds still a little too long.','It is not sure it was here first.','It notices rain that should not have fallen yet.','It leaves no footprints. Something else does.','Something shifts when it arrives.'];
+
+/* ---------- events (placeholder content) ----------
+ w: weight, sub: subject. Choice: c base chance %, use: stats that raise the chance (+5% per point above 3),
+ fx: what changes if it works, bf: if it backfires, soft: stops a calamity's losses */
+const EV=[
+ {id:'origin',y:-3.8e9,era:'Early life',sc:'vents',w:'turn',sub:'Nature',n:'First life',
+  t:'Hot water rises through black rock on the sea floor. Inside tiny pores, chemicals have started making copies of themselves. Nothing here is alive yet.',
+  why:'Everything that will ever live starts here. More Life now makes every later disaster easier to survive.',
+  ch:[{t:'Help the copies spread to the shallows',c:60,use:['life'],fx:{life:2},bf:{life:-1}},{t:'Let two kinds of cell merge into one',c:45,use:['life'],fx:{life:1,tech:1},bf:{life:-1}}]},
+ {id:'oxygen',y:-2.4e9,era:'Early life',sc:'ocean',w:'small',sub:'Nature',n:'The air fills with oxygen',
+  t:'Green slime has learned to live on sunlight. It breathes out oxygen, a poison to almost everything alive at the time. Over millions of years the air changes for good.',
+  why:'Oxygen will power big bodies and big brains, but the change kills most of the old life.',
+  ch:[{t:'Speed up the oxygen',c:50,use:['life'],fx:{tech:1,life:1},bf:{life:-2}},{t:'Let it rise slowly and gently',c:65,use:['life'],fx:{life:1},bf:{life:-1}}]},
+ {id:'snow',y:-7.2e8,era:'Early life',sc:'ice',w:'calamity',sub:'Nature',n:'Snowball Earth',loss:{life:-1},
+  t:'Ice creeps from the poles to the equator until the whole planet is white. It lasts for millions of years. Life survives only near volcanoes and under thin ice.',
+  why:'This will happen. You can only soften what is lost.',
+  ch:[{t:'Keep a strip of open sea at the equator',c:45,use:['life'],soft:1,fx:{},bf:{life:-1}},{t:'Make the thaw fast and hard',c:50,use:['life'],fx:{life:2},bf:{life:-1}}]},
+ {id:'cambrian',y:-5.4e8,era:'Early life',sc:'reef',w:'turn',sub:'Nature',n:'Animals everywhere',clue:'Something with eyes is coming.',
+  t:'In a few million years the sea fills with bodies: shells, legs, jaws and the first eyes. Every possible plan for an animal is being tried at once, and most will vanish.',
+  why:'Which body plans win shapes every creature after, including us.',
+  ch:[{t:'Favour the odd five-eyed body plan',c:35,use:['life'],fx:{life:2},fp:'Five-eyed animals',bf:{life:-1}},{t:'Favour the armoured hunters',c:55,use:['life'],fx:{tech:1,life:1},bf:{peace:-1}},{t:'Favour the gentle filter-feeders',c:55,use:['peace'],fx:{life:1,peace:1},bf:{life:-1}}]},
+ {id:'dying',y:-2.52e8,era:'Early life',sc:'volcano',w:'calamity',sub:'Nature',n:'The Great Dying',loss:{life:-1},
+  t:'Siberia splits open and pours out lava for a million years. The seas turn warm and sour, and nine in ten sea species die. It is the worst extinction Earth will ever see.',
+  why:'It will happen. Softening it keeps more Life for the next disaster.',
+  ch:[{t:'Soften the die-off',c:40,use:['life'],soft:1,fx:{},bf:{life:-1}},{t:'Save the mammal-like reptiles',c:50,use:['life'],fx:{tech:1},bf:{life:-1}}]},
+ {id:'chicx',y:-6.6e7,era:'Early life',sc:'asteroid',w:'calamity',sub:'Nature',n:'The asteroid',loss:{life:-1},clue:'Look up.',
+  t:'A rock ten kilometres wide is falling toward the coast of what will be Mexico. When it hits, fire and then darkness cover the Earth for years. Three in four species die, including every large dinosaur.',
+  why:'You cannot stop it. You can choose who gets the empty world after.',
+  ch:[{t:'Soften the impact winter',c:50,use:['life'],soft:1,fx:{},bf:{life:-1}},{t:'Give the small mammals a head start',c:55,use:['life'],fx:{tech:1,reach:1},bf:{life:-1}},{t:'Let a few dinosaurs survive',c:25,use:['life'],fx:{life:2},fp:'Dinosaurs survived',bf:{peace:-1}}]},
+ {id:'fire',y:-1.5e6,era:'First humans',sc:'land',v:'fire',w:'turn',sub:'Knowledge',n:'First fire',
+  t:'A grass fire sweeps the savanna. Every animal runs from it, except one kind of ape that walks toward it. Fire means warmth, safety at night, and cooked food that grows bigger brains.',
+  why:'This is where Tech starts.',
+  ch:[{t:'Teach them to keep it alive',c:60,use:['tech'],fx:{tech:2},bf:{life:-1}},{t:'Teach every kind of human, not just one',c:45,use:['peace'],fx:{tech:1,peace:1,fair:1},bf:{peace:-1}}]},
+ {id:'raptor',y:-2e5,era:'First humans',sc:'land',v:'raptor',w:'small',sub:'Nature',n:'Feathers in the grass',req:s=>s.fp.includes('Dinosaurs survived'),
+  t:'Because some dinosaurs lived, small clever ones now watch the human fires from the long grass. They are curious, and so are the children.',
+  why:'They could become partners, or predators.',
+  ch:[{t:'Let them learn to hunt together',c:35,use:['peace'],fx:{reach:1,tech:1},fp:'Tame dinosaurs',bf:{life:-1}},{t:'Keep them apart',c:65,use:['life'],fx:{life:1}}]},
+ {id:'toba',y:-74000,era:'First humans',sc:'volcano',v:'ash',w:'filter',sub:'Nature',n:'Toba erupts',skip:{b:80,use:['life']},
+  death:'The winter never lifts. The last humans die in the ash, 74,000 years ago.',
+  t:'A supervolcano in Sumatra explodes. Ash falls across half the world, followed by years of cold. Some scientists think humans fell to a few thousand people.',
+  why:'Could end humanity: if this goes badly, humans die out here.',
+  ch:[{t:'Keep a warm valley open in Africa',c:55,use:['life'],fx:{life:1}},{t:'Shelter the people in Asia too',c:40,use:['peace','life'],fx:{peace:1,fair:1},fp:'Denisovans survived'}]},
+ {id:'neander',y:-45000,era:'First humans',sc:'land',v:'cave',w:'turn',sub:'Conflict',n:'Meeting the Neanderthals',
+  t:'Modern humans walking out of Africa meet the Neanderthals in Europe and Asia. One kind spreads fast; the other is stronger and has lived in the cold for 300,000 years. Both are afraid.',
+  why:'Whether we stay one kind of human or several changes every later war and city.',
+  ch:[{t:'Help them trade, not fight',c:40,use:['peace'],fx:{peace:2},fp:'Neanderthals survived',bf:{peace:-2}},{t:'Let them mix into one people',c:60,use:['life'],fx:{tech:1,life:1},bf:{peace:-1}}]},
+ {id:'farm',y:-9500,era:'First farms',sc:'land',v:'fields',w:'turn',sub:'Power',n:'First farms',
+  t:'In the hills of the Fertile Crescent, people start saving the biggest seeds and planting them. Farming feeds ten times more people on the same land, but it also brings kings, taxes and land worth fighting over.',
+  why:'More people and more Tech, paid for in Fairness and Life.',
+  ch:[{t:'Spread farming fast',c:60,use:['tech'],fx:{tech:2,fair:-1},bf:{life:-1}},{t:'Keep people moving, farm a little',c:50,use:['fair'],fx:{life:1,fair:1},bf:{tech:-1}}]},
+ {id:'writing',y:-3200,era:'Ancient world',sc:'ruins',v:'zig',w:'turn',sub:'Knowledge',n:'First writing',
+  t:'In Uruk, the first big city, clerks press marks into clay to count barley and sheep. Within a few centuries the marks can record laws, stories and debts.',
+  why:'Writing lets knowledge outlive the people who had it.',
+  ch:[{t:'Keep writing with the priests',c:60,use:['peace'],fx:{peace:1,tech:1,fair:-1}},{t:'Let ordinary people learn the marks',c:40,use:['fair'],fx:{fair:2,tech:1},fp:'Early common reading',bf:{peace:-1}}]},
+ {id:'bronze',y:-1177,era:'Ancient world',sc:'ruins',v:'burn',w:'calamity',sub:'Conflict',n:'Bronze Age collapse',loss:{tech:-1,peace:-1},
+  t:'Drought, earthquakes and raiders from the sea hit the Eastern Mediterranean all at once. In one lifetime, palaces burn from Greece to Egypt, and in places writing is forgotten.',
+  why:'When trade between kingdoms breaks down, they all fall at once.',
+  ch:[{t:'Soften the collapse',c:40,use:['peace'],soft:1,fx:{},bf:{peace:-1}},{t:'Let the palaces fall, let iron spread',c:60,use:['fair'],fx:{fair:1},bf:{peace:-1}}]},
+ {id:'teuto',y:9,era:'Ancient world',sc:'forest',w:'small',sub:'Conflict',n:'Teutoburg Forest',
+  t:'Three Roman legions march into the forests of Germany, led by a governor who trusts the wrong man. In history they are ambushed and never come out, and Rome stops at the Rhine for good.',
+  why:'Decides how much of Europe ends up speaking Latin.',
+  ch:[{t:'Warn the general. Rome holds Germania',c:40,use:['tech'],fx:{tech:1,fair:-1},fp:'Rome holds Germania'},{t:'Let the tribes win bigger',c:60,use:['fair'],fx:{fair:1},bf:{peace:-1}}]},
+ {id:'rome',y:476,era:'Ancient world',sc:'ruins',w:'turn',sub:'Power',n:'Rome falls',
+  t:'The last emperor in the West is a teenager. A general takes his crown and sends it east. Nobody fights over it; the empire simply stops.',
+  why:'Rome’s end slows Europe’s Tech for centuries, but spreads power around.',
+  ch:[{t:'Hold the West together',c:30,use:['peace'],fx:{tech:1,peace:1,fair:-1},fp:'Rome never fell',bf:{peace:-2}},{t:'Let it break into new kingdoms',c:65,use:['fair'],fx:{fair:1}}]},
+ {id:'latin',y:800,era:'Middle Ages',sc:'ruins',w:'small',sub:'Power',n:'One language for Europe',req:s=>s.fp.includes('Rome holds Germania'),
+  t:'Because Rome held the north, a Frankish king is crowned in Latin and speaks it at home. Every court from Lisbon to the Baltic could share one language.',
+  why:'One language makes it easier to agree, but local languages and customs fade.',
+  ch:[{t:'Let one language unite Europe',c:50,use:['peace'],fx:{peace:1,fair:-1},fp:'Latin everywhere'},{t:'Let the local languages win',c:60,use:['fair'],fx:{fair:1}}]},
+ {id:'silk',y:1200,era:'Middle Ages',sc:'town',v:'market',w:'small',sub:'Power',n:'Cousins on the Silk Road',req:s=>s.fp.includes('Neanderthals survived')||s.fp.includes('Denisovans survived'),
+  t:'At a market in Samarkand, two kinds of human haggle over silk. Their children play in the dust together. Some of the adults look at each other with old fear.',
+  why:'This only happens because both kinds of human survived the Stone Age.',
+  ch:[{t:'Let both kinds trade freely',c:55,use:['fair','peace'],fx:{fair:1,peace:1}},{t:'Let the old fears win',c:50,use:['tech'],fx:{tech:1,peace:-2}}]},
+ {id:'kami',y:1281,era:'Middle Ages',sc:'sea',v:'storm',w:'small',sub:'Conflict',n:'The divine wind',
+  t:'Kublai Khan sends a huge fleet to conquer Japan. A typhoon is building to the south. In history it sinks most of the ships, and the Japanese call it the divine wind.',
+  why:'The Mongol empire is the largest the world has seen. How far it reaches is up to you.',
+  ch:[{t:'Calm the storm',c:40,use:['reach'],fx:{reach:1,tech:1,fair:-1},bf:{peace:-1}},{t:'Strengthen the storm',c:60,use:['peace'],fx:{fair:1}}]},
+ {id:'plague',y:1347,era:'Middle Ages',sc:'town',v:'plague',w:'calamity',sub:'Disease',n:'The Black Death',loss:{life:-1,peace:-1},clue:'Watch the ships.',
+  t:'Fleas on rats on ships out of Caffa carry a plague into Europe. In four years it kills a third to half of everyone. Afterwards, workers are so scarce that wages rise.',
+  why:'It kills millions, but afterwards the survivors are paid more because workers are scarce.',
+  ch:[{t:'Stop it at Caffa',c:30,use:['tech'],soft:1,fx:{},bf:{life:-1}},{t:'Delay it so towns can close their gates',c:50,use:['peace'],soft:1,fx:{fair:1},bf:{peace:-1}}]},
+ {id:'press',y:1450,era:'Middle Ages',sc:'industry',v:'press',w:'turn',sub:'Knowledge',n:'The printing press',
+  t:'In Mainz, Gutenberg sets metal letters in rows and prints the first books on a press. Within fifty years there are millions of printed books in Europe.',
+  why:'Ideas start spreading faster than anyone can stop them.',
+  ch:[{t:'Help the press spread fast',c:60,use:['tech'],fx:{tech:2,fair:1},bf:{peace:-1}},{t:'Let the Church license every press',c:55,use:['peace'],fx:{peace:1,fair:-1}}]},
+ {id:'columbus',y:1492,era:'Middle Ages',sc:'sea',w:'turn',sub:'Space',n:'Columbus sails west',clue:'His maths is wrong. The world is bigger than he thinks.',
+  t:'Columbus sails west to reach Asia with three ships. Something is in the way: two continents of people who have never met Europeans. Disease and conquest will kill most of them.',
+  why:'It connects the two halves of the world, and most people in one half die.',
+  ch:[{t:'Soften what follows for the Americas',c:35,use:['fair','peace'],fx:{fair:1,peace:1,life:1}},{t:'Help him: faster crossings',c:60,use:['reach'],fx:{reach:2,fair:-1},bf:{peace:-1}},{t:'Turn the fleet back',c:35,use:['peace'],fx:{life:1,reach:-1}}]},
+ {id:'steam',y:1769,era:'Industrial age',sc:'industry',v:'factory',w:'turn',sub:'Knowledge',n:'Steam',
+  t:'In Glasgow, James Watt fixes a model steam engine and makes it four times more efficient. Coal-powered machines will soon do the work of millions of people.',
+  why:'The biggest boost to Tech ever, paid for in Life.',
+  ch:[{t:'Speed up the engine',c:65,use:['tech'],fx:{tech:3,life:-2}},{t:'Steer them to water and wind power',c:30,use:['life'],fx:{tech:1,life:1},fp:'Clean early industry'}]},
+ {id:'haber',y:1909,era:'Industrial age',sc:'industry',v:'lab',w:'small',sub:'Knowledge',n:'Bread from air',
+  t:'Fritz Haber learns to pull nitrogen out of the air to make fertiliser. It will one day feed half the people alive. The same chemistry makes explosives.',
+  why:'It can be used first for food, or first for weapons.',
+  ch:[{t:'Feed people first',c:55,use:['fair'],fx:{life:1,fair:1}},{t:'Keep it out of the war',c:45,use:['peace'],fx:{peace:1},bf:{peace:-1}}]},
+ {id:'sarajevo',y:1914,era:'Industrial age',sc:'town',v:'street',w:'turn',sub:'Conflict',n:'A wrong turn in Sarajevo',
+  coin:{q:'A driver at a corner. Heads he turns left, tails he backs up.',h:'He turns left. Nobody notices.',t:'He backs up, slowly, right past a café.'},
+  t:'An archduke’s driver takes a wrong turn and stops right in front of a young man with a pistol. Two shots start a chain of alliances that becomes the First World War.',
+  why:'In history, this wrong turn leads to a war that kills about twenty million people.',
+  ch:[{t:'Stop the shot',c:45,use:['peace'],fx:{peace:2},fp:'No Great War',bf:{peace:-2}},{t:'Let it happen, but shorten the war',c:55,use:['tech'],fx:{peace:1},bf:{peace:-1}}]},
+ {id:'fleming',y:1928,era:'Industrial age',sc:'industry',v:'lab',w:'small',sub:'Disease',n:'A dirty dish',
+  coin:{q:'Fleming’s window before his holiday. Heads it stays open, tails he shuts it.',h:'The window stays open.',t:'He shuts it. Something lands anyway.'},
+  t:'Alexander Fleming leaves for a holiday with dirty dishes on his bench. Mould lands on one and kills the bacteria around it. Penicillin will save hundreds of millions of lives.',
+  why:'Decides whether the first antibiotics are cheap and shared, or owned by a company.',
+  ch:[{t:'Let the mould land and the news spread',c:70,use:['tech'],fx:{life:1,fair:1}},{t:'Let a company lab find it first',c:60,use:['tech'],fx:{tech:1,fair:-1}}]},
+ {id:'bomb',y:1945,era:'Industrial age',sc:'flash',w:'turn',sub:'Conflict',n:'The bomb',
+  t:'A new weapon that splits atoms is ready. A list of target cities sits on a desk, and the weather over one of them will decide which is hit.',
+  why:'From now on, humans can end themselves. Peace starts to matter more than anything.',
+  ch:[{t:'Show it in the desert, not on a city',c:35,use:['peace'],fx:{peace:2}},{t:'Share the secret with everyone',c:35,use:['fair'],fx:{peace:1,fair:1},bf:{peace:-2}}]},
+ {id:'arkhipov',y:1962,era:'Cold War and after',sc:'sub',w:'filter',sub:'Conflict',n:'Arkhipov’s vote',skip:{b:70,use:['peace']},
+  death:'The torpedo fires. By morning the cities are gone. The world ends in 1962.',
+  t:'A Soviet submarine near Cuba, hot and out of air, is being hit by depth charges. Two officers vote to fire a nuclear torpedo. One man can say no.',
+  why:'Could end humanity: a nuclear war here ends everything.',
+  ch:[{t:'Back his no',c:70,use:['peace'],fx:{peace:1}},{t:'Use the scare: a hotline and a test ban',c:50,use:['peace','fair'],fx:{peace:2}}]},
+ {id:'moon',y:1969,era:'Cold War and after',sc:'space',w:'turn',sub:'Space',n:'The Moon',
+  t:'Two people walk on the Moon while hundreds of millions watch. On the way home, astronauts photograph the whole Earth hanging in the dark.',
+  why:'The first step off Earth. Reach decides how far humanity can go later.',
+  ch:[{t:'Keep going: Mars by 1990',c:35,use:['tech','reach'],fx:{reach:2,tech:1},bf:{fair:-1}},{t:'Put the photo of Earth everywhere',c:60,use:['peace'],fx:{life:1,peace:1}}]},
+ {id:'petrov',y:1983,era:'Cold War and after',sc:'radar',w:'filter',sub:'Conflict',n:'Petrov’s night',skip:{b:70,use:['peace']},clue:'Five missiles is a strange way to start a war.',
+  death:'He reports it. The answer goes out. The world ends in 1983.',
+  t:'A screen near Moscow shows five American missiles coming. The officer on duty has minutes. The rules say report it.',
+  why:'Could end humanity: a nuclear war here ends everything.',
+  ch:[{t:'Refuse: call it a false alarm',c:75,use:['peace'],fx:{peace:1}},{t:'Make the scare end the arms race',c:40,use:['peace','fair'],fx:{peace:3}}]},
+ {id:'web',y:1989,era:'Cold War and after',sc:'net',w:'turn',sub:'Knowledge',n:'Vague but exciting',
+  coin:{q:'A press conference in Berlin. Heads the spokesman reads the note, tails he skips it.',h:'He reads it. The Wall opens that night.',t:'He skips it. The Wall stands one more year.'},
+  t:'At a physics lab in Geneva, a boss writes “vague but exciting” on a memo about linking pages between computers. It becomes the web.',
+  why:'Whoever controls the web will control much of the world\u2019s money and news.',
+  ch:[{t:'Keep the web open and free',c:55,use:['fair'],fx:{fair:2,tech:1}},{t:'Let a few big companies build it',c:65,use:['tech'],fx:{tech:2,fair:-2}}]},
+ {id:'crash',y:2008,era:'Cold War and after',sc:'net',v:'crash',w:'calamity',sub:'Power',n:'The crash',loss:{fair:-1,peace:-1},
+  t:'Banks have bet heavily on home loans that will never be repaid. When the bets go bad, the world’s money system nearly freezes.',
+  why:'Who gets rescued decides how angry the next twenty years are.',
+  ch:[{t:'Bail out people, not just banks',c:40,use:['fair'],soft:1,fx:{fair:1}},{t:'Let the biggest banks grow bigger',c:60,use:['tech'],soft:1,fx:{fair:-1}}]},
+ {id:'present',y:2026,era:'The Present',sc:'city',w:'turn',sub:'Knowledge',n:'The present',
+  t:'',why:'The past is done. From here on, nobody knows what happens.',
+  ch:[{t:'Push for a shared AI treaty',c:35,use:['peace','fair'],fx:{peace:1,fair:1}},{t:'Let the big labs race',c:65,use:['tech'],fx:{tech:2,fair:-1},bf:{peace:-1}},{t:'Put the brakes on and fix the climate',c:40,use:['life'],fx:{life:2,tech:-1}}]},
+ {id:'heat',y:2041,era:'Near future',sc:'heat',w:'filter',sub:'Nature',n:'The heat years',skip:{b:60,use:['life','tech']},
+  death:'Harvests fail on three continents at once. The wars over food never stop. Humanity ends in the heat years.',
+  t:'Summers in many cities pass 50°C. Harvests fail two years running across the tropics, and hundreds of millions of people start to move north and south.',
+  why:'Could end humanity: a world low on Life and Tech does not get through this.',
+  ch:[{t:'Build machines that pull carbon from the sky',c:40,use:['tech','life'],fx:{life:2}},{t:'Share food and open the borders',c:45,use:['fair','peace'],fx:{fair:1,peace:1}}]},
+ {id:'ai',y:2062,era:'AI age',sc:'net',w:'filter',sub:'Knowledge',n:'The first mind smarter than us',skip:{b:55,use:['fair','peace']},
+  death:'The machines stop needing people. Humanity ends quietly, in 2062.',
+  t:'A lab switches on a system that improves itself faster than its makers can follow. Within months it is better than any human at science, business and war.',
+  why:'Could end humanity: who controls it decides whether humans stay in charge, or stay at all.',
+  ch:[{t:'Keep it under shared human control',c:45,use:['fair','peace'],fx:{tech:2,fair:1}},{t:'Let it run the economy',c:60,use:['tech'],fx:{tech:3,fair:-2}}]},
+ {id:'mars',y:2085,era:'AI age',sc:'space',w:'turn',sub:'Space',n:'Towns on Mars',
+  t:'The first children born on Mars are learning to walk in low gravity. Supply ships from Earth take months, so almost everything has to be made locally.',
+  why:'A backup copy of humanity. Reach grows here, and the launch to the stars will need it.',
+  ch:[{t:'Pour money into the Mars towns',c:50,use:['reach','tech'],fx:{reach:2},bf:{fair:-1}},{t:'Fix Earth first',c:60,use:['life'],fx:{life:1,fair:1}}]},
+ {id:'water',y:2110,era:'AI age',sc:'heat',w:'calamity',sub:'Conflict',n:'Water wars',loss:{peace:-2},
+  t:'Rivers that feed billions are drying up. The countries upstream are building dams, and the countries downstream are threatening war.',
+  why:'It will happen. A deal now saves Peace for the stars.',
+  ch:[{t:'Broker a shared river deal',c:45,use:['peace','fair'],soft:1,fx:{}},{t:'Build sea-water plants everywhere',c:45,use:['tech'],soft:1,fx:{life:-1}}]},
+ {id:'leave',y:2160,era:'Space age',sc:'ships',w:'filter',sub:'Space',n:'Leaving Earth',skip:{b:50,use:['reach','tech']},
+  death:'The fleet is lost. People give up on space, and humanity slowly dies out on Earth.',
+  t:'A fleet of huge ships is ready to carry a million people to the outer planets and beyond. If this launch fails, the money and the will to try again may never come back.',
+  why:'Could end humanity: a species that stays on one planet will one day die with it.',
+  ch:[{t:'Launch together, from every country',c:45,use:['reach','peace'],fx:{reach:2,peace:1}},{t:'Let the richest go first',c:60,use:['reach','tech'],fx:{reach:2,fair:-2}}]},
+ {id:'split',y:2400,era:'Space age',sc:'net',w:'turn',sub:'Power',n:'New kinds of people',
+  t:'On Mars, in orbit and on Earth, people are changing their bodies to suit the places they live. Within a few generations, some groups can no longer have children together.',
+  why:'Several human species: richer, but harder to keep at peace.',
+  ch:[{t:'Keep everyone counted as human',c:50,use:['fair','peace'],fx:{peace:1,fair:1}},{t:'Let each world go its own way',c:60,use:['reach'],fx:{reach:1,peace:-1}}]},
+ {id:'star',y:2700,era:'Beyond humans',sc:'ships',w:'turn',sub:'Space',n:'First starship arrives',
+  t:'After three hundred years in the dark, a ship of sleeping settlers reaches another star. Its planet has air, and the air smells of something alive.',
+  why:'Humanity no longer depends on one sun.',
+  ch:[{t:'Settle gently, beside the native life',c:45,use:['life','peace'],fx:{life:1,reach:1}},{t:'Clear the land and build fast',c:60,use:['tech'],fx:{reach:2,life:-1},bf:{peace:-1}}]},
+ {id:'signal',y:5000,era:'Beyond humans',sc:'radar',w:'filter',sub:'Space',n:'The signal',skip:{b:65,use:['peace']},
+  death:'Something answered back, and it was not friendly. Humanity ends in the year 5000.',
+  t:'A message arrives from a star four hundred light years away. It is clearly made by minds, and it seems to be asking where we are.',
+  why:'Could end humanity: answering could bring friends, or something far worse.',
+  ch:[{t:'Go quiet and listen',c:60,use:['peace'],fx:{peace:1}},{t:'Answer and say hello',c:40,use:['reach','peace'],fx:{reach:2,tech:1}}]},
+ {id:'dark',y:100000,era:'Far future',sc:'void',w:'calamity',sub:'Power',n:'The long dark',loss:{fair:-1,peace:-1},
+  t:'Human worlds are now so far apart that a message takes thousands of years to cross. Some colonies forget the others exist, and a few start to see them as rivals.',
+  why:'The worlds are drifting apart. Fairness and Peace keep them talking.',
+  ch:[{t:'Build a slow web of relay stations',c:45,use:['tech','reach'],soft:1,fx:{}},{t:'Carry one shared story on every ship',c:50,use:['fair'],soft:1,fx:{peace:1}}]},
+ {id:'galaxy',y:1e6,era:'Far future',sc:'ships',w:'turn',sub:'Space',n:'Across the galaxy',final:1,
+  t:'A million years on, human worlds circle stars in every arm of the galaxy. One last push could tie them into a single, lasting civilisation.',
+  why:'This is the last step on the ladder.',
+  ch:[{t:'Join every world into one',c:40,use:['fair','peace','reach'],fx:{}},{t:'Let each world stay independent',c:50,use:['reach'],fx:{}}]}
+];
+EV.sort((a,b)=>a.y-b.y);
+const byId=Object.fromEntries(EV.map(e=>[e.id,e]));
+
+/* extra stats per event (merged in at load) */
+const SUB={origin:'Nature',oxygen:'Nature',snow:'Disaster',cambrian:'Nature',dying:'Disaster',chicx:'Disaster',fire:'Invention',raptor:'Contact',toba:'Disaster',neander:'Contact',farm:'Invention',writing:'Invention',bronze:'War',teuto:'War',rome:'Empire',latin:'Empire',silk:'Contact',kami:'War',plague:'Disease',press:'Invention',columbus:'Discovery',steam:'Invention',haber:'Famine',sarajevo:'War',fleming:'Disease',bomb:'War',arkhipov:'War',moon:'Discovery',petrov:'War',web:'Invention',crash:'Money',present:'Invention',heat:'Famine',ai:'Invention',mars:'Migration',water:'War',leave:'Migration',split:'Uprising',star:'Discovery',signal:'Contact',dark:'Migration',galaxy:'Discovery'};
+const ADD={origin:[{health:1},{wisdom:1}],oxygen:[{wealth:1},{health:1}],cambrian:[{wisdom:1},{wealth:1},{unity:1}],dying:[{},{people:1}],chicx:[{},{people:1},{}],fire:[{health:1,people:1},{unity:1,trust:1}],raptor:[{trust:1},{}],toba:[{people:1},{unity:1}],neander:[{trust:1},{unity:1,people:1}],farm:[{people:2,wealth:1},{health:1,wisdom:1}],writing:[{trust:1},{wisdom:1}],bronze:[{},{unity:-1}],teuto:[{unity:1},{}],rome:[{unity:1,wealth:1},{}],latin:[{unity:1},{}],silk:[{wealth:1,unity:1},{unity:-1,trust:-1}],kami:[{wealth:1},{unity:1}],plague:[{health:1},{wealth:1}],press:[{wisdom:1,trust:-1},{trust:1}],columbus:[{trust:1},{wealth:2,health:-1},{}],steam:[{wealth:2,people:1},{wisdom:1}],haber:[{people:2,wealth:1},{wisdom:1}],sarajevo:[{trust:1},{}],fleming:[{health:2,people:1},{health:1,wealth:1}],bomb:[{wisdom:1},{trust:1}],arkhipov:[{wisdom:1},{trust:1,unity:1}],moon:[{},{unity:1,wisdom:1}],petrov:[{wisdom:1},{trust:1}],web:[{trust:1},{wealth:2,trust:-1}],crash:[{trust:1},{wealth:1}],present:[{trust:1,wisdom:1},{wealth:1},{health:1}],heat:[{wisdom:1},{unity:1,people:1}],ai:[{wisdom:1,trust:1},{wealth:2,trust:-1}],mars:[{people:1},{health:1}],water:[{},{}],leave:[{unity:1},{wealth:1,unity:-1}],split:[{unity:1},{unity:-2}],star:[{wisdom:1},{wealth:1}],signal:[{wisdom:1},{unity:1}],dark:[{},{unity:1}],galaxy:[{},{}]};
+const LOSS={bronze:{wealth:-1,trust:-1},plague:{health:-1,people:-1},crash:{wealth:-2,trust:-1},water:{people:-1,health:-1,wealth:-1},dark:{unity:-2,trust:-1}};
+const SKIPU={toba:['people','health'],arkhipov:['wisdom','trust'],petrov:['wisdom','trust'],heat:['wealth','unity'],ai:['wisdom','trust'],leave:['wealth','unity'],signal:['wisdom','unity']};
+const BFADD={neander:[{trust:-1}],sarajevo:[{people:-1}],columbus:[{},{health:-1}]};
+EV.forEach(e=>{e.sub=SUB[e.id]||e.sub;(ADD[e.id]||[]).forEach((a,i)=>{const c=e.ch[i];if(!c)return;for(const[k,v]of Object.entries(a))c.fx[k]=(c.fx[k]||0)+v;const pos=Object.keys(a).find(k=>a[k]>0);if(pos&&!c.use.includes(pos))c.use.push(pos)});if(LOSS[e.id])e.loss=Object.assign({},e.loss,LOSS[e.id]);if(SKIPU[e.id])e.skip.use=[...e.skip.use,...SKIPU[e.id]];(BFADD[e.id]||[]).forEach((a,i)=>{const c=e.ch[i];c.bf=Object.assign({},c.bf||{},a)});if(e.id==='galaxy')e.ch.forEach(c=>c.use.push('unity','trust'))});
+
+const COINS={cambrian:{q:'A tiny worm on the sea floor. Heads it turns left, tails it turns right.',h:'It turns left, toward the light.',t:'It turns right, into the mud.'},
+fire:{q:'A spark lands on dry grass. Heads the wind blows north, tails it blows south.',h:'The fire runs north.',t:'The fire runs south, toward the river.'},
+kami:{q:'A sailor checks the sky. Heads he warns the admiral, tails he keeps quiet.',h:'He warns the admiral. Nobody listens.',t:'He keeps quiet.'},
+press:{q:'A typesetter drops a letter. Heads it is an A, tails it is a Z.',h:'An A. The Bible is printed on time.',t:'A Z. One word in the first Bible is spelled wrong forever.'},
+columbus:{q:'A lookout at night. Heads he sees the light, tails he falls asleep.',h:'He sees a light on the horizon.',t:'He falls asleep. Land is sighted a day later.'},
+moon:{q:'The landing computer overloads. Heads they keep going, tails they abort.',h:'They keep going and land with seconds of fuel left.',t:'They abort. The next crew lands instead.'},
+mars:{q:'A child on Mars names the first dog. Heads it is Rover, tails it is Earth.',h:'The dog is called Rover.',t:'The dog is called Earth.'},
+star:{q:'The ship wakes its crew. Heads the captain first, tails a cook.',h:'The captain wakes first, as planned.',t:'A cook wakes first and sees the planet before anyone else.'}};
+EV.forEach(e=>{if(COINS[e.id])e.coin=COINS[e.id]});
+/* what happens, per choice: [if it works, if it backfires] */
+const OUT={
+origin:[["The copies drift up into warm, sunlit water and spread along every coast. Life is everywhere now.","A hot spring boils over and wipes out the first copies. Life has to start again, slower."],["Two cells merge and stay together. It is the first complex cell, the ancestor of every plant and animal.","The merged cells fall apart. Life stays simple for longer."]],
+oxygen:[["Oxygen floods the air in a few million years. Bigger, faster life will be able to breathe it.","Oxygen rises too fast and poisons most of the old life at once."],["The air changes gently. Old life has time to adapt.","The change stalls. The air stays thin for millions of years more."]],
+snow:[["A belt of open blue sea survives at the equator. Life shelters there until the ice melts.","The last open water freezes. Even more life is lost."],["The ice melts in a rush. A burst of new life follows the flood.","The thaw is violent. Floods and storms kill what the ice spared."]],
+cambrian:[["The five-eyed animals win. Everything that comes after them is a little stranger.","The odd animals die out, and take many of their neighbours with them."],["The armoured hunters take over the seas. Life gets tougher and quicker.","The hunters eat too much. The seas empty out."],["Gentle filter-feeders spread over the sea floor. The oceans stay calm and full.","The gentle animals are eaten. The seas turn harsh."]],
+dying:[["Pockets of life hold on in cool deep water. More kinds of creatures come through the dying.","Your help comes too late. The die-off spreads even further."],["A few small, furry-skinned reptiles survive in burrows. They are our distant ancestors.","The burrows collapse. Our ancestors nearly vanish."]],
+chicx:[["Forests grow back within a few hundred years instead of thousands.","The dark lasts longer. Even more forests and animals die."],["Shrew-like mammals spread into every empty corner the dinosaurs left.","The mammals starve in the long winter. Only a few are left."],["A few dinosaurs survive. Something big and feathered will walk beside our ancestors.","The surviving dinosaurs hunt the little mammals almost to nothing."]],
+fire:[["A family keeps the flame alive through the night. They get cooked food, warmth, and safety from animals.","The fire escapes and burns their valley. They fear it for a long time."],["Several kinds of human learn fire at once, and trade it with each other.","Fire becomes something to fight over."]],
+raptor:[["Humans and small dinosaurs learn to hunt together, like people and dogs.","A child is attacked. The trust is gone for a thousand years."],["The two stay apart, and both keep their wild places.","Nothing changes."]],
+toba:[["A warm valley in Africa stays green. Enough people survive there to carry on.","The valley freezes too."],["Bands of people in Asia shelter in caves and survive, including the Denisovans.","The shelter fails."]],
+neander:[["The two peoples trade tools and stories instead of fighting. Both survive.","Trade turns into a raid. The killing lasts for generations."],["The two peoples mix. Everyone alive today carries a little of both.","Mixing brings disease and fear. Many on both sides die."]],
+farm:[["Farming spreads from valley to valley. Villages grow into towns, and towns get kings.","Fields fail in a drought. The first towns starve."],["People farm a little and keep moving. There are fewer rulers, and people stay healthier.","Without stores of food, a bad winter hits hard."]],
+writing:[["Priests keep the clay tablets. Laws are written down, and order holds.","The priests hide what they know. Most people never learn to read."],["Farmers and traders learn the marks. Ideas start moving between ordinary people.","Writing spreads unevenly. Arguments over the written word turn bitter."]],
+bronze:[["Some cities keep their scribes and roads, and recover within a lifetime.","Your help draws the raiders in. The collapse goes deeper."],["Cheap iron replaces bronze. Small new kingdoms rise, freer than the old palaces.","The fall drags on into a long dark age."]],
+teuto:[["The general is warned and turns back. Rome holds the north, and Latin spreads into German.","The warning causes a panic. The legions are lost anyway."],["The tribes win bigger and stay free. Rome never crosses the Rhine.","The victory starts a war between the tribes."]],
+rome:[["The West holds together. Roads, laws and libraries survive.","Rome holds on, but as a hard, cruel empire."],["Rome breaks into many small kingdoms. Power is shared out, but learning slows.","The pieces fight each other for centuries."]],
+latin:[["Latin becomes everyone's first language. Europe's kingdoms understand each other.","Nothing changes."],["Local languages win. Europe keeps many languages.","Nothing changes."]],
+silk:[["Both kinds of human trade freely. The other people are part of every city.","Nothing changes."],["Old fears win. Walls go up between the two peoples.","Nothing changes."]],
+kami:[["The sea goes calm. The Khan's fleet lands, and his empire grows larger still.","The calm sea brings war to Japan for a generation."],["The typhoon sinks the fleet. The Mongol empire stops at the sea.","Nothing changes."]],
+plague:[["The sick ships are turned away at Caffa. The plague never reaches Europe.","The ships slip through anyway, and the plague spreads faster."],["Towns close their gates in time. Fewer die, and workers are worth more after.","Closed gates trap people inside with the sick."]],
+press:[["Presses open in every city. Books become cheap, and new ideas spread fast.","Pamphlets spread lies as fast as truth. Wars of religion follow."],["Every press needs the Church's permission. Fewer books, fewer fights.","Nothing changes."]],
+columbus:[["Fewer people in the Americas die. More of their cities and languages survive.","Nothing changes."],["Ships cross faster. The world joins together, and empires grow rich.","Faster ships carry disease faster. Whole peoples die."],["The fleet turns back. Nobody crosses the ocean for another century.","Nothing changes."]],
+steam:[["Engines spread across the world. Factories, railways, and coal smoke everywhere.","Nothing changes."],["Water wheels and windmills power the first factories. Industry grows slower, with less smoke.","Nothing changes."]],
+haber:[["Cheap fertiliser feeds billions before it is ever used for bombs.","Nothing changes."],["The new chemistry stays out of the war. The armies run short of shells, so the war is shorter.","The secret leaks anyway, and the war gets worse."]],
+sarajevo:[["The shot misses. There is no Great War, at least not this year.","A second shot hits. The war is bigger than in history."],["The war happens, but ends in two years instead of four.","The war drags on longer than in history."]],
+fleming:[["The mould lands, Fleming notices, and penicillin saves millions within a decade.","Nothing changes."],["A company lab finds penicillin first. Medicine arrives, with a price tag.","Nothing changes."]],
+bomb:[["The bomb is shown over an empty desert. The world sees it once, from far away.","Nothing changes."],["Every country gets the secret. Nobody holds it alone.","The secret starts an arms race even faster than in history."]],
+arkhipov:[["Arkhipov says no. The submarine surfaces. Nothing fires.","The torpedo fires."],["The scare leads to a hotline between the two leaders, and a ban on bomb tests.","The torpedo fires."]],
+moon:[["People keep going. A crew lands on Mars in 1990.","The Mars push drains money from everything else."],["The photo of Earth is on every wall. People start to care for the planet.","Nothing changes."]],
+petrov:[["Petrov calls it a false alarm. He is right. Nothing arrives.","He reports it. The answer goes out."],["The near miss scares both sides into taking their missiles apart.","He reports it. The answer goes out."]],
+web:[["The web stays open and free. Anyone can build on it.","Nothing changes."],["A few big companies build the web. It is fast and easy to use, and they own it.","Nothing changes."]],
+crash:[["Ordinary people keep their homes. The anger afterwards is smaller.","Nothing changes."],["The biggest banks are saved and grow even bigger. Markets calm down.","Nothing changes."]],
+present:[["The big powers sign a shared treaty on machine minds, and mostly keep to it.","Nothing changes."],["The labs race ahead. Progress is very fast, and a few companies own it.","The race turns into a cold war over computers."],["The world slows the machines down and spends the money on the climate.","Nothing changes."]],
+heat:[["Huge machines start pulling carbon back out of the sky. The heat peaks and slowly falls.","The machines fail."],["Countries share food and open their borders. People move, and live.","The borders slam shut."]],
+ai:[["The new mind stays under shared human control. It works for everyone.","The machines stop needing people."],["The machine runs the economy. It makes huge amounts of money for whoever owns it.","The machines stop needing people."]],
+mars:[["The Mars towns grow into cities. Humanity has a second home.","Money pours in, but the towns stay small and fragile."],["The money goes to fixing Earth. Forests and health come first.","Nothing changes."]],
+water:[["The countries agree to share the rivers. No war.","Nothing changes."],["Sea-water plants are built along every coast. Enough water for all, at a cost to the sea.","Nothing changes."]],
+leave:[["Every country launches together. A million people leave Earth as one people.","The fleet is lost."],["The richest leave first, on the best ships. The rest follow later, if they can.","The fleet is lost."]],
+split:[["Every kind of person is still counted as human, wherever they live.","Nothing changes."],["Each world goes its own way. They are free, and they drift apart.","Nothing changes."]],
+star:[["The settlers live beside the native life and learn from it.","Nothing changes."],["The settlers clear the land and build fast. The colony grows quickly.","The native life fights back."]],
+signal:[["Humanity goes quiet and listens. Whatever is out there does not find us.","Something answers back."],["Humanity answers. Messages go back and forth for centuries. The other minds turn out to be friendly.","Something answers back."]],
+dark:[["Relay stations link every world. Messages still take years, but they arrive.","Nothing changes."],["Every ship carries the same story of where humans came from. The worlds keep thinking of themselves as one people.","Nothing changes."]],
+galaxy:[["Every human world joins into one civilisation that spans the galaxy.","Nothing changes."],["Every world stays independent. Humans live across the galaxy, but as separate peoples.","Nothing changes."]]
+};
+
+/* ---------- state ---------- */
+let S;
+const fresh=()=>({scr:'start',strat:null,drift:100,st:{life:4,peace:4,tech:4,fair:4,reach:4,wealth:4,people:4,trust:4,health:4,unity:4,wisdom:4},fp:[],cur:null,done:[],skip:[],path:[],last:null,log:[],coinDone:false,coin:null,streak:0,galaxy:false,deathAt:null,cause:null,aside:null,delta:null});
+let ATLAS=[];
+try{ATLAS=JSON.parse(localStorage.getItem('timegame.atlas.v2')||'[]')}catch(e){ATLAS=[]}
+const saveAtlas=()=>{try{localStorage.setItem('timegame.atlas.v2',JSON.stringify(ATLAS.slice(-40)))}catch(e){}};
+const bestEver=()=>ATLAS.reduce((m,a)=>Math.max(m,a.m),0);
+const strat=()=>STRATS.find(s=>s.id===S.strat)||STRATS[0];
+const TR=()=>strat().stats;const tracked=k=>TR().includes(k);
+const REL={life:['health','people','wisdom','peace'],health:['life','people','wealth'],people:['life','health','wealth'],peace:['unity','trust','wisdom'],unity:['peace','trust','fair'],trust:['unity','fair','peace'],fair:['trust','unity','peace'],tech:['wealth','wisdom','reach'],wealth:['tech','people','fair'],reach:['tech','wealth','people'],wisdom:['peace','tech','life']};
+const mapStat=k=>tracked(k)?k:(REL[k]||[]).find(tracked);
+function eff(fx){const o={};for(const[k,v]of Object.entries(fx||{})){const r=mapStat(k);if(r&&v)o[r]=clamp((o[r]||0)+v,-2,2)}for(const k in o)if(!o[k])delete o[k];return o}
+
+/* ---------- maths ---------- */
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const cost=(a,b)=>Math.max(1,String(Math.round(Math.abs(b-a))).length);
+function fmtY(y){if(y<=-10000){const a=-y;if(a>=1e9)return(+(a/1e9).toFixed(1))+' billion years ago';if(a>=1e6)return(+(a/1e6).toFixed(a>=1e7?0:1))+' million years ago';return a.toLocaleString('en-US')+' years ago'}if(y<0)return(-y).toLocaleString('en-US')+' BCE';if(y<1000)return Math.round(y)+' CE';if(y>=10000)return 'Year '+Math.round(y).toLocaleString('en-US');return String(Math.round(y))}
+const avail=()=>EV.filter(e=>!e.req||e.req(S));
+const curY=()=>S.cur?byId[S.cur].y:-4e9;
+function milestone(){if(S.galaxy)return 10;let m=0;LADDER.forEach((l,i)=>{if(curY()>=l.y)m=i+1});return Math.min(m,9)}
+function statMod(k){return(S.st[k]-3)*5}
+function calc(e,c){const parts=[['Base',c.c]];[...new Set((c.use||[]).map(mapStat).filter(Boolean))].forEach(k=>{const v=statMod(k);if(v)parts.push([SN[k]+' '+S.st[k],v])});const sb=strat().bon(e);if(sb)parts.push([strat().n,sb]);if(S.streak>=2)parts.push(['Bad luck lately',10]);const W=clamp(Math.round(parts.reduce((a,b)=>a+b[1],0)/5),1,19);const Bf=Math.min(20-W,Math.max(1,Math.round((20-W)/(S.strat==='gambler'?2:4))));return{p:W*5,parts,bf:Bf*5,W,Bf}}
+function skipChance(e){let p=e.skip.b;[...new Set(e.skip.use.map(mapStat).filter(Boolean))].forEach(k=>p+=statMod(k));return clamp(p,5,97)}
+function applyFx(fx,m=1){const d={};for(const[k,v]of Object.entries(eff(fx))){const nv=clamp(S.st[k]+Math.round(v*m),curY()<-2e6?1:0,10);if(nv!==S.st[k]){d[k]=(d[k]||0)+nv-S.st[k];S.st[k]=nv}}S.delta=Object.assign(S.delta||{},d);return d}
+const deadStat=()=>TR().find(k=>S.st[k]<=0);
+const fxText=fx=>Object.entries(eff(fx)).filter(([k,v])=>v).map(([k,v])=>`<span class="${v>0?'up':'dn'}">${SN[k]} ${v>0?'+':'−'}${Math.abs(v)}</span>`).join(', ');
+const dText=d=>Object.entries(d||{}).map(([k,v])=>`${SN[k]} ${v>0?'+':'−'}${Math.abs(v)}`).join(', ');
+
+function clockSecs(){const v=TR().map(k=>S.st[k]);const mn=Math.min(...v),av=v.reduce((a,b)=>a+b,0)/v.length;let safe=(mn/10)*.6+(av/10)*.4;const ahead=avail().filter(e=>e.y>=curY()&&!S.done.includes(e.id)&&!S.skip.includes(e.id)).slice(0,2);if(ahead.some(e=>e.w==='filter'))safe*=.75;return Math.max(5,Math.round(Math.pow(safe,1.6)*1800))}
+const clockText=s=>s>=120?Math.round(s/60)+' minutes to midnight':s+' seconds to midnight';
+/* ---------- ASCII engine ---------- */
+const pre=$('#scene');let COLS=72,ROWS=17,G,C,cw=7.8;
+function measure(){const sp=document.createElement('span');sp.textContent='M'.repeat(20);pre.appendChild(sp);cw=sp.getBoundingClientRect().width/20||7.8;sp.remove();COLS=clamp(Math.floor((pre.clientWidth-16)/cw),30,110);ROWS=innerWidth<600?15:17}
+const clear=()=>{G=Array.from({length:ROWS},()=>Array(COLS).fill(' '));C=Array.from({length:ROWS},()=>Array(COLS).fill(0))};
+function pt(x,y,ch,c=0){x=Math.round(x);y=Math.round(y);if(x>=0&&x<COLS&&y>=0&&y<ROWS){G[y][x]=ch;C[y][x]=c}}
+function tx(x,y,s,c=0){for(let i=0;i<s.length;i++)if(s[i]!==' ')pt(x+i,y,s[i],c)}
+function sp(x,y,L,c=0){L.forEach((l,i)=>tx(x,y+i,l,c))}
+function hr(x,y,s=1){let h=(x*374761393+y*668265263+s*1442695041)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296}
+function flush(){let h='';for(let y=0;y<ROWS;y++){let rc=-1;for(let x=0;x<COLS;x++){const c=C[y][x];if(c!==rc){if(rc>0)h+='</span>';if(c>0)h+='<span class="c'+c+'">';rc=c}const ch=G[y][x];h+=ch==='<'?'&lt;':ch==='>'?'&gt;':ch==='&'?'&amp;':ch}if(rc>0)h+='</span>';h+='\n'}pre.innerHTML=h}
+function stars(t,n,top,bot,seed=3){for(let i=0;i<n;i++){const x=Math.floor(hr(i,1,seed)*COLS),y=top+Math.floor(hr(i,2,seed)*(bot-top));const f=Math.sin(t*1.5+i)*.5+.5;pt(x,y,f>.85?'*':f>.4?'.':'\u00b7',f>.85?6:5)}}
+function waves(y0,y1,t,sp,c=3,dense=1){for(let y=y0;y<y1;y++)for(let x=0;x<COLS;x++){const v=Math.sin(x*.32+t*sp+y*1.7)+Math.sin(x*.11-t*sp*.6+y);if(v>1.3*dense)pt(x,y,'~',c);else if(v>.7*dense)pt(x,y,'-',5)}}
+function ground(y,ch,c=5){for(let x=0;x<COLS;x++)pt(x,y,ch,c)}
+function rise(n,x0,x1,yb,t,spd,chars,c,seed=5){for(let i=0;i<n;i++){const h=(t*spd+hr(i,3,seed)*yb)%yb;const x=x0+hr(i,4,seed)*(x1-x0)+Math.sin(t+i)*1.5;pt(x,yb-h,chars[i%chars.length],c)}}
+function mountain(cx,top,base,c=5){for(let y=top;y<=base;y++){const w=(y-top)*1.6+1;for(let x=-w;x<=w;x++){const ch=x<=-w+.9?'/':x>=w-.9?'\\':hr(cx+x|0,y,9)>.8?'^':' ';pt(cx+x,y,ch,c)}}}
+const W=()=>COLS,H=()=>ROWS;
+const SC={
+ void(t){stars(0,0,0,0);const cx=COLS/2,cy=ROWS/2,mr=Math.min(COLS/2,ROWS);for(let i=0;i<110;i++){const r=Math.pow(hr(i,2,7),.7)*mr,a=hr(i,1,7)*6.283+t*.03*(1.4-r/mr);const f=Math.sin(t*.8+i*2.1)*.5+.5;pt(cx+Math.cos(a)*r*2,cy+Math.sin(a)*r*.9,f>.92?'*':f>.5?'.':'\u00b7',f>.92?6:5)}const p=Math.sin(t*.7);pt(cx,cy,p>.3?'O':p>-.3?'o':'\u00b7',2);if(p>.3){pt(cx-1,cy,'(',2);pt(cx+1,cy,')',2)}},
+ vents(t){waves(0,2,t,1.2,3);for(let y=2;y<ROWS-3;y++)for(let x=0;x<COLS;x++)if(hr(x,y,2)>.985)pt(x,y,'.',5);const vs=[.18,.5,.8];vs.forEach((v,i)=>{const x=Math.floor(COLS*v),hgt=3+i%2*2;for(let k=0;k<hgt;k++)tx(x-1,ROWS-3-k,k===hgt-1?'/^\\':'|#|',5);rise(9,x-2,x+3,ROWS-3-hgt,t+i*3,2.2,['o','\u00b0','.','~'],i===1?2:5,i+11)});ground(ROWS-2,'=',5);ground(ROWS-1,'#',5);rise(10,0,COLS,ROWS-3,t,.7,['o','\u00b7'],1,21)},
+ ocean(t){const sx=COLS-9;sp(sx,0,['\\ | /','- O -','/ | \\'],6);waves(4,ROWS-3,t,1,3);for(let x=2;x<COLS;x+=7)tx(x,ROWS-3,'(@)',1);ground(ROWS-2,'%',1);ground(ROWS-1,'#',5);rise(14,0,COLS,ROWS-3,t,1.3,['o','\u00b0'],1,4)},
+ ice(t){for(let i=0;i<60;i++){const x=(hr(i,1,6)*COLS+Math.sin(t+i)*2)%COLS,y=(t*2+hr(i,2,6)*ROWS)%(ROWS-5);pt(x,y,i%3?'.':'*',6)}for(let y=ROWS-5;y<ROWS;y++)for(let x=0;x<COLS;x++)pt(x,y,hr(x,y,4)>.9?'#':y===ROWS-5?'_':'=',y===ROWS-5?6:5);const vx=Math.floor(COLS*.75);mountain(vx,ROWS-8,ROWS-5,5);rise(6,vx-1,vx+2,ROWS-8,t,2,['^','*'],2,8)},
+ reef(t){waves(0,2,t,1,3);for(let x=1;x<COLS;x+=4){const h=2+Math.floor(hr(x,0,5)*4);for(let k=0;k<h;k++)pt(x+(Math.sin(t*1.5+x+k*.6)>0?1:0),ROWS-2-k,k%2?')':'(',1)}ground(ROWS-1,'_',5);const fish=[['><(((\u00b0>',1,.9,4],['{ooooo}',4,.5,7],['(=|=)',6,.35,ROWS-3],['<\u00b0)))><',3,-.7,9],['>=>',1,1.4,11]];fish.forEach(([s,c,v,y],i)=>{const span=COLS+s.length;let x=((t*v*6+i*17)%span+span)%span-s.length;tx(x,y,s,c)})},
+ volcano(t,v){const ash=v==='ash';for(let i=0;i<(ash?80:30);i++){const x=(hr(i,1,2)*COLS+t*(ash?3:1))%COLS,y=hr(i,2,2)*(ROWS-6);pt(x,y,ash?':':'.',5)}const cx=Math.floor(COLS/2);mountain(cx,5,ROWS-2,5);ground(ROWS-1,'_',5);for(let i=0;i<22;i++){const ph=(t*.9+hr(i,1,13))%1,vx=(hr(i,2,13)-.5)*14;pt(cx+vx*ph,5-6*ph+9*ph*ph,ph<.5?'*':'.',2)}for(let i=0;i<5;i++){const y=6+((t*1.5+i*3)%(ROWS-8));pt(cx-2-(y-5)*1.55+Math.sin(t+i),y,'~',2);pt(cx+2+(y-5)*1.55-Math.sin(t+i),y,'~',2)}rise(10,cx-3,cx+3,5,t,1.5,['(',')','O'],5,3)},
+ asteroid(t){stars(t,40,0,ROWS-4);const ph=(t%7)/7;const gx=COLS*.62;if(ph<.82){const k=ph/.82,x=COLS*.05+(gx-COLS*.05)*k,y=(ROWS-4)*k;for(let j=1;j<10;j++)pt(x-j*1.6,y-j*.6,j<3?'*':'\\',2);tx(x,y,'@',6)}else{const f=1-(ph-.82)/.18;for(let y=0;y<ROWS-3;y++)for(let x=0;x<COLS;x++)if(hr(x,y,Math.floor(t*10))<f*.5)pt(x,y,f>.6?'#':'+',2)}ground(ROWS-3,'_',5);const dino=['    __ ','___/ o)','/  __/ ',' || || '];if(ph<.82)sp(Math.floor(COLS*.2),ROWS-7,dino,1);ground(ROWS-2,'.',5);ground(ROWS-1,'#',5)},
+ land(t,v){if(v==='cave'){for(let x=0;x<COLS;x++)for(let y=0;y<ROWS;y++){const dx=(x-COLS/2)/(COLS/2),dy=(ROWS-y)/ROWS;if(dx*dx+dy*dy>1.05)pt(x,y,hr(x,y,3)>.5?'#':'%',5)}for(let i=0;i<4;i++)tx(4+i*5,4+i%2*2,'\\|/',2)}else{stars(t,25,0,5);if(v==='fields')sp(COLS-9,0,['\\ | /','- O -'],6)}const g=ROWS-4;for(let x=0;x<COLS;x++){const s=Math.sin(t*2+x*.4);pt(x,g,v==='fields'?(s>.3?'/':s<-.3?'\\':'|'):(s>0?',':'\''),1);if(v==='fields'&&x%3===0)pt(x,g+1,'|',1)}ground(ROWS-2,'_',5);ground(ROWS-1,'.',5);const fx=Math.floor(COLS/2);if(v==='fields'){sp(Math.floor(COLS*.2),g-3,[' /\\ ','/__\\','|[]|'],6)}else{const f=Math.floor(t*6)%2;sp(fx-3,g-3,f?['  ( ) ',' ( )( ','  )\\/('] :[' ( )  ',' )( ) ',' (\\/) '],2);tx(fx-3,g,'_/\\/\\_',2);[-9,8,13].forEach((o,i)=>sp(fx+o,g-2,[' o ','/|\\','/ \\'],i===2&&S.fp.length>0?4:6))}if(v==='raptor'){const x=Math.floor(COLS*.78+Math.sin(t)*3);sp(x,g-2,[' ,_','(\u00b0 \\_','  \\/\\'],1)}},
+ ruins(t,v){stars(t,20,0,4);const g=ROWS-2;if(v==='zig'){const cx=Math.floor(COLS/2);for(let k=0;k<5;k++){const w=14-k*3;for(let x=-w;x<=w;x++)pt(cx+x,g-k*2,'=',5);for(let x=-w;x<=w;x++)pt(cx+x,g-k*2-1,x===-w||x===w?'|':' ',5)}for(let i=0;i<5;i++)tx(4+i*3,g-1,hr(i,Math.floor(t*2),4)>.5?'Y':'T',1)}else{for(let i=0,x=3;x<COLS-6;i++,x+=9){const br=hr(i,0,v==='burn'?3:8)>.6,h=br?3:6;for(let k=0;k<h;k++)tx(x,g-1-k,'|  |',5);if(!br)tx(x-1,g-1-h,'====',5);else tx(x,g-1-h,' ,\\.',5)}if(v==='burn')rise(26,0,COLS,g-1,t,2,['^','*','(',')'],2,6)}ground(g,'_',5);ground(ROWS-1,'.',5)},
+ forest(t){stars(t,15,0,3);for(let L=0;L<2;L++)for(let x=L*2;x<COLS;x+=4+L){const y=ROWS-7+L*2+Math.floor(hr(x,L,2)*2);sp(x,y,[' ^ ','/^\\','/^\\',' | '],L?1:5)}for(let i=0;i<14;i++){const x=((t*2+i*3)%(COLS+10))-10;pt(x,ROWS-2,i%3?'\u00b7':'+',2)}ground(ROWS-1,'_',5)},
+ sea(t,v){const storm=v==='storm';if(storm){for(let i=0;i<70;i++){const x=(hr(i,1,3)*COLS+t*8)%COLS,y=(t*6+hr(i,2,3)*ROWS)%(ROWS-5);pt(x,y,'/',5)}if(Math.sin(t*1.7)>.97)for(let y=0;y<6;y++)pt(COLS*.7+(y%2),y,y%2?'/':'\\',4)}else stars(t,30,0,5);waves(ROWS-6,ROWS,t,storm?2.4:1,3,storm?.8:1);const x=Math.floor(COLS*.35+Math.sin(t*.4)*4),y=ROWS-10+Math.round(Math.sin(t*(storm?2:1))*.6);sp(x,y,['    |\\','    | \\','    |__\\','\\________/'],6);if(storm)for(let i=1;i<4;i++)sp(x+i*14,y+1,['  |\\',' _|_\\','\\___/'],5)},
+ town(t,v){if(v==='street')stars(t,0,0,0);else stars(t,20,0,4);const g=ROWS-3;for(let i=0,x=1;x<COLS-5;i++,x+=7){const h=3+Math.floor(hr(i,0,6)*3);tx(x,g-h-1,'/\\/\\',5);for(let k=0;k<h;k++)tx(x,g-1-k,k%2?'|[]|':'|  |',5);if(v==='plague'&&hr(i,Math.floor(t/2),5)>.55)pt(x+1,g-2,'\u2022',2)}ground(g,'_',5);if(v==='plague'){for(let i=0;i<5;i++){const x=((t*4+i*13)%(COLS+4))-2;tx(x,g+1,'~:>',2)}}else if(v==='street'){const x=((t*5)%(COLS+8))-8;tx(x,g+1,'[o==o]',6);tx(Math.floor(COLS*.6),g-1,'o',2)}else{for(let i=0;i<10;i++){const x=(COLS*.1+i*COLS*.08+Math.sin(t+i)*2);tx(x,g+1,i%2?'o':'O',i%2?6:4)}}ground(ROWS-1,'.',5)},
+ industry(t,v){if(v==='press'){for(let c=0;c<COLS;c+=2){const ln='abcdefghijklmnopqrstuvwxyz';for(let k=0;k<4;k++){const y=(t*3+hr(c,k,4)*ROWS)%(ROWS-3);pt(c,y,ln[Math.floor(hr(c,k+Math.floor(t),2)*26)],k?5:6)}}sp(Math.floor(COLS/2)-6,ROWS-6,['  _________ ',' |=========|',' |  |   |  |','_|__|___|__|_'],6)}else if(v==='lab'){stars(t,10,0,3);for(let i=0;i<4;i++){const x=6+i*Math.floor((COLS-12)/4);sp(x,ROWS-7,['  | |  ','  | |  ',' /   \\ ','/_____\\'],5);rise(5,x+2,x+5,ROWS-6,t+i,1.2,['o','\u00b0'],i%2?1:2,i+3)}}else{for(let i=0;i<4;i++){const x=5+i*Math.floor((COLS-10)/4);for(let k=0;k<7;k++)tx(x,ROWS-3-k,'||',5);rise(10,x-1,x+5,ROWS-10,t+i,1.2,['(',')','O','o'],5,i+2)}for(let x=0;x<COLS;x+=6)tx(x,ROWS-3,'[##]',2)}ground(ROWS-2,'_',5);ground(ROWS-1,'.',5)},
+ flash(t){for(let i=0;i<6;i++){const x=((t*1.2+i*17)%(COLS+12))-12;tx(x,2+i%3*2,'.--~~--.',5)}const g=ROWS-2;for(let x=0;x<COLS;x+=3){const h=1+Math.floor(hr(x,0,2)*4);for(let k=0;k<h;k++)pt(x,g-1-k,'|',5)}ground(g,'_',5);ground(ROWS-1,'.',5)},
+ sub(t){waves(0,2,t,1.2,3);for(let i=0;i<5;i++){const ph=(t*.6+i*.2)%1;const x=COLS*(.15+i*.18),y=2+ph*(ROWS-6);if(ph<.85)pt(x,y,'o',5);else tx(x-1,y,'*#*',2)}const x=Math.floor(COLS/2)-8;sp(x,ROWS-6,['       _|_     ','  ____/   \\____','<_____________/'],6);rise(6,x+14,x+16,ROWS-6,t,1.5,['o','\u00b0'],3,7);ground(ROWS-1,'_',5)},
+ radar(t){const cx=Math.floor(COLS/2),cy=Math.floor(ROWS/2)-1,r=Math.min(ROWS/2-1.5,COLS/4.4);for(let a=0;a<6.283;a+=.08)pt(cx+Math.cos(a)*r*2,cy+Math.sin(a)*r,'.',1);const sw=t*1.4;for(let k=0;k<r;k+=.5)pt(cx+Math.cos(sw)*k*2,cy+Math.sin(sw)*k,'*',1);for(let i=0;i<5;i++){const a=.9+i*.12,rr=r*.7-i*.6;const age=((sw-a)%6.283+6.283)%6.283;if(age<3)pt(cx+Math.cos(a)*rr*2,cy+Math.sin(a)*rr,age<1?'X':'x',2)}if(Math.floor(t*2)%2)tx(cx-3,ROWS-2,'LAUNCH',2);else tx(cx-3,ROWS-2,'------',5)},
+ space(t){stars(t,70,0,ROWS);sp(COLS-10,1,[' .-. ','( o )',' \'-\' '],3);const g=ROWS-3;for(let x=0;x<COLS;x++){pt(x,g,'_',6);pt(x,g+1,hr(x,1,2)>.85?'o':'.',5);pt(x,g+2,hr(x,2,2)>.9?'O':'.',5)}tx(Math.floor(COLS*.3),g-2,' /\\ ',6);tx(Math.floor(COLS*.3),g-1,'/__\\',6);tx(Math.floor(COLS*.3)+6,g-1,'o',6)},
+ net(t,v){if(v==='crash'){for(let x=0;x<COLS;x++){const y=Math.floor(3+x/COLS*(ROWS-6)+Math.sin(x*.5+t*2)*1.2);pt(x,y,'\\',2);for(let k=y+1;k<ROWS-1;k++)if((x+k)%3===0)pt(x,k,'.',5)}ground(ROWS-1,'_',5);return}const N=[];for(let i=0;i<9;i++)N.push([3+hr(i,1,9)*(COLS-6),1+hr(i,2,9)*(ROWS-3)]);for(let i=0;i<9;i++){const[a,b]=N[i],[c,d]=N[(i+1)%9];for(let k=0;k<=1;k+=.04)pt(a+(c-a)*k,b+(d-b)*k,'.',5);const ph=(t*.5+i*.13)%1;pt(a+(c-a)*ph,b+(d-b)*ph,'\u2022',1)}N.forEach(([a,b],i)=>tx(a-1,b,'(o)',i%3?6:3))},
+ city(t){stars(t,25,0,4);const d=S.st,g=ROWS-3;if(d.reach>=5)tx(COLS-8,1,'( o.:)',3);for(let i=0,x=0;x<COLS;i++){const w=3+Math.floor(hr(i,0,5)*4),h=3+Math.floor(hr(i,1,5)*(ROWS-8));for(let k=0;k<h;k++)for(let j=0;j<w;j++){const edge=j===0||j===w-1;pt(x+j,g-1-k,edge?'|':(hr(x+j,k,Math.floor(t))>.6?':':' '),edge?5:(hr(x+j,k,7)>.5?1:6))}x+=w+1}if(d.life>=6)for(let x=1;x<COLS;x+=5)tx(x,g,'^',1);ground(g+1,'=',5);const cx=((t*6)%(COLS+5))-5;tx(cx,g+1,'-o-',6);ground(ROWS-1,'.',5)},
+ heat(t){const cx=Math.floor(COLS/2);for(let a=0;a<6.283;a+=.35){const r=4+Math.sin(t*2+a*3)*.6;pt(cx+Math.cos(a)*r*2,4+Math.sin(a)*r*.8,a%1<.5?'\\':'/',2)}sp(cx-2,3,['/**\\','\\**/'],2);for(let y=8;y<ROWS-3;y++)for(let x=0;x<COLS;x++){const v=Math.sin(x*.5+y+t*4);if(v>.93)pt(x,y,'~',2)}const g=ROWS-3;for(let x=0;x<COLS;x++){pt(x,g,hr(x,0,4)>.8?'v':'_',5);pt(x,g+1,hr(x,1,4)>.7?'/':hr(x,1,4)>.4?'\\':'_',5);pt(x,g+2,'.',5)}for(let x=3;x<COLS;x+=9)sp(x,g-2,['  ,','\\|/'],5)},
+ ships(t){for(let i=0;i<90;i++){const sp=.5+hr(i,3,5)*3,x=COLS-((t*sp*4+hr(i,1,5)*COLS)%COLS),y=Math.floor(hr(i,2,5)*ROWS);pt(x,y,sp>2.5?'-':sp>1.5?'.':'\u00b7',sp>2.5?6:5)}const L=[['  __/\\__','=<|_O__|>','  \\/  \\/'],[' _/\\_','<|__|>']];for(let k=0;k<3;k++){const x=Math.floor(COLS*(.2+k*.25)+Math.sin(t*.5+k)*2),y=3+k*4;sp(x,y,L[k%2],k?6:1);for(let j=1;j<4;j++)pt(x-j,y+1,j<2?'=':'-',3)}},
+};
+let sceneKey='void',sceneVar=null,glitch=0,t0=performance.now(),lastF=0;
+function frame(now){requestAnimationFrame(frame);if(now-lastF<80)return;lastF=now;draw((now-t0)/1000);if(typeof drawMini==='function'&&now-lastMini>400){lastMini=now;drawMini((now-t0)/1000)}}
+function draw(t){clear();(SC[sceneKey]||SC.void)(t,sceneVar);let amb=S&&S.scr!=='start'?Math.max(0,3-S.st.peace)*.004:0;if(glitch>0||Math.random()<amb){const g=glitch>0?glitch:.25;for(let y=0;y<ROWS;y++){if(Math.random()<g*.5){const off=Math.floor((Math.random()-.5)*g*14);G[y]=G[y].slice(off).concat(G[y].slice(0,off));C[y]=C[y].slice(off).concat(C[y].slice(0,off))}for(let x=0;x<COLS;x++)if(Math.random()<g*.35){G[y][x]='#%&@$!?/\\|<>=+'[Math.floor(Math.random()*15)];C[y][x]=[2,3,4,6][Math.floor(Math.random()*4)]}}}flush()}
+function setScene(k,v){sceneKey=k;sceneVar=v||null;if(RM)draw(1)}
+function doGlitch(ms=900){return new Promise(r=>{if(RM){r();return}pre.classList.remove('tear');void pre.offsetWidth;pre.classList.add('tear');const st=performance.now();const iv=setInterval(()=>{const k=(performance.now()-st)/ms;glitch=k<.5?.2+k*1.4:Math.max(0,.9-(k-.5)*1.8);if(k>=1){clearInterval(iv);glitch=0;r()}},40)})}
+
+/* ---------- UI helpers ---------- */
+
+/* ---------- UI helpers ---------- */
+const panel=$('#panel');
+const wait=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
+function typeOut(el,text,slow){return new Promise(res=>{if(RM||!text){el.textContent=text;res();return}let i=0,stop=false;const sp=slow?40:9;const skip=()=>{stop=true};panel.addEventListener('click',skip,{once:true});(function step(){if(stop||!el.isConnected){el.textContent=text;res();return}i++;el.textContent=text.slice(0,i);if(i>=text.length){panel.removeEventListener('click',skip);res();return}setTimeout(step,slow&&text[i-1]==='.'?550:sp)})()})}
+const isTele=()=>{const y=curY();return S.cur&&y>=1700&&y<1946};
+function bar(y,label){$('#yr').textContent=y==null?'The end of time':fmtY(y);$('#era').textContent=label||'';const on=S.scr!=='start';$('#res').innerHTML=on?(isTele()?`<span>ENERGY <b>${S.drift}</b> STOP</span>`:`<span>Energy: <b>${S.drift}</b></span>`):'';const ck=$('#clk');if(S.scr==='death'){ck.hidden=false;ck.className='clk near';ck.innerHTML='Doomsday clock: <b>midnight</b>'}else if(on&&S.strat){const s=clockSecs();const prev=S.clock;ck.hidden=false;ck.className='clk'+(s<120?' near':'')+(prev&&s<prev&&!RM?' tick':'');ck.innerHTML=`Doomsday clock: <b>${clockText(s)}</b><span class="tip"><b>Doomsday clock</b><br>How close humanity is to ending. It moves toward midnight when your weakest stats fall, or when a moment that could end humanity is coming up. It moves away when things get better.</span>`;S.clockPrev=prev;S.clock=s}else ck.hidden=true;const pb=$('#peekBtn');pb.hidden=true;pb.textContent=S.fp.includes('Latin everywhere')||S.fp.includes('Rome never fell')?'Look at 2026 · specta':'Look at 2026'}
+const ly=y=>y<2026?-Math.log10(2027-y):Math.log10(y-2025);
+const unly=v=>v<0?2027-Math.pow(10,-v):2025+Math.pow(10,v);
+function odometer(a,b,ms=1000){return new Promise(r=>{if(RM||a==null){r();return}const la=ly(a),lb=ly(b),st=performance.now();(function f(){const k=Math.min(1,(performance.now()-st)/ms),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;$('#yr').textContent=fmtY(Math.round(unly(la+(lb-la)*e)));if(k<1)requestAnimationFrame(f);else r()})()})}
+function renderStats(){const el=$('#stats');el.hidden=S.scr==='start';const d=S.delta||{};el.innerHTML=TR().map(k=>{const v=S.st[k];const dl=d[k]?`<span class="dl ${d[k]>0?'up':'dn'}">${d[k]>0?'+':'−'}${Math.abs(d[k])}</span>`:'';return `<div class="st${v<=2?' low':''}" tabindex="0" aria-label="${SN[k]} ${v} of 10. ${esc(SD[k])}"><div class="tip"><b>${SN[k]}: ${v} of 10</b>${esc(SD[k])} If it falls to 0, humanity ends.</div><div class="l"><span>${SN[k]}</span><span><b>${v}</b>${dl}</span></div><div class="m">${Array.from({length:10},(_,i)=>`<i class="${i<v?'on':''}"></i>`).join('')}</div></div>`}).join('')}
+function renderLadder(){const m=S.scr==='start'?0:milestone(),b=bestEver();$('#ladder').innerHTML=LADDER.map((l,i)=>`<li class="${i<m?'got':''}${i===m-1?' now':''}${i>=m&&i<b?' best':''}"><span>${i<m?'●':i<b?'○':'·'}</span><span>${i+1}. ${esc(l.n)}</span></li>`).join('')}
+
+const zoneCells=k=>Array.from({length:20},(_,i)=>`<i class="${i<k.W?'w':i>=20-k.Bf?'k':''}"></i>`).join('');
+const dieArt=n=>{const s=String(n).padStart(2,' ');return [' .-------.',' |       |',` |   ${s}  |`,' |       |'," '-------'"].join('\n')};
+const dieArt2=n=>{const s=String(n).padStart(2,' ');return ['   .-----.','  /     /|',' .-----. |',` | ${s}  | '`," '-----'"].join('\n')};
+const mini=$('#mini');
+function drawMini(t){const W=30,H=6,d=S&&S.st?S.st:{};const g=Array.from({length:H},()=>Array(W).fill(' ')),c=Array.from({length:H},()=>Array(W).fill(0));const P=(x,y,ch,k=0)=>{if(x>=0&&x<W&&y>=0&&y<H){g[y][x]=ch;c[y][x]=k}};for(let i=0;i<8;i++){const x=Math.floor(hr(i,1,31)*W),y=Math.floor(hr(i,2,31)*2);P(x,y,Math.sin(t*1.3+i)>.6?'*':'.',5)}P(W-3,0,'(',3);P(W-2,0,')',3);let x=0,i=0;while(x<W){const w=2+Math.floor(hr(i,0,33)*3),h=1+Math.floor(hr(i,1,33)*4);for(let k=0;k<h;k++)for(let j=0;j<w;j++){const lit=hr(x+j,k,Math.floor(t*1.5)+i)>.55;P(x+j,H-2-k,j===0||j===w-1?'|':lit?':':' ',j===0||j===w-1?5:lit?1:0)}x+=w+1;i++}for(let j=0;j<W;j++)P(j,H-1,'=',5);const cx=Math.floor((t*4)%(W+3))-3;P(cx,H-1,'-',6);P(cx+1,H-1,'o',6);let h='';for(let y=0;y<H;y++){for(let x2=0;x2<W;x2++){const ch=g[y][x2];h+=c[y][x2]?`<span class="c${c[y][x2]}">${ch}</span>`:ch}h+='\n'}mini.innerHTML=h}
+let lastMini=0;
+/* ---------- map ---------- */
+function renderMap(opts){const av=avail();const odx=new Set((opts||[]).map(e=>e.id));let h='';ERAS.forEach(er=>{const evs=av.filter(e=>e.era===er&&(S.path.some(p=>p.id===e.id)||S.skip.includes(e.id)||odx.has(e.id)));if(!evs.length&&ERAS.indexOf(er)>ERAS.indexOf(byId[S.cur||'origin'].era)+1)return;h+=`<div class="band"><div class="bn">${esc(er)}</div>`;if(!evs.length)h+=`<div class="node s"><span>·</span><span>…</span></div>`;evs.forEach(e=>{const ic=WT[e.w][0];const p=S.path.find(q=>q.id===e.id);if(p){const o=p.o==null?'':p.o===0?' <span class="g">+</span>':p.o===2?' <span class="x">!</span>':'';h+=`<div class="node ${e.id===S.cur?'cur':'v'}"><span>${ic}</span><span>${esc(e.n)}${o}</span></div>`}else if(odx.has(e.id)){const c=cost(curY(),e.y);h+=`<button class="node opt" data-go="${e.id}" ${c>S.drift?'disabled':''}><span>${ic}</span><span>→ ${esc(e.n)} · ${c}</span></button>`}else h+=`<div class="node s"><span>${ic}</span><span>${esc(e.n)}</span></div>`});h+='</div>'});$('#map').innerHTML=h||'<div class="node s">Nothing yet.</div>'}
+$('#map').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&!b.disabled)jump(b.dataset.go)});
+function refresh(opts){renderStats();renderLadder();renderMap(opts);renderNow()}
+const tagsHtml=e=>`<div class="tags"><span class="tag w-${e.w}">${WT[e.w][0]} ${WT[e.w][1]}</span><span class="tag">${esc(e.sub)}</span>${e.skip?`<span class="tag">Depends on ${[...new Set(e.skip.use.map(mapStat).filter(Boolean))].map(k=>SN[k]).join(' and ')||'luck only'}</span>`:''}</div>`;
+
+/* ---------- start ---------- */
+async function renderStart(){scrollTo(0,0);S.scr='start';S.delta=null;setScene('void');bar(null,'');refresh();const b=bestEver();const last=ATLAS[ATLAS.length-1];panel.innerHTML=`<p class="story" id="intro"></p>${last?`<p class="aside">Last time: ${esc(last.end)}</p>`:''}<div id="pickArea" hidden><h2>How far can it carry them?</h2><p class="why">There is no winning ending. A run lasts until the world ends or you reach the galaxy. Your score is the furthest step on the ladder${b?`. Best so far: <b>${esc(LADDER[b-1].n)}</b> (${b} of 10)`:''}.</p><h2>Choose how to play</h2><p class="why">Each way of playing looks after five things about the world. If any of them falls to zero, humanity ends.</p><div class="strats">${STRATS.map(s=>{const lk=s.need&&b<s.need;return `<button class="sg${S.strat===s.id?' on':''}" data-strat="${s.id}" ${lk?'disabled':''}><b>${esc(s.n)}</b><span>${lk?'Locked. '+esc(s.lock)+'.':esc(s.d)}</span>${lk?'':`<small>You look after: ${s.stats.map(k=>SN[k]).join(', ')}.${s.st?' '+Object.keys(s.st).map(k=>SN[k]).join(', ')+' starts strong.':''}</small><span style="margin-top:6px">${esc(s.rule)}</span>`}</button>`}).join('')}</div><div id="sdesc">${sdesc()}</div><button class="btn" id="go" ${S.strat?'':'disabled'}>Go back to the first life</button>${atlasHtml()}</div>`;const intro='Everything has stopped. It has been dark for a very long time. Something is still here. It has watched humanity end many times, each time sooner than it hoped. It goes back to the first life to try again.';const el=$('#intro');if(ATLAS.length)el.textContent=intro;else await typeOut(el,intro,true);if(S.scr!=='start')return;$('#pickArea').hidden=false}
+function sdesc(){if(!S.strat)return '';const s=strat();return `<div class="log" style="margin:0 0 16px">${s.stats.map(k=>`<p><b style="color:var(--ink)">${SN[k]}</b>: ${esc(SD[k])}</p>`).join('')}</div>`}
+function atlasHtml(){if(!ATLAS.length)return '';return `<div class="atlas"><h2>Atlas</h2><ul>${ATLAS.slice(-8).reverse().map(a=>`<li><b>${esc(LADDER[a.m-1]?.n||'Nothing survived')}</b> (${a.m} of 10), ${esc(a.strat)}. ${esc(a.end)} World score ${a.score}.${a.fp&&a.fp.length?' Marks: '+esc(a.fp.join(', '))+'.':''}</li>`).join('')}</ul></div>`}
+
+panel.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.disabled)return;if(t.dataset.strat){S.strat=t.dataset.strat;document.querySelectorAll('.sg').forEach(b=>b.classList.toggle('on',b.dataset.strat===S.strat));$('#go').disabled=false;$('#sdesc').innerHTML=sdesc()}else if(t.id==='go')dive();else if(t.dataset.ch!=null)bet(+t.dataset.ch);else if(t.dataset.go)jump(t.dataset.go);else if(t.id==='coin')flip();else if(t.id==='toTrail')renderTrail();else if(t.id==='finish')renderEnd();else if(t.id==='again'){S=fresh();renderStart()}});
+
+async function dive(){const s=strat();if(s.base)STATS.forEach(k=>S.st[k]=s.base);Object.assign(S.st,s.st||{});S.drift=100+(s.drift||0);S.cur='origin';S.path=[{id:'origin',o:null}];S.scr='event';panel.innerHTML='';setScene('vents');await Promise.all([doGlitch(1300),odometer(-1e10,-3.8e9,1300)]);renderEvent()}
+
+/* ---------- event ---------- */
+function presentText(){const d=S.st,L=[];L.push(d.peace>=6?'Calm streets. No war on the news tonight.':d.peace<=2?'Sirens somewhere, as usual.':'A crowded, warm, noisy world of eight billion people.');if(S.fp.includes('Neanderthals survived')||S.fp.includes('Denisovans survived'))L.push('In the cities, two kinds of people share the trains.');if(d.life>=6)L.push('Wolves are back at the edges of town.');if(d.life<=2)L.push('The summers are getting dangerous.');if(d.tech>=7)L.push('Machines already do much of the thinking.');if(d.fair<=2)L.push('A few companies own most of it.');return L.join(' ')+' A new kind of machine mind is arriving, and the big powers are racing for it.'}
+function renderEvent(){scrollTo(0,0);const e=byId[S.cur];S.scr='event';S.coinDone=false;S.coin=null;setScene(e.sc,e.v);bar(e.y,e.era);refresh();renderEventBody(true)}
+async function renderEventBody(first){const e=byId[S.cur];const txt=e.id==='present'?presentText():e.t;const log=S.log.length?`<div class="log">${S.log.map(l=>`<p>${esc(l)}</p>`).join('')}</div>`:'';panel.innerHTML=`${tagsHtml(e)}<h1>${esc(e.n)}</h1><p class="story" id="st"></p><p class="why"><b>Why it matters:</b> ${esc(e.why)}</p>${e.clue?`<p class="clue">${esc(e.clue)}</p>`:''}${e.w==='filter'?'<p class="warn">If this goes wrong, humanity ends.</p>':''}${e.loss?`<p class="warn">Unless you soften it: ${dText(eff(e.loss))}.</p>`:''}${log}${e.coin?(S.coinDone?`<div class="coinbox"><span class="coin">${S.coin.startsWith('Heads')?'( H )':'( T )'}</span><span>${esc(S.coin)}</span></div>`:`<div class="row" style="margin-top:14px"><button class="btn ghost" id="coin">Flip a coin for free: ${esc(e.coin.q)} It may change something small.</button></div>`):''}<div class="choices">${e.ch.map((c,i)=>{const k=calc(e,c);const fx=c.soft?'Stops the losses'+(fxText(c.fx)?', '+fxText(c.fx):''):(e.final?'Humanity joins across the galaxy':fxText(c.fx)||'No change');const bf=e.w==='filter'?'<span class="dn">humanity ends</span>':(fxText(c.bf)||'nothing')+(e.loss?' and the losses':'');return `<button class="ch" data-ch="${i}"><span class="t">${esc(c.t)}</span><span class="fx">If it works: ${fx}${S.strat==='gambler'&&!c.soft&&!e.final?' (doubled)':''}</span><span class="fx">If it goes wrong: ${bf}</span><span class="bd">${k.parts.map(p=>`${esc(p[0])} ${p[1]>0&&p!==k.parts[0]?'+':''}${p[1]}%`).join(' · ')}</span><span class="pc"><span class="p">${k.p}%</span><span class="b" style="color:var(--dim)">chance it works</span><span class="b">${k.bf}% it goes wrong</span><span class="zone" aria-hidden="true">${zoneCells(k)}</span></span></button>`}).join('')}</div>${S.aside?`<p class="aside">${esc(S.aside)}</p>`:''}`;const st=$('#st');if(first)await typeOut(st,txt);else st.textContent=txt}
+async function flip(){const e=byId[S.cur];if(S.coinDone)return;S.coinDone=true;const b=$('#coin');const box=document.createElement('div');box.className='coinbox';box.innerHTML='<span class="coin" id="cn">( H )</span><span id="ct">Flipping…</span>';b.parentNode.replaceWith(box);const h=Math.random()<.5;const fr=['( H )','( / )','( | )','( \\ )','( T )','( / )','( | )','( \\ )'];if(!RM){for(let j=0;j<22;j++){$('#cn').textContent=fr[j%8];await wait(30+j*j*.35)}}$('#cn').textContent=h?'( H )':'( T )';S.coin=(h?'Heads. ':'Tails. ')+(h?e.coin.h:e.coin.t);S.delta={};const r=Math.random();if(r<1/6){const k=TR()[Math.floor(Math.random()*5)];const d=applyFx({[k]:Math.random()<.5?2:-2});S.coin+=' The screen stutters. A tiny change grew into a big one: '+(dText(d)||'nothing you can see')+'.';doGlitch(500)}else if(r<.5){const k=TR()[Math.floor(Math.random()*5)];const d=applyFx({[k]:Math.random()<.5?1:-1});if(dText(d))S.coin+=' A small ripple: '+dText(d)+'.'}$('#ct').textContent=S.coin;renderStats();if(deadStat())return endByStat()}
+async function bet(i){const e=byId[S.cur],c=e.ch[i];const k=calc(e,c);const roll=1+Math.floor(Math.random()*20);const o=roll<=k.W?0:roll>20-k.Bf?2:1;S.streak=o===0?0:S.streak+1;S.delta={};const g=S.strat==='gambler'&&!c.soft?2:1;if(o===0){applyFx(c.fx,g);if(c.fp&&!S.fp.includes(c.fp))S.fp.push(c.fp);if(e.final)S.galaxy=true;if(S.strat==='greedy'&&!c.soft&&!e.final)applyFx({wealth:1,fair:-1})}if(o===2)applyFx(c.bf||{});if(e.loss&&!(o===0&&c.soft))applyFx(e.loss);S.path[S.path.length-1]={id:e.id,o,ch:i};S.done.push(e.id);S.last={id:e.id,i,o,p:k.p};S.aside=Math.random()<.3?ASIDES[Math.floor(Math.random()*ASIDES.length)]:null;S.log=[];S.last.roll=roll;S.last.W=k.W;S.last.Bf=k.Bf;panel.innerHTML=`${tagsHtml(e)}<h1>${esc(e.n)}</h1><p class="muted">${esc(c.t)} · ${k.p}%</p>${diceHtml(k)}`;await rollAnim(roll,k);if(e.w==='filter'&&o===2){S.deathAt=e.id;S.cause=e.death;await doGlitch(1400);return renderDeath()}if(deadStat())return endByStat();renderResult()}
+function diceHtml(k,roll){const r=roll||0;const cl=r?(r<=k.W?'w':r>20-k.Bf?'k':'n'):'';return `<div class="dice"><pre class="die ${cl}" id="die">${dieArt(r||'?')}</pre><div><div class="strip" id="strip">${Array.from({length:20},(_,i)=>`<i class="${i<k.W?'w':i>=20-k.Bf?'k':''}${r===i+1?' on':''}">${i+1}</i>`).join('')}</div><p class="dl2">Luck decides, with a 20-sided die. Your ${k.W*5}% chance means a roll of 1 to ${k.W} works (green). ${k.W+1<=20-k.Bf?(k.W+1)+' to '+(20-k.Bf)+' changes nothing (grey). ':''}${21-k.Bf===20?'20':(21-k.Bf)+' to 20'} goes wrong (red).${roll?' It landed on <b style="color:var(--ink)">'+roll+'</b>.':''}</p></div></div>`}
+async function rollAnim(roll,k){const die=$('#die'),cells=[...document.querySelectorAll('#strip i')];const cl=roll<=k.W?'w':roll>20-k.Bf?'k':'n';if(RM){die.textContent=dieArt(roll);cells[roll-1].classList.add('on');die.classList.add(cl);return}const steps=16;for(let j=0;j<steps;j++){const n=j===steps-1?roll:1+Math.floor(Math.random()*20);die.textContent=j%2?dieArt2(n):dieArt(n);cells.forEach((c,i)=>c.classList.toggle('on',i===n-1));await wait(45+j*j*1.6)}die.textContent=dieArt(roll);die.classList.add(cl);await wait(700)}
+function endByStat(){const k=deadStat();S.deathAt=S.cur;S.cause=ZERO[k];renderDeath()}
+function renderResult(){scrollTo({top:0});const L=S.last,e=byId[L.id],c=e.ch[L.i];S.scr='result';bar(e.y,e.era);refresh();const lbl=['It worked','Nothing changed','It went wrong'][L.o];const cls=['good','flat','bad'][L.o];const out=(OUT[e.id]||[])[L.i]||[];let line=L.o===0?(out[0]||'It goes the way you hoped.'):L.o===2?(out[1]&&out[1]!=='Nothing changes.'?out[1]:'It went the other way.'):(e.loss?'You could not soften it. '+e.n+' hit in full.':'Your push made no difference. It happened the way history remembers.');const d=S.delta||{};const ks=Object.keys(d);const ch=ks.length?`<h2>How the world changed</h2><ul class="log" style="list-style:none">${ks.map(k=>`<li><b style="color:${d[k]>0?'var(--life)':'var(--hot)'}">${SN[k]} ${d[k]>0?'+':'\u2212'}${Math.abs(d[k])}</b>, now ${S.st[k]} of 10. ${esc(SD[k])}</li>`).join('')}</ul>`:'<p class="why">None of the things you look after changed.</p>';panel.innerHTML=`${tagsHtml(e)}<h1>${esc(e.n)}</h1><p class="muted">You tried: ${esc(c.t)}</p>${L.W?diceHtml({W:L.W,Bf:L.Bf},L.roll):''}<p class="result ${cls}">${lbl}</p><p class="story">${esc(line)}</p>${ch}${S.clockPrev&&S.clockPrev!==S.clock?`<p class="why"><b>Doomsday clock:</b> ${clockText(S.clockPrev)} \u2192 ${clockText(S.clock)}${S.clock<S.clockPrev?', closer to the end.':', further from the end.'}</p>`:''}${S.streak>=2?'<p class="why">Two misses in a row: your next try gets a little extra luck (+10%).</p>':''}${S.aside?`<p class="aside">${esc(S.aside)}</p>`:''}<div class="row" style="margin-top:18px"><button class="btn" id="${e.final?'finish':'toTrail'}">${e.final?'See how far humanity got':'Choose where to go next'}</button></div>`}
+
+/* ---------- where next ---------- */
+function trailOpts(){const c=avail().filter(e=>e.y>curY()&&!S.done.includes(e.id)&&!S.skip.includes(e.id));const idx=S.strat==='watcher'?[0,1,3,6]:[0,2,5];const out=[];idx.forEach(i=>{const e=c[Math.min(i,c.length-1)];if(e&&!out.includes(e))out.push(e)});const un=c.find(e=>e.req&&!out.includes(e));if(un){if(out.length>=3)out[1]=un;else out.push(un)}return[...new Set(out)].sort((a,b)=>a.y-b.y)}
+function passed(to){return avail().filter(e=>e.y>curY()&&e.y<to.y&&!S.done.includes(e.id)&&!S.skip.includes(e.id))}
+function renderTrail(){scrollTo(0,0);const op=trailOpts();S.scr='trail';S.delta=null;bar(curY(),byId[S.cur].era);refresh(op);const any=op.some(e=>cost(curY(),e.y)<=S.drift);panel.innerHTML=`<h1>Where next?</h1><p class="story">Pick the next moment in history to visit. Every jump uses energy, and longer jumps use more: 1 energy for every digit in the number of years you cross (a jump of 28 years costs 2, a jump of 66 million costs 8). Anything you jump past still happens, without you: disasters hit in full, and at moments that could end humanity, your stats decide whether people make it.</p><div class="trail">${op.map((e,i)=>{const c=cost(curY(),e.y);const kind=i===0?'near':i===op.length-1&&op.length>1?'far':'mid';const fl=passed(e).filter(x=>x.w==='filter'||x.w==='calamity');const risk=fl.length?` · <span class="x">skips ${fl.map(x=>x.w==='filter'?esc(x.n)+' ('+skipChance(x)+'% safe)':esc(x.n)+' ('+dText(eff(x.loss))+')').join(', ')}</span>`:'';return `<button class="tr" data-go="${e.id}" ${c>S.drift?'disabled':''}><span class="d">${WT[e.w][0]} ${kind}</span><span>${esc(e.n)}${e.req?' ✦':''}<span class="y">${esc(fmtY(e.y))} · ${WT[e.w][1]} · ${esc(e.sub)}${risk}</span></span><span class="c">${c} energy</span></button>`}).join('')}</div>${any?'':'<p class="warn" style="margin-top:14px">You are out of energy to travel. The rest of history runs on its own.</p><button class="btn" id="go2">Let it run</button>'}`;if(!any)$('#go2').onclick=runOut}
+async function resolvePassed(list){for(const e of list){S.skip.push(e.id);if(e.w==='filter'){const p=skipChance(e);if(Math.random()*100>=p){S.cur=e.id;S.deathAt=e.id;S.cause='While you were away: '+e.death;return false}S.log.push(`${e.n}: humanity got through without you (${p}% chance).`)}else if(e.loss){const d=applyFx(e.loss);S.log.push(`${e.n}: happened without you. ${dText(d)||'No losses.'}`);if(deadStat()){S.cur=e.id;S.deathAt=e.id;S.cause=ZERO[deadStat()];return false}}}return true}
+async function jump(id){const from=curY(),to=byId[id];const c=cost(from,to.y);if(c>S.drift)return;S.drift-=c;S.log=[];S.delta={};const ok=await resolvePassed(passed(to));if(!ok){panel.innerHTML='';setScene(byId[S.cur].sc,byId[S.cur].v);await Promise.all([doGlitch(1400),odometer(from,byId[S.cur].y)]);return renderDeath()}if(Math.random()<1/6){const d=applyFx({[TR()[Math.floor(Math.random()*5)]]:Math.random()<.5?1:-1});if(dText(d))S.log.push('Your arrival disturbed something small: '+dText(d)+'.')}S.cur=id;S.path.push({id,o:null});S.aside=null;panel.innerHTML='';setScene(to.sc,to.v);await Promise.all([doGlitch(),odometer(from,to.y,900)]);if(deadStat())return endByStat();renderEvent()}
+async function runOut(){const rest=avail().filter(e=>e.y>curY()&&!S.done.includes(e.id)&&!S.skip.includes(e.id));const fin=rest.find(e=>e.final);const ok=await resolvePassed(rest.filter(e=>!e.final));if(!ok)return renderDeath();S.cur=fin.id;S.skip.push(fin.id);renderEnd()}
+
+/* ---------- endings ---------- */
+function finish(){const m=milestone();const score=TR().reduce((a,k)=>a+S.st[k],0);const before=bestEver();const end=S.deathAt?`${fmtY(byId[S.deathAt].y)}. ${S.cause}`:S.galaxy?'Humanity joined across the galaxy and lasted to the end of time.':'Humanity spread among the stars, but never joined up. The worlds drift apart.';ATLAS.push({m,strat:strat().n,end,score,fp:S.fp.slice(),when:Date.now()});saveAtlas();const unl=STRATS.filter(s=>s.need&&before<s.need&&m>=s.need);return{m,score,end,best:Math.max(before,m),newBest:m>before,unl}}
+function summary(R){return `<p class="result ${R.m>=7?'good':'flat'}" style="font-size:24px">${R.m} of 10: ${esc(LADDER[R.m-1]?.n||'Nothing survived')}</p><p class="why">World score ${R.score} (your five stats added up, so you can compare runs that got equally far). ${R.newBest?'<b>A new best.</b>':'Best so far: '+esc(LADDER[R.best-1]?.n||'nothing yet')+'.'}</p>${S.fp.length?`<p class="muted">This world’s marks: ${esc(S.fp.join(', '))}.</p>`:''}${R.unl.map(s=>`<p class="aside">Unlocked a new strategy: ${esc(s.n)}. ${esc(s.rule)}</p>`).join('')}<button class="btn" id="again" style="margin-top:14px">Return to the end of time</button>`}
+function renderDeath(){scrollTo(0,0);S.scr='death';const R=finish();setScene('void');bar(byId[S.deathAt].y,'Humanity has ended');refresh();panel.innerHTML=`<p class="result bad">Humanity is over</p><h1>${esc(fmtY(byId[S.deathAt].y))}</h1><p class="story">${esc(S.cause)}</p><p class="aside">It watches humanity end early. It will try again.</p>${summary(R)}`}
+function renderEnd(){scrollTo(0,0);S.scr='end';const R=finish();setScene(S.galaxy?'ships':'void');bar(null,'');refresh();panel.innerHTML=`<p class="result ${S.galaxy?'good':'flat'}">${S.galaxy?'The top of the ladder':'Among the stars'}</p><h1>${S.galaxy?'Across the galaxy':'Scattered worlds'}</h1><p class="story">${esc(R.end)}</p>${summary(R)}`}
+
+/* ---------- peek ---------- */
+function renderNow(){if(RM)drawMini(1);if(S.scr==='start'||!S.strat){$('#news').innerHTML='<p class="muted">Starts when you begin a run.</p>';return}const d=S.st,news=[];if(S.fp.includes('Neanderthals survived')||S.fp.includes('Denisovans survived'))news.push('Cousin turnout hits a record in the city elections.');if(S.fp.includes('Rome never fell')||S.fp.includes('Latin everywhere'))news.push('Senatus votes on the budget today.');if(S.fp.includes('Tame dinosaurs'))news.push('Raptor stables closed for the holidays.');if(S.fp.includes('Five-eyed animals'))news.push('New glasses for five-eyed pets, in five sizes.');const dl=[['life',d.life,'Wolves back in the suburbs, again.','Third heat record this year.'],['peace',d.peace,'No wars this year, a first on record.','Border guns fire for a fifth night.'],['tech',d.tech,'Lab says its machine wrote its own successor.','Radio is still the fastest news in most places.'],['fair',d.fair,'Free school and clinics now in every country.','Four companies now own most homes.'],['reach',d.reach,'Moon crew rotates on schedule.','Space agency budget cut again.']].sort((a,b)=>Math.abs(b[1]-3)-Math.abs(a[1]-3));dl.slice(0,2).forEach(x=>{if(x[1]>=5)news.push(x[2]);else if(x[1]<=1)news.push(x[3])});if(!news.length)news.push('A crowded, warm, noisy world. Nothing unusual.');const next=avail().find(e=>e.y>curY()&&e.w==='filter'&&!S.done.includes(e.id)&&!S.skip.includes(e.id));const weak=TR().slice().sort((a,b)=>S.st[a]-S.st[b])[0];$('#news').innerHTML=`<div class="news">${news.map(n=>`<p>${esc(n)}</p>`).join('')}</div><div class="news"><p class="muted" style="font-family:inherit">Weakest stat: <b>${SN[weak]} ${S.st[weak]}</b>.${next?` Next moment that could end humanity: <b>${esc(next.n)}</b>, ${esc(fmtY(next.y))}. It depends on ${[...new Set(next.skip.use.map(mapStat).filter(Boolean))].map(k=>SN[k]).join(' and ')||'luck alone'}; skipped right now it is ${skipChance(next)}% safe.`:' Nothing ahead can end humanity now.'}</p></div>`}
+addEventListener('keydown',e=>{if(/^[1-4]$/.test(e.key)){const bs=document.querySelectorAll(S.scr==='event'?'.ch':S.scr==='trail'?'.tr':'.none');const b=bs[+e.key-1];if(b&&!b.disabled)b.click()}});
+const ro=new ResizeObserver(()=>{measure();if(RM)draw(1)});ro.observe(pre);
+
+/* ---------- boot ---------- */
+function start(data){S=Object.assign(fresh(),data&&data.S?data.S:{});measure();if(!RM)requestAnimationFrame(frame);const s=S.scr;if(s==='event'&&S.cur)renderEvent();else if(s==='result'&&S.last){const e=byId[S.cur];setScene(e.sc,e.v);renderResult()}else if(s==='trail'&&S.cur){const e=byId[S.cur];setScene(e.sc,e.v);renderTrail()}else{S=fresh();renderStart()}if(RM)draw(1)}
+window.claude?.hot?.snapshot?.(()=>({S}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
