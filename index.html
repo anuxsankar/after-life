@@ -35,7 +35,7 @@ button{font:inherit;color:inherit}
 #peekBtn{border:1px solid var(--ent);background:transparent;color:var(--ent);border-radius:4px;padding:6px 12px;min-height:36px;cursor:pointer}
 #peekBtn:hover,#peekBtn:focus-visible{background:color-mix(in srgb,var(--ent) 16%,transparent);outline:none}
 #peekBtn[hidden]{display:none}
-#main{display:grid;grid-template-columns:minmax(0,1fr) 300px;max-width:1240px;margin:0 auto}
+#main{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,22vw,380px);max-width:1760px;margin:0 auto}
 #stage{padding:16px max(16px,3vw) 32px;border-right:1px solid var(--line)}
 #scene{margin:0;font:13px/1.15 "Departure Mono",monospace;color:color-mix(in srgb,var(--a) 60%,#6e6c67);background:transparent;border:0;border-bottom:1px solid var(--line);padding:10px 0;overflow:hidden;white-space:pre;min-height:230px;user-select:none}
 #scene.tear{animation:tear .12s steps(2) 6}
@@ -72,7 +72,8 @@ button{font:inherit;color:inherit}
 .st.low .l b{color:var(--hot)}
 .st .dl{font-weight:600;margin-left:4px}
 .st .dl.up{color:var(--life)}.st .dl.dn{color:var(--hot)}
-#panel{padding-top:18px;max-width:72ch}
+#panel{padding-top:18px;max-width:none}
+#panel>p,#panel>h1,#panel>h2,#panel .story,#panel .why,#panel .log,#panel .aside{max-width:78ch}
 h1,h2{font-family:"Departure Mono",monospace;font-weight:400;line-height:1.1;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
 h1{font-size:clamp(26px,3.6vw,33px)}
 h2{font-size:22px;margin-top:24px}
@@ -111,7 +112,13 @@ h2{font-size:22px;margin-top:24px}
 .good{color:var(--life)}.bad{color:var(--hot)}.flat{color:var(--dim)}
 .log{margin:12px 0 0;padding:8px 12px;border-left:2px solid var(--line);color:var(--dim);font-size:14px}
 .log p{margin:2px 0}
-.strats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0 18px}
+.strats{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin:12px 0 0}
+.sgart{display:block;margin:0 0 10px;font:13px/1.15 "Departure Mono",monospace;color:color-mix(in srgb,var(--a) 70%,#6e6c67);white-space:pre;height:4.6em;overflow:hidden}
+.sg.on .sgart,.sg:hover .sgart{color:var(--a)}
+.gobar{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:14px 0 18px;padding:12px 0;background:var(--bg);border-top:1px solid var(--line)}
+.gobar #gopick{color:var(--dim);font-size:15px}
+.gobar #gopick b{color:var(--ink)}
+.gobar .btn{margin:0}
 .sg{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:12px 14px;cursor:pointer;min-height:120px}
 .sg:hover,.sg:focus-visible{border-color:var(--dim);outline:none}
 .sg.on{border-color:var(--life);box-shadow:inset 3px 0 0 var(--life)}
@@ -182,10 +189,20 @@ h2{font-size:22px;margin-top:24px}
 .pk{background:var(--panel);border:1px solid var(--ent);border-radius:2px;padding:20px;width:min(560px,100%);max-height:90vh;overflow:auto}
 .news{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
 .news p{margin:4px 0;font-family:"Departure Mono",monospace;font-size:14px}
-footer{max-width:1240px;margin:0 auto;padding:12px max(16px,3vw) 24px;color:var(--faint);font-size:13px;border-top:1px solid var(--line)}
+footer{max-width:1760px;margin:0 auto;padding:12px max(16px,3vw) 24px;color:var(--faint);font-size:13px;border-top:1px solid var(--line)}
 @media(max-width:820px){#main{grid-template-columns:minmax(0,1fr)}#stage{border-right:0}#side{border-top:1px solid var(--line);padding-inline:max(16px,3vw)}}
 @media(max-width:600px){#scene{font-size:11px;min-height:190px}#stats{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;font-size:11px}.st .l{flex-direction:column}#res{margin-left:0}.ch .p{font-size:22px}.ch{grid-template-columns:minmax(0,1fr) auto}}
 @media(prefers-reduced-motion:reduce){#scene.tear{animation:none}}
+body.onstart #scene{min-height:0;max-height:150px}
+#warp{position:fixed;inset:0;z-index:999;pointer-events:none;opacity:0}
+#warp.on{animation:warpo .8s steps(14) forwards;background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--a) 35%,transparent) 0 2px,transparent 2px 6px),linear-gradient(180deg,transparent 38%,color-mix(in srgb,var(--a) 30%,transparent) 38% 44%,transparent 44% 71%,rgba(255,75,58,.25) 71% 74%,transparent 74%),radial-gradient(ellipse at center,transparent 25%,color-mix(in srgb,var(--a) 18%,transparent) 60%,rgba(0,0,0,.85) 100%)}
+@keyframes warpo{0%{opacity:1;background-color:rgba(255,255,255,.18);transform:scaleY(1) translateX(0);filter:none}15%{transform:scaleY(.985) translateX(-8px)}30%{transform:translateX(10px) skewX(-4deg)}45%{opacity:.9;transform:translateX(-4px) skewX(3deg);filter:hue-rotate(90deg)}70%{opacity:.5;transform:none}100%{opacity:0}}
+#title.warpout{animation:tout .5s cubic-bezier(.7,0,.9,.4) forwards}
+@keyframes tout{0%{transform:none;filter:contrast(1.6)}35%{transform:scale(1.04,.5);filter:contrast(2) brightness(1.6)}70%{transform:scale(1.25,.012);filter:brightness(3)}100%{transform:scale(0,.004);filter:brightness(4);opacity:.6}}
+#tart.rgb{filter:contrast(1.7) drop-shadow(5px 0 0 rgba(255,75,58,.8)) drop-shadow(-5px 0 0 rgba(111,179,255,.8))}
+body.arrive #main{animation:arrive .7s ease-out}
+@keyframes arrive{0%{opacity:0;transform:scale(1.06);filter:blur(6px) brightness(1.8)}40%{opacity:1}100%{opacity:1;transform:none;filter:none}}
+@media(prefers-reduced-motion:reduce){#warp.on{animation:warpr .3s forwards}#title.warpout{animation:fadeo .3s forwards}body.arrive #main{animation:none}@keyframes warpr{0%{opacity:.4}100%{opacity:0}}@keyframes fadeo{to{opacity:0}}}
 </style>
 </head>
 <body>
@@ -204,7 +221,7 @@ footer{max-width:1240px;margin:0 auto;padding:12px max(16px,3vw) 24px;color:var(
   </aside>
 </main>
 <div id="peek" hidden role="dialog" aria-label="Look at 2026"></div>
-<footer>Prototype v0.9 (new look: Night Signal). Every event, chance, cost and stat change here is a placeholder to tune in playtesting.</footer>
+<footer>Prototype v0.10. Every event, chance, cost and stat change here is a placeholder to tune in playtesting.</footer>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -588,15 +605,26 @@ let lastMini=0;
 /* ---------- map ---------- */
 function renderMap(opts){const av=avail();const odx=new Set((opts||[]).map(e=>e.id));let h='';ERAS.forEach(er=>{const evs=av.filter(e=>e.era===er&&(S.path.some(p=>p.id===e.id)||S.skip.includes(e.id)||odx.has(e.id)));if(!evs.length&&ERAS.indexOf(er)>ERAS.indexOf(byId[S.cur||'origin'].era)+1)return;h+=`<div class="band"><div class="bn">${esc(er)}</div>`;if(!evs.length)h+=`<div class="node s"><span>·</span><span>…</span></div>`;evs.forEach(e=>{const ic=WT[e.w][0];const p=S.path.find(q=>q.id===e.id);if(p){const o=p.o==null?'':p.o===0?' <span class="g">+</span>':p.o===2?' <span class="x">!</span>':'';h+=`<div class="node ${e.id===S.cur?'cur':'v'}"><span>${ic}</span><span>${esc(e.n)}${o}</span></div>`}else if(odx.has(e.id)){const c=cost(curY(),e.y);h+=`<button class="node opt" data-go="${e.id}" ${c>S.drift?'disabled':''}><span>${ic}</span><span>→ ${esc(e.n)} · ${c}</span></button>`}else h+=`<div class="node s"><span>${ic}</span><span>${esc(e.n)}</span></div>`});h+='</div>'});$('#map').innerHTML=h||'<div class="node s">Nothing yet.</div>'}
 $('#map').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&!b.disabled)jump(b.dataset.go)});
-function refresh(opts){renderStats();renderLadder();renderMap(opts);renderNow()}
+function refresh(opts){document.body.classList.toggle('onstart',S.scr==='start');renderStats();renderLadder();renderMap(opts);renderNow()}
 const tagsHtml=e=>`<div class="tags"><span class="tag w-${e.w}">${WT[e.w][0]} ${WT[e.w][1]}</span><span class="tag">${esc(e.sub)}</span>${e.skip?`<span class="tag">Depends on ${[...new Set(e.skip.use.map(mapStat).filter(Boolean))].map(k=>SN[k]).join(' and ')||'luck only'}</span>`:''}</div>`;
 
 /* ---------- start ---------- */
-async function renderStart(){scrollTo(0,0);S.scr='start';S.delta=null;setScene('void');bar(null,'');refresh();const b=bestEver();const last=ATLAS[ATLAS.length-1];panel.innerHTML=`<p class="story" id="intro"></p>${last?`<p class="aside">Last time: ${esc(last.end)}</p>`:''}<div id="pickArea" hidden><h2>How far can it carry them?</h2><p class="why">There is no winning ending. A run lasts until the world ends or you reach the galaxy. Your score is the furthest step on the ladder${b?`. Best so far: <b>${esc(LADDER[b-1].n)}</b> (${b} of 10)`:''}.</p><h2>Choose how to play</h2><p class="why">Each way of playing looks after five things about the world. If any of them falls to zero, humanity ends.</p><div class="strats">${STRATS.map(s=>{const lk=s.need&&b<s.need;return `<button class="sg${S.strat===s.id?' on':''}" data-strat="${s.id}" ${lk?'disabled':''}><b>${esc(s.n)}</b><span>${lk?'Locked. '+esc(s.lock)+'.':esc(s.d)}</span>${lk?'':`<small>You look after: ${s.stats.map(k=>SN[k]).join(', ')}.${s.st?' '+Object.keys(s.st).map(k=>SN[k]).join(', ')+' starts strong.':''}</small><span style="margin-top:6px">${esc(s.rule)}</span>`}</button>`}).join('')}</div><div id="sdesc">${sdesc()}</div><button class="btn" id="go" ${S.strat?'':'disabled'}>Go back to the first life</button>${atlasHtml()}</div>`;const intro='Everything has stopped. It has been dark for a very long time. Something is still here. It has watched humanity end many times, each time sooner than it hoped. It goes back to the first life to try again.';const el=$('#intro');if(ATLAS.length)el.textContent=intro;else await typeOut(el,intro,true);if(S.scr!=='start')return;$('#pickArea').hidden=false}
+async function renderStart(){scrollTo(0,0);S.scr='start';S.delta=null;setScene('void');bar(null,'');refresh();const b=bestEver();const last=ATLAS[ATLAS.length-1];panel.innerHTML=`<p class="story" id="intro"></p>${last?`<p class="aside">Last time: ${esc(last.end)}</p>`:''}<div id="pickArea" hidden><h2>Choose how to play</h2><p class="why">Each way of playing looks after five things about the world. If any of them falls to zero, humanity ends.</p><div class="strats">${STRATS.map(s=>{const lk=s.need&&b<s.need;return `<button class="sg${S.strat===s.id?' on':''}" data-strat="${s.id}" ${lk?'disabled':''}><pre class="sgart" data-art="${s.id}" aria-hidden="true">${lk?SART.lock[0].join('\n'):SART[s.id][0].join('\n')}</pre><b>${esc(s.n)}</b><span>${lk?'Locked. '+esc(s.lock)+'.':esc(s.d)}</span>${lk?'':`<small>You look after: ${s.stats.map(k=>SN[k]).join(', ')}.${s.st?' '+Object.keys(s.st).map(k=>SN[k]).join(', ')+' starts strong.':''}</small><span style="margin-top:6px">${esc(s.rule)}</span>`}</button>`}).join('')}</div><div class="gobar"><button class="btn" id="go" ${S.strat?'':'disabled'}>Go back to the first life</button><span id="gopick">${gopick()}</span></div><div id="sdesc">${sdesc()}</div><h2>How far can it carry them?</h2><p class="why">There is no winning ending. A run lasts until the world ends or you reach the galaxy. Your score is the furthest step on the ladder${b?`. Best so far: <b>${esc(LADDER[b-1].n)}</b> (${b} of 10)`:''}.</p>${atlasHtml()}</div>`;const intro='Everything has stopped. It has been dark for a very long time. Something is still here. It has watched humanity end many times, each time sooner than it hoped. It goes back to the first life to try again.';const el=$('#intro');if(ATLAS.length)el.textContent=intro;else await typeOut(el,intro,true);if(S.scr!=='start')return;$('#pickArea').hidden=false}
+const SART={
+builder:[['  .----+  ','  |    #  ','  |       ','##|##     '],['  .----+  ','  |    |  ','  |    #  ','##|##     '],['  .----+  ','  |       ','  |       ','##|###    ']],
+peace:[['   \\ /    ','  --o>    ','          ','  ~~~~~   '],['          ','  --o>    ','   / \\    ','  ~~~~~   ']],
+gardener:[['          ','          ','    .     ','  ______  '],['          ','    ,     ','    |     ','  ______  '],['   \\|/    ','   -*-    ','    |     ','  ______  ']],
+greedy:[['          ','          ','   (=)    ','  _(=)_   '],['          ','   (=)    ','   (=)    ','  _(=)_   '],['   ($)    ','   (=)    ','   (=)    ','  _(=)_   ']],
+kind:[[' .-. .-.  ','(   v   ) ',' \'.   .\'  ','   \'.\'    '],['          ','  .v.v.   ','  \'. .\'   ','   \'.\'    ']],
+gambler:[[' .-----.  ',' | o   |  ',' |   o |  ',' \'-----\'  '],[' .-----.  ',' | o o |  ',' | o o |  ',' \'-----\'  '],[' .-----.  ',' |  o  |  ',' |     |  ',' \'-----\'  ']],
+watcher:[['  .---.   ',' ( (o) )  ','  \'---\'   ','          '],['          ',' (--o--)  ','          ','          '],['  .---.   ',' (  (o))  ','  \'---\'   ','          ']],
+lock:[['  .--.    ','  |  |    ',' [====]   ',' [ () ]   ']]};
+let sartF=0;if(!RM)setInterval(()=>{if(S.scr!=='start')return;sartF++;document.querySelectorAll('.sgart').forEach(p=>{const b=p.closest('.sg');if(b.disabled)return;const f=SART[p.dataset.art];if(!f)return;const on=b.classList.contains('on');p.textContent=f[(on?sartF:Math.floor(sartF/2))%f.length].join('\n')})},380);
+function gopick(){return S.strat?`Playing as <b>${esc(strat().n)}</b>. You can still change it above.`:'Pick a way to play first.'}
 function sdesc(){if(!S.strat)return '';const s=strat();return `<div class="log" style="margin:0 0 16px">${s.stats.map(k=>`<p><b style="color:var(--ink)">${SN[k]}</b>: ${esc(SD[k])}</p>`).join('')}</div>`}
 function atlasHtml(){if(!ATLAS.length)return '';return `<div class="atlas"><h2>Atlas</h2><ul>${ATLAS.slice(-8).reverse().map(a=>`<li><b>${esc(LADDER[a.m-1]?.n||'Nothing survived')}</b> (${a.m} of 10), ${esc(a.strat)}. ${esc(a.end)} World score ${a.score}.${a.fp&&a.fp.length?' Marks: '+esc(a.fp.join(', '))+'.':''}</li>`).join('')}</ul></div>`}
 
-panel.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.disabled)return;if(t.dataset.strat){S.strat=t.dataset.strat;document.querySelectorAll('.sg').forEach(b=>b.classList.toggle('on',b.dataset.strat===S.strat));$('#go').disabled=false;$('#sdesc').innerHTML=sdesc()}else if(t.id==='go')dive();else if(t.dataset.ch!=null)bet(+t.dataset.ch);else if(t.dataset.go)jump(t.dataset.go);else if(t.id==='coin')flip();else if(t.id==='toTrail')renderTrail();else if(t.id==='finish')renderEnd();else if(t.id==='again'){S=fresh();renderStart()}});
+panel.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.disabled)return;if(t.dataset.strat){S.strat=t.dataset.strat;document.querySelectorAll('.sg').forEach(b=>b.classList.toggle('on',b.dataset.strat===S.strat));$('#go').disabled=false;$('#gopick').innerHTML=gopick();$('#sdesc').innerHTML=sdesc()}else if(t.id==='go')dive();else if(t.dataset.ch!=null)bet(+t.dataset.ch);else if(t.dataset.go)jump(t.dataset.go);else if(t.id==='coin')flip();else if(t.id==='toTrail')renderTrail();else if(t.id==='finish')renderEnd();else if(t.id==='again'){S=fresh();renderStart()}});
 
 async function dive(){const s=strat();if(s.base)STATS.forEach(k=>S.st[k]=s.base);Object.assign(S.st,s.st||{});S.drift=100+(s.drift||0);S.cur='origin';S.path=[{id:'origin',o:null}];S.scr='event';panel.innerHTML='';setScene('vents');await Promise.all([doGlitch(1300),odometer(-1e10,-3.8e9,1300)]);renderEvent()}
 
@@ -654,7 +682,7 @@ for(let i=0;i<4;i++){const x=Math.floor(W*.28)+i*4,hgt=Math.floor(H*.18);for(let
 /* a figure on the horizon between past and future */T(Math.floor(W*.4),gy-3,' o ','i');T(Math.floor(W*.4),gy-2,'/|\\','i');T(Math.floor(W*.4),gy-1,'/ \\','i');
 let h='';for(let y=0;y<H;y++){let rc='';for(let xx=0;xx<W;xx++){const k=c[y][xx];if(k!==rc){if(rc)h+='</span>';if(k)h+=`<span class="${k}">`;rc=k}const ch=g[y][xx];h+=ch==='<'?'&lt;':ch==='>'?'&gt;':ch==='&'?'&amp;':ch}if(rc)h+='</span>';h+='\n'}tart.innerHTML=h}
 let tLast=0;function tLoop(now){if(!tOn)return;requestAnimationFrame(tLoop);if(now-tLast<90)return;tLast=now;tDraw(now/1000)}
-async function tStart(){if(!tOn)return;tOn=false;if(!RM){tart.style.filter='contrast(1.6)';for(let k=0;k<6;k++){tart.style.transform=`translateX(${(Math.random()-.5)*16}px) skewX(${(Math.random()-.5)*8}deg)`;await wait(55)}}tEl.hidden=true;tart.style.transform='';measure()}
+async function tStart(){if(!tOn)return;tOn=false;const wv=document.getElementById('warp');const G='#@%&*+=<>/\\|!?';if(!RM){tart.classList.add('rgb');const base=tart.textContent;for(let k=0;k<7;k++){tart.style.transform=`translateX(${(Math.random()-.5)*28}px) skewX(${(Math.random()-.5)*14}deg)`;tart.textContent=base.replace(/[^\s]/g,c=>Math.random()<.08*k?G[Math.random()*G.length|0]:c);await wait(50)}tart.style.transform=''}tEl.classList.add('warpout');wv.classList.remove('on');void wv.offsetWidth;wv.classList.add('on');await wait(RM?300:480);tEl.hidden=true;tEl.classList.remove('warpout');tart.classList.remove('rgb');document.body.classList.add('arrive');setTimeout(()=>{document.body.classList.remove('arrive');wv.classList.remove('on')},800);measure()}
 tEl.addEventListener('click',tStart);addEventListener('keydown',e=>{if(tOn){e.preventDefault();tStart()}},true);
 const tro=new ResizeObserver(()=>{if(tOn){tMeasure();if(RM)tDraw(1)}});tro.observe(tart);
 
@@ -664,5 +692,6 @@ window.claude?.hot?.snapshot?.(()=>({S}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
+<div id="warp" aria-hidden="true"></div>
 </body>
 </html>
