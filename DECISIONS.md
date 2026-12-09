@@ -1,0 +1,27 @@
+# After Life: decisions log
+
+Anu's calls, newest last. Add a dated line whenever Anu decides something.
+
+## Dec 8, 2026
+- Text-based time game about consequences. The future affects the past. Roguelike runs from the first life onward.
+- Plain, direct names and no jargon in any game text. Write for a new player with no context.
+- Bets show a chance; a d20 decides. Death is final; no fragments carry over.
+- Dropped: picking an ending at the start, language drift as a clue mechanic, Influence as a resource.
+- New direction after the first playtest: just play; the score is how far humanity survives (best: across the galaxy).
+- 5 visible stats per run, chosen by strategy from a wider pool.
+- Show the luck: a visible d20 and coin flips. Peeking at 2026 is free (became a permanent sidebar panel).
+- Art: detailed animated ASCII. Visual direction "Night Signal": black background, readable grey text, each era its own accent colour; red only for loss. Fonts: Departure Mono + Atkinson Hyperlegible Next.
+- Laptop (~1366×768) is the baseline screen. Full width on big screens.
+
+## Dec 9, 2026
+- Friend playtest notes (11) all addressed: timeline widget, less wordy text, different jump costs, reactive art, full-page ASCII endings, 2026 panel shows familiar facts changing, visual hierarchy, every stat change explained, ways to play on after 2026, hidden personality result, visual intro.
+- Branching future at 2026 with 4 futures, each with its own ending and gift. The future is hidden as "?" until reached.
+- Traveller totem: an evolving walking figure that reacts to events.
+- Rock, paper, scissors bet against Fate. Gambler toned down.
+- Cults, conspiracies that come true (playfully, never as real), hidden histories, real exoplanets with altered names, a book of secret truths, pushback, today's timeline, harder levels.
+- Aliens and the Fermi paradox, prophecies you can bet on, pandemics and climate change.
+- Focus: choose what humanity works on while you're away.
+- The rival is dropped. Boss fights are card raids against the moments that could end humanity: finds collected each stop, pick a party of 3, the fight plays itself. Cards are used up once used.
+- The game is called **After Life** (two words). The repo will be renamed to after-life (waiting on Anu to click Rename on GitHub).
+- Playtest round (Anu): new opening (a strange world destroyed by an asteroid), "The world as we knew it has ended" typed on the start screen with strategies appearing below; no 2026 stamp, no news ticker; bigger traveller; energy easy to see; pushback as "x of 5"; focus is a one-line reminder; coin flip easy to notice; Challenge Fate before spending energy; boss fights get their own screen with a typed battle log (like WikiGacha's raid log), arrows to reorder, a forecast, and the front card strikes first; finds revealed as cards; lucky charms; points over 10 become energy; futures emerge from choices instead of a sudden pick; morally grey choices; today's timeline gets a top 10 saved in the browser (no server).
+- Restructure (approved): split code into small files by system, content in data files, this log, GAME_RULES.md as the source of truth, a simulation script, and one feature per round from now on, each tested.

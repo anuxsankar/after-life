@@ -1,0 +1,37 @@
+
+After Life simulation: 1000 runs, policy best
+
+Average ladder step by strategy (0-10):
+  builder    5.50   spread 0 0 0 0 11 81 29 15 4 3 0
+  peace      6.11   spread 0 0 0 0 6 76 15 16 9 14 7
+  gardener   6.17   spread 0 0 0 0 2 80 15 17 2 20 7
+  greedy     4.59   spread 0 0 0 1 78 44 19 1 0 0 0
+  kind       6.15   spread 0 0 0 0 2 78 15 21 2 21 4
+  gambler    5.93   spread 0 0 0 0 10 76 20 12 5 16 4
+  watcher    4.71   spread 0 0 1 1 64 54 18 3 0 1 0
+
+How runs ended: {
+  boss: 190,
+  'ran out of energy': 51,
+  stat: 278,
+  skipped: 453,
+  ended: 28
+}
+Futures picked: { garden: 68, stars: 21, machines: 30, united: 26 }
+Ran out of energy: 7.0%   average energy left: 53.0   average stops: 10.1
+
+Boss fights (win / just lost / lost, and how often fought without you):
+  toba       291/0/0  skipped 709  <-- too easy
+  plague     211/31/42  skipped 617
+  arkhipov   197/29/28  skipped 468
+  petrov     64/30/116  skipped 463
+  upload     2/7/26  skipped 11
+  leave      1/1/0  skipped 18
+  signal     0/0/4  skipped 16
+  lastwar    1/1/2  skipped 13
+  heat       2/5/6  skipped 21
+  lastday    0/0/3  skipped 1
+  ai         1/1/5  skipped 4
+
+Never reached (not even skipped): raptor, heron, basic, flares, twilight, heavy, natives, galaxy
+Only ever skipped, never played: army, wolves, dark
