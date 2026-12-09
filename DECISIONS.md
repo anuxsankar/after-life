@@ -22,6 +22,6 @@ Anu's calls, newest last. Add a dated line whenever Anu decides something.
 - Aliens and the Fermi paradox, prophecies you can bet on, pandemics and climate change.
 - Focus: choose what humanity works on while you're away.
 - The rival is dropped. Boss fights are card raids against the moments that could end humanity: finds collected each stop, pick a party of 3, the fight plays itself. Cards are used up once used.
-- The game is called **After Life** (two words). The repo will be renamed to after-life (waiting on Anu to click Rename on GitHub).
+- The game is called **After Life** (two words). The repo is renamed to after-life.
 - Playtest round (Anu): new opening (a strange world destroyed by an asteroid), "The world as we knew it has ended" typed on the start screen with strategies appearing below; no 2026 stamp, no news ticker; bigger traveller; energy easy to see; pushback as "x of 5"; focus is a one-line reminder; coin flip easy to notice; Challenge Fate before spending energy; boss fights get their own screen with a typed battle log (like WikiGacha's raid log), arrows to reorder, a forecast, and the front card strikes first; finds revealed as cards; lucky charms; points over 10 become energy; futures emerge from choices instead of a sudden pick; morally grey choices; today's timeline gets a top 10 saved in the browser (no server).
 - Restructure (approved): split code into small files by system, content in data files, this log, GAME_RULES.md as the source of truth, a simulation script, and one feature per round from now on, each tested.

@@ -5,8 +5,8 @@ Read this first if you are a new Claude chat (or a new person) picking up the ga
 ## What it is
 A text-based browser roguelike about consequences. The world has already ended. You are a nameless something at the end of time. You go back to the first life on Earth and steer history forward, one moment at a time, with dice, energy for time jumps, collected finds and boss fights. Your score is how far humanity gets on a 10-step survival ladder, from "Life survives the early Earth" to "Influence across the galaxy".
 
-- Play: https://anuxsankar.github.io/after-life/ (after the repo rename; until then https://anuxsankar.github.io/time-game/)
-- Repo: github.com/anuxsankar/after-life (currently time-game)
+- Play: https://anuxsankar.github.io/after-life/
+- Repo: github.com/anuxsankar/after-life
 - Owner: Anu. Audience: Anu's friends, gamers, history and world-events nerds.
 
 ## Read next
@@ -55,5 +55,4 @@ No build step. It runs as static files (GitHub Pages, or open index.html locally
 - Balance: skipped disasters cause most deaths; later bosses are hard because cards get used up. Watch the simulation after each change.
 - Never reached in the simulation: raptor, heron (Roman steam), basic, flares, twilight, heavy, natives, galaxy. Some only appear in specific futures or hidden branches.
 - The simple simulated player ignores coin flips, Fate, the Oracle and focus changes.
-- Repo rename to after-life is waiting on Anu (GitHub Settings > Rename).
 - Old single-file version: prototype/index.html in the project files (v0.17), kept for reference only.
