@@ -20,7 +20,7 @@
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible Next",system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit}
-#bar{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:10px max(16px,3vw);border-bottom:1px solid var(--line);font:14px/1.3 "Departure Mono",monospace;background:var(--bg);position:sticky;top:0;z-index:5}
+#bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;align-items:center;padding:8px max(16px,3vw);border-bottom:1px solid var(--line);font:14px/1.3 "Departure Mono",monospace;background:var(--bg);position:sticky;top:0;z-index:5}
 #yr{font-weight:600;white-space:nowrap}
 #era{color:var(--dim)}
 .clk{position:relative;white-space:nowrap;cursor:help;outline:none;color:var(--ink)}
@@ -143,7 +143,7 @@ h2{font-size:22px;margin-top:24px}
 .ladder li{display:flex;gap:8px;padding:2px 0;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ladder li.got{color:var(--life)}
 .ladder li.best{color:var(--dim)}
-.ladder li.got.now{color:var(--ink)}
+.ladder li.got.lnow{color:var(--ink)}
 .band{padding:6px 8px 8px;border-radius:4px;margin-bottom:2px}
 .band{border-left:1px solid color-mix(in srgb,var(--a) 45%,transparent);border-radius:0;padding-left:12px}
 .band .bn{color:var(--dim);font-size:12px;margin-bottom:2px}
@@ -176,6 +176,14 @@ h2{font-size:22px;margin-top:24px}
 :root{--title-ink:#e8e6df;--title-dim:#5a5955;--title-a:#ffd166;--title-b:#ff8a1f;--title-c:#7fe0d4}
 #title{-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;grid-template-rows:minmax(0,1fr) auto;cursor:pointer;overflow:hidden}
 #title[hidden]{display:none}
+#tblack{position:absolute;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:0 8vw;text-align:center;z-index:3}
+#tblack[hidden]{display:none}
+#tbl1{font:400 clamp(26px,4vw,44px)/1.2 "Departure Mono",monospace;color:#f4f1ea;margin:0;min-height:1.2em}
+#tbl2{font-size:clamp(16px,1.8vw,20px);color:#a3a19a;margin:0;min-height:1.5em}
+#tart.boom{animation:tboom .35s steps(3) 3}
+@keyframes tboom{0%{transform:translate(-6px,2px)}50%{transform:translate(5px,-3px)}100%{transform:none}}
+#tart.flash{filter:brightness(3) contrast(.6)}
+#title.dying #tbox,#title.dying #tpress{transition:opacity .6s;opacity:0}
 #tart{margin:0;font:12px/1.1 "Departure Mono",monospace;color:var(--title-dim);white-space:pre;overflow:hidden;align-self:stretch;padding:10px}
 #tart .a{color:var(--title-a)}#tart .b{color:var(--title-b)}#tart .c{color:var(--title-c)}#tart .i{color:var(--title-ink)}
 #tbox{position:absolute;left:0;right:0;top:12%;text-align:center;pointer-events:none;padding:0 16px}
@@ -194,11 +202,106 @@ footer{max-width:1760px;margin:0 auto;padding:12px max(16px,3vw) 24px;color:var(
 @media(max-width:600px){#scene{font-size:11px;min-height:190px}#stats{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;font-size:11px}.st .l{flex-direction:column}#res{margin-left:0}.ch .p{font-size:22px}.ch{grid-template-columns:minmax(0,1fr) auto}}
 @media(prefers-reduced-motion:reduce){#scene.tear{animation:none}}
 body.onstart #scene{min-height:0;max-height:150px}
+
+#barT{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+#tl{position:relative;height:30px;margin-top:6px;font:10px/1 "Departure Mono",monospace;color:var(--faint)}
+#tl[hidden]{display:none}
+#tl .ax{position:absolute;left:0;right:0;top:11px;height:1px;background:var(--line)}
+#tl .ax.k{background:color-mix(in srgb,var(--a) 55%,var(--line))}
+#tl .tk{position:absolute;top:17px;transform:translateX(-50%);white-space:nowrap}
+#tl .tk.k0{transform:none}
+.tr .x{display:block;color:var(--hot);font-size:13px;margin-top:2px}
+#tl .dt{position:absolute;top:8px;width:7px;height:7px;margin-left:-3px;border-radius:50%;background:var(--a)}
+#tl .dt.bad{background:var(--hot)}#tl .dt.sk{background:transparent;border:1px solid var(--faint);width:5px;height:5px;margin-left:-2px;top:9px}
+#tl .dt.op{background:transparent;border:1px solid var(--ink);width:9px;height:9px;margin-left:-4px;top:7px;cursor:pointer}
+#tl .dt.op:hover{background:var(--ink)}
+#tl .cu{position:absolute;top:-3px;transform:translateX(-50%);color:var(--ink);font-size:11px;animation:tlp 1.4s ease-in-out infinite}
+@keyframes tlp{50%{opacity:.35}}
+#tl .fog{position:absolute;top:5px;right:0;height:14px;overflow:hidden;white-space:nowrap;color:var(--faint);letter-spacing:.3em;text-align:center;background:repeating-linear-gradient(90deg,transparent 0 6px,color-mix(in srgb,var(--line) 60%,transparent) 6px 7px)}
+#tl .fog span{background:var(--bg);padding:0 4px;letter-spacing:0}
+#totem{position:relative;display:flex;flex-direction:column;align-items:center;cursor:help;min-width:92px}
+#tplant{margin:0;font:10px/1 "Departure Mono",monospace;white-space:pre;color:var(--a);height:60px;overflow:hidden}
+#tlab{font:10px/1.2 "Departure Mono",monospace;color:var(--dim);white-space:nowrap}
+#totem .tip{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:9;background:var(--panel);border:1px solid var(--dim);padding:9px 11px;width:min(260px,80vw);font:14px/1.45 "Atkinson Hyperlegible Next",sans-serif;color:var(--ink);white-space:normal}
+#totem:hover .tip,#totem:focus .tip{display:block}
+body.onstart #totem,body.onstart #tl{display:none}
+.facts{list-style:none;margin:0;padding:0;font:12px/1.35 "Departure Mono",monospace}
+.facts li{display:grid;grid-template-columns:minmax(0,1fr);padding:4px 0;border-top:1px solid var(--line)}
+.facts li:first-child{border-top:0}
+.facts .fl{color:var(--dim)}
+.facts .fv{color:var(--ink);font-weight:700}
+.facts li.chg .fv{color:#b3261e}
+.facts .fw{color:var(--faint);font-size:11px}
+.band.fog .node{color:var(--faint);letter-spacing:.2em}
+.node.new{animation:nnew 1.6s ease-out 2}
+@keyframes nnew{0%{background:color-mix(in srgb,var(--a) 35%,transparent)}100%{background:transparent}}
+.why-list{list-style:none;margin:8px 0 0;padding:0}
+.why-list li{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
+.why-list .wy{color:var(--dim)}.why-list .wd b{margin-left:10px;font:600 15px "Departure Mono",monospace}
+.why-list .up{color:var(--life)}.why-list .dn{color:var(--hot)}
+.newm{margin:14px 0 0;padding:10px 12px;border:1px dashed var(--a);color:var(--ink)}
+.newm p{margin:2px 0}
+.nw{font:11px "Departure Mono",monospace;color:var(--bg);background:var(--a);padding:0 4px;margin-left:6px}
+.tr .tn{font-weight:600}
+.tr .c b{font:400 22px "Departure Mono",monospace;color:var(--ink);display:block}
+.row.act{margin-top:22px}
+.btn.big{min-height:52px;padding:14px 26px;font-size:17px}
+.why.small{font-size:13px}
+@media(max-width:600px){#tplant{font-size:8px;height:48px}#totem{min-width:70px}#tl .tk{display:none}#tl .tk.k{display:block}}
+
+#fin{position:fixed;inset:0;z-index:30;background:#030303;overflow:hidden}
+#fin[hidden]{display:none}
+#fart{position:absolute;inset:0;margin:0;font:13px/1.15 "Departure Mono",monospace;color:var(--fa,#7fe0d4);white-space:pre;overflow:hidden;user-select:none}
+#ftext{position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:8vh 6vw 12vh;text-align:center;background:radial-gradient(ellipse at center,rgba(3,3,3,.78) 30%,rgba(3,3,3,.25) 75%);transition:opacity .6s}
+#fin.bare #ftext{opacity:0;pointer-events:none}
+#ftext>*{max-width:62ch;opacity:0;animation:fin-in 1.2s ease forwards}
+@keyframes fin-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#ftext .k{font:14px "Departure Mono",monospace;letter-spacing:.3em;text-transform:uppercase;color:var(--fa)}
+#ftext h1{font:400 clamp(38px,6vw,72px)/1.05 "Departure Mono",monospace;margin:.2em 0 .3em;color:#f4f1ea}
+#ftext .st{font-size:19px;line-height:1.5;color:#e8e6df}
+#ftext .score{font:18px "Departure Mono",monospace;color:var(--fa);margin-top:1.4em}
+#ftext .pers{margin-top:2em;padding:16px 20px;border:1px solid color-mix(in srgb,var(--fa) 50%,transparent);background:rgba(3,3,3,.6)}
+#ftext .pers b{display:block;font:400 26px "Departure Mono",monospace;color:#f4f1ea;margin:.2em 0}
+#ftext .pers .code{display:block;margin-top:10px;font:10px "Departure Mono",monospace;color:#3d3c39;letter-spacing:.4em}
+#ftext .gift{margin-top:1.4em;padding:12px 18px;border:1px dashed var(--fa);color:#f4f1ea}
+#ftext .credits{margin-top:2.4em;font:13px/1.9 "Departure Mono",monospace;color:#a3a19a;list-style:none;padding:0}
+#ftext .credits b{color:#e8e6df;font-weight:400}
+#ftext .acts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:2em}
+#fpeek{position:absolute;right:16px;bottom:16px;z-index:2}
+@media(prefers-reduced-motion:reduce){#ftext>*{animation:none;opacity:1}}
+.ff{color:#ffd166}.fs{color:#f4f1ea}.fd{color:color-mix(in srgb,var(--fa) 55%,#3d3c39)}.fg{color:var(--fa)}.fw{color:#a3a19a}.fh{color:#ff4b3a}
+
+.rule{margin:14px 0 0;font-size:14px;color:var(--dim);border-left:2px solid var(--a);padding-left:10px}
+.rule b{color:var(--ink)}
+.rpsrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.rps{background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:14px 8px;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:8px;min-height:120px}
+.rps:hover,.rps:focus-visible{border-color:var(--a);outline:none}
+.rps pre,.rpsres pre,.rpsfight pre{margin:0;font:14px/1.1 "Departure Mono",monospace;color:var(--a)}
+.rpsfight{display:flex;justify-content:center;margin-top:16px}.rpsfight pre{transition:transform .14s}
+.rpsres{display:flex;align-items:center;justify-content:center;gap:24px;margin:16px 0;text-align:center}
+.rpsres span{display:block;font-size:13px;color:var(--dim);margin-top:4px}
+.score-rps{font:20px "Departure Mono",monospace}
+.story.big{font-size:20px}
+.row.act{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+
+/* hierarchy pass: one focal point per screen */
+.ch .bd{font-size:11px;color:var(--faint)}
+.ch .t{font-size:18px}
+#panel .why{color:var(--dim)}
+#panel .why b{color:var(--dim);font-weight:600}
+.tags{opacity:.8}
+.choices{margin-top:18px}
+#panel>h1{margin:.25em 0 .35em}
+.sg span{font-size:13px}.sg small{opacity:.85}
+@media(max-width:600px){#bar{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.btn.big{width:100%}}
+
+.strats.brs{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:600px){.strats.brs{grid-template-columns:minmax(0,1fr)}#bar{position:sticky;display:block}#barT{padding-right:84px}#totem{position:absolute;right:10px;top:6px;min-width:0}#tplant{font-size:7px;height:42px}#tlab{font-size:9px}#tl{margin-top:8px}}
 </style>
 </head>
 <body>
-<div id="title" role="button" tabindex="0" aria-label="Start the game"><pre id="tart" aria-hidden="true"></pre><div id="tbox"><h1>TIME GAME</h1><p>From the first life to the last star. How far can you carry humanity?</p></div><div id="tpress">Press any key to start</div></div>
-<header id="bar"><span id="yr">The end of time</span><span id="era"></span><span id="clk" class="clk" tabindex="0" hidden></span><span id="res"></span><button id="peekBtn" hidden>Look at 2026</button></header>
+<div id="title" role="button" tabindex="0" aria-label="Start the game"><pre id="tart" aria-hidden="true"></pre><div id="tbox"><h1>TIME GAME</h1><p>The world, one ordinary evening in 2026.</p></div><div id="tblack" hidden><p id="tbl1"></p><p id="tbl2"></p></div><div id="tpress">Press any key to start</div></div>
+<header id="bar"><div id="barL"><div id="barT"><span id="yr">The end of time</span><span id="era"></span><span id="clk" class="clk" tabindex="0" hidden></span><span id="res"></span><button id="peekBtn" hidden>Look at 2026</button></div><div id="tl" aria-label="Timeline"></div></div><div id="totem" tabindex="0" aria-label="Your traveller: shows how far this world has drifted from ours"><pre id="tplant" aria-hidden="true"></pre><span id="tlab"></span><span class="tip"><b>Your traveller</b><br>It changes with the age you are in. The stranger it looks, the further this timeline has drifted from the world we know. It struggles when your weakest stat is low, and shows what just happened to the world.</span></div></header>
 <main id="main">
   <section id="stage">
     <pre id="scene" aria-hidden="true"></pre>
@@ -211,8 +314,9 @@ body.onstart #scene{min-height:0;max-height:150px}
     <p class="key">o small moment &nbsp;O big moment &nbsp;# disaster you can only soften &nbsp;X could end humanity</p>
   </aside>
 </main>
+<div id="fin" hidden><pre id="fart" aria-hidden="true"></pre><div id="ftext"></div><button id="fpeek" class="btn ghost">Hide the words</button></div>
 <div id="peek" hidden role="dialog" aria-label="Look at 2026"></div>
-<footer>Prototype v0.11. Every event, chance, cost and stat change here is a placeholder to tune in playtesting.</footer>
+<footer>Prototype v0.12. Every event, chance, cost and stat change here is a placeholder to tune in playtesting.</footer>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -225,12 +329,12 @@ const SN={life:'Life',peace:'Peace',tech:'Tech',fair:'Fairness',reach:'Reach',we
 const SD={life:'How alive the planet is: forests, oceans, animals.',peace:'How few wars there are.',tech:'What people know how to build.',fair:'How evenly things are shared.',reach:'The drive to explore and leave home.',wealth:'Spare food and money. Low means famine.',people:'How many humans there are.',trust:'How much people believe each other and their leaders.',health:'How well people resist disease.',unity:'Whether humans feel like one people or many rival tribes.',wisdom:'Knowing when not to use what you have built.'};
 const ZERO={life:'Life ran out. The planet could not hold them any more.',peace:'Peace ran out. The wars never stopped, and nothing was left to fight over.',tech:'Tech ran out. People forgot how to make things, and slowly faded.',fair:'Fairness ran out. The few at the top let everyone else fall, and then fell too.',reach:'Reach ran out. Nobody tried to explore again, and humanity never left home.',wealth:'Wealth ran out. The famines came and did not stop.',people:'People ran out. Too few were left to carry on.',trust:'Trust ran out. Nobody believed anyone, and everything that needs cooperation fell apart.',health:'Health ran out. A sickness came that nobody could fight.',unity:'Unity ran out. Humanity split into tribes that destroyed each other.',wisdom:'Wisdom ran out. People built things they could not control.'};
 const STRATS=[
- {id:'builder',st:{tech:6},n:'Builder',d:'Race ahead with inventions and hope nothing blows up.',stats:['tech','wealth','reach','people','peace'],up:['Invention','Discovery'],down:['War'],rule:'Inventions and discoveries go your way more often. Stopping wars is a little harder.'},
- {id:'peace',st:{peace:6},n:'Peacekeeper',d:'Slow and safe, with a risk of standing still.',stats:['peace','unity','trust','fair','life'],up:['War','Empire','Uprising'],down:['Invention'],rule:'Stopping wars and handling empires goes your way more often. Inventions are a little harder.'},
- {id:'gardener',st:{life:6},n:'Gardener',d:'Protect the living world and the people in it.',stats:['life','health','people','peace','wisdom'],up:['Nature','Disease','Famine','Disaster'],down:[],drift:-10,rule:'Bets on nature, disease, famine and disasters go your way more often. You start with a little less energy for jumping through time.'},
- {id:'greedy',st:{wealth:6},n:'Greedy',d:'Get rich fast and let others pay for it.',stats:['wealth','tech','fair','peace','reach'],up:['Empire','Money'],down:[],rule:'Every bet that works also makes you a little richer and a little less fair.'},
- {id:'kind',st:{fair:6},n:'Kind',d:'Look after everyone, even if progress is slower.',stats:['fair','trust','unity','health','tech'],up:['Contact','Migration','Disease'],down:['Invention'],rule:'Meeting strangers, moving people and fighting sickness go your way more often. Inventions are a little harder.'},
- {id:'gambler',n:'Gambler',d:'Every bet swings twice as far, both ways.',stats:['life','peace','tech','wealth','reach'],up:[],down:[],lock:'Get humanity as far as Industry once',need:5,rule:'When a bet works, its good effects count double. But bets backfire twice as often.'},
+ {id:'builder',st:{tech:6},n:'Builder',d:'Race ahead with inventions and hope nothing blows up.',stats:['tech','wealth','reach','people','peace'],up:['Invention','Discovery'],down:['War'],rule:'Inventions and discoveries are more likely to work, and each one that works adds 1 extra Tech. Stopping wars is a little harder.'},
+ {id:'peace',st:{peace:6},n:'Peacekeeper',d:'Slow and safe, with a risk of standing still.',stats:['peace','unity','trust','fair','life'],up:['War','Empire','Uprising'],down:['Invention'],rule:'When a choice goes wrong, each stat loses at most 1 point. Ending wars and handling empires is easier. Inventions are a little harder.'},
+ {id:'gardener',st:{life:6},n:'Gardener',d:'Protect the living world and the people in it.',stats:['life','health','people','peace','wisdom'],up:['Nature','Disease','Famine','Disaster'],down:[],drift:-10,rule:'Every disaster hits 1 point softer. Nature, sickness and famine are easier. You start with 10 less energy.'},
+ {id:'greedy',st:{wealth:6},n:'Greedy',d:'Get rich fast and let others pay for it.',stats:['wealth','tech','fair','peace','reach'],up:['Empire','Money'],down:[],rule:'Every win makes you a little richer and a little less fair. You can pay 1 Wealth for a better chance on any choice.'},
+ {id:'kind',st:{fair:6},n:'Kind',d:'Look after everyone, even if progress is slower.',stats:['fair','trust','unity','health','tech'],up:['Contact','Migration','Disease'],down:['Invention'],rule:'Once per run, when a stat would hit zero, people pull together and save it at 1. Meeting strangers, migration and sickness are easier.'},
+ {id:'gambler',n:'Gambler',d:'Big wins, big risks.',stats:['life','peace','tech','wealth','reach'],up:[],down:[],lock:'Get humanity as far as Industry once',need:5,rule:'When a choice works, its biggest effect gets 1 extra point. But choices go wrong twice as often.'},
  {id:'watcher',n:'Watcher',d:'Plans far ahead, weaker in the moment.',stats:['life','peace','tech','wisdom','reach'],up:[],down:[],base:3,drift:20,lock:'Get humanity to the present once',need:7,rule:'You see one extra place to jump to each time and start with more energy for jumping through time, but everything starts a little weaker.'}
 ];
 STRATS.forEach(s=>s.bon=e=>s.up.includes(e.sub)?10:s.down.includes(e.sub)?-5:0);
@@ -387,50 +491,119 @@ const EV=[
  {id:'present',y:2026,era:'The Present',sc:'city',w:'turn',sub:'Knowledge',n:'The present',
   t:'',why:'The past is done. From here on, nobody knows what happens.',
   ch:[{t:'Push for a shared AI treaty',c:35,use:['peace','fair'],fx:{peace:1,fair:1}},{t:'Let the big labs race',c:65,use:['tech'],fx:{tech:2,fair:-1},bf:{peace:-1}},{t:'Put the brakes on and fix the climate',c:40,use:['life'],fx:{life:2,tech:-1}}]},
- {id:'heat',y:2041,era:'Near future',sc:'heat',w:'filter',sub:'Nature',n:'The heat years',skip:{b:60,use:['life','tech']},
+ {id:'heat',br:'garden',y:2041,era:'Near future',sc:'heat',w:'filter',sub:'Nature',n:'The heat years',skip:{b:60,use:['life','tech']},
   death:'Harvests fail on three continents at once. The wars over food never stop. Humanity ends in the heat years.',
   t:'Summers in many cities pass 50°C. Harvests fail two years running across the tropics, and hundreds of millions of people start to move north and south.',
   why:'Could end humanity: a world low on Life and Tech does not get through this.',
   ch:[{t:'Build machines that pull carbon from the sky',c:40,use:['tech','life'],fx:{life:2}},{t:'Share food and open the borders',c:45,use:['fair','peace'],fx:{fair:1,peace:1}}]},
- {id:'ai',y:2062,era:'AI age',sc:'net',w:'filter',sub:'Knowledge',n:'The first mind smarter than us',skip:{b:55,use:['fair','peace']},
+ {id:'ai',br:'machines',y:2062,era:'AI age',sc:'net',w:'filter',sub:'Knowledge',n:'The first mind smarter than us',skip:{b:55,use:['fair','peace']},
   death:'The machines stop needing people. Humanity ends quietly, in 2062.',
   t:'A lab switches on a system that improves itself faster than its makers can follow. Within months it is better than any human at science, business and war.',
   why:'Could end humanity: who controls it decides whether humans stay in charge, or stay at all.',
   ch:[{t:'Keep it under shared human control',c:45,use:['fair','peace'],fx:{tech:2,fair:1}},{t:'Let it run the economy',c:60,use:['tech'],fx:{tech:3,fair:-2}}]},
- {id:'mars',y:2085,era:'AI age',sc:'space',w:'turn',sub:'Space',n:'Towns on Mars',
+ {id:'mars',br:'stars',y:2085,era:'AI age',sc:'space',w:'turn',sub:'Space',n:'Towns on Mars',
   t:'The first children born on Mars are learning to walk in low gravity. Supply ships from Earth take months, so almost everything has to be made locally.',
   why:'A backup copy of humanity. Reach grows here, and the launch to the stars will need it.',
   ch:[{t:'Pour money into the Mars towns',c:50,use:['reach','tech'],fx:{reach:2},bf:{fair:-1}},{t:'Fix Earth first',c:60,use:['life'],fx:{life:1,fair:1}}]},
- {id:'water',y:2110,era:'AI age',sc:'heat',w:'calamity',sub:'Conflict',n:'Water wars',loss:{peace:-2},
+ {id:'water',br:'united',y:2110,era:'AI age',sc:'heat',w:'calamity',sub:'Conflict',n:'Water wars',loss:{peace:-2},
   t:'Rivers that feed billions are drying up. The countries upstream are building dams, and the countries downstream are threatening war.',
   why:'It will happen. A deal now saves Peace for the stars.',
   ch:[{t:'Broker a shared river deal',c:45,use:['peace','fair'],soft:1,fx:{}},{t:'Build sea-water plants everywhere',c:45,use:['tech'],soft:1,fx:{life:-1}}]},
- {id:'leave',y:2160,era:'Space age',sc:'ships',w:'filter',sub:'Space',n:'Leaving Earth',skip:{b:50,use:['reach','tech']},
+ {id:'leave',br:'stars',y:2160,era:'Space age',sc:'ships',w:'filter',sub:'Space',n:'Leaving Earth',skip:{b:50,use:['reach','tech']},
   death:'The fleet is lost. People give up on space, and humanity slowly dies out on Earth.',
   t:'A fleet of huge ships is ready to carry a million people to the outer planets and beyond. If this launch fails, the money and the will to try again may never come back.',
   why:'Could end humanity: a species that stays on one planet will one day die with it.',
   ch:[{t:'Launch together, from every country',c:45,use:['reach','peace'],fx:{reach:2,peace:1}},{t:'Let the richest go first',c:60,use:['reach','tech'],fx:{reach:2,fair:-2}}]},
- {id:'split',y:2400,era:'Space age',sc:'net',w:'turn',sub:'Power',n:'New kinds of people',
+ {id:'split',br:'machines',y:2400,era:'Space age',sc:'net',w:'turn',sub:'Power',n:'New kinds of people',
   t:'On Mars, in orbit and on Earth, people are changing their bodies to suit the places they live. Within a few generations, some groups can no longer have children together.',
   why:'Several human species: richer, but harder to keep at peace.',
   ch:[{t:'Keep everyone counted as human',c:50,use:['fair','peace'],fx:{peace:1,fair:1}},{t:'Let each world go its own way',c:60,use:['reach'],fx:{reach:1,peace:-1}}]},
- {id:'star',y:2700,era:'Beyond humans',sc:'ships',w:'turn',sub:'Space',n:'First starship arrives',
+ {id:'star',br:'stars',y:2700,era:'Beyond humans',sc:'ships',w:'turn',sub:'Space',n:'First starship arrives',
   t:'After three hundred years in the dark, a ship of sleeping settlers reaches another star. Its planet has air, and the air smells of something alive.',
   why:'Humanity no longer depends on one sun.',
-  ch:[{t:'Settle gently, beside the native life',c:45,use:['life','peace'],fx:{life:1,reach:1}},{t:'Clear the land and build fast',c:60,use:['tech'],fx:{reach:2,life:-1},bf:{peace:-1}}]},
- {id:'signal',y:5000,era:'Beyond humans',sc:'radar',w:'filter',sub:'Space',n:'The signal',skip:{b:65,use:['peace']},
+  ch:[{t:'Settle gently, beside the native life',c:45,use:['life','peace'],fx:{life:1,reach:1},fp:'Gentle settlers'},{t:'Clear the land and build fast',c:60,use:['tech'],fx:{reach:2,life:-1},bf:{peace:-1}}]},
+ {id:'signal',br:'stars',y:5000,era:'Beyond humans',sc:'radar',w:'filter',sub:'Space',n:'The signal',skip:{b:65,use:['peace']},
   death:'Something answered back, and it was not friendly. Humanity ends in the year 5000.',
   t:'A message arrives from a star four hundred light years away. It is clearly made by minds, and it seems to be asking where we are.',
   why:'Could end humanity: answering could bring friends, or something far worse.',
-  ch:[{t:'Go quiet and listen',c:60,use:['peace'],fx:{peace:1}},{t:'Answer and say hello',c:40,use:['reach','peace'],fx:{reach:2,tech:1}}]},
- {id:'dark',y:100000,era:'Far future',sc:'void',w:'calamity',sub:'Power',n:'The long dark',loss:{fair:-1,peace:-1},
+  ch:[{t:'Go quiet and listen',c:65,use:['peace','wisdom'],fx:{peace:1,wisdom:1}},{t:'Answer and say hello',c:45,use:['reach','trust'],fx:{reach:2,tech:1}}]},
+ {id:'dark',br:'stars',y:100000,era:'Far future',sc:'void',w:'calamity',sub:'Power',n:'The long dark',loss:{fair:-1,peace:-1},
   t:'Human worlds are now so far apart that a message takes thousands of years to cross. Some colonies forget the others exist, and a few start to see them as rivals.',
   why:'The worlds are drifting apart. Fairness and Peace keep them talking.',
   ch:[{t:'Build a slow web of relay stations',c:45,use:['tech','reach'],soft:1,fx:{}},{t:'Carry one shared story on every ship',c:50,use:['fair'],soft:1,fx:{peace:1}}]},
- {id:'galaxy',y:1e6,era:'Far future',sc:'ships',w:'turn',sub:'Space',n:'Across the galaxy',final:1,
+ {id:'galaxy',br:'stars',y:1e6,era:'Far future',sc:'ships',w:'turn',sub:'Space',n:'Across the galaxy',final:1,
   t:'A million years on, human worlds circle stars in every arm of the galaxy. One last push could tie them into a single, lasting civilisation.',
-  why:'This is the last step on the ladder.',
-  ch:[{t:'Join every world into one',c:40,use:['fair','peace','reach'],fx:{}},{t:'Let each world stay independent',c:50,use:['reach'],fx:{}}]}
+  why:'The last step. If it works, you get the best ending. If not, a quieter one.',
+  ch:[{t:'Join every world into one',c:40,use:['fair','peace','reach'],fx:{}},{t:'Let each world stay independent',c:50,use:['reach'],fx:{}}]},
+ {id:'cleanair',y:1900,era:'Industrial age',sc:'industry',w:'small',sub:'Nature',n:'Cities without smoke',req:s=>s.fp.includes('Clean early industry'),
+  t:'Because the first factories ran clean, the big cities of 1900 have blue skies. Doctors notice children are taller and coughing less.',
+  why:'A new moment your earlier choice opened.',
+  ch:[{t:'Make clean power the law everywhere',c:55,use:['life','fair'],fx:{life:1,health:1}},{t:'Sell the clean machines abroad',c:60,use:['wealth','tech'],fx:{wealth:1,tech:1}}]},
+ {id:'longpeace',y:1950,era:'Cold War and after',sc:'town',w:'turn',sub:'Conflict',n:'A century without world war',req:s=>s.fp.includes('No Great War'),
+  t:'With no world wars, the old empires of Europe are still standing in 1950. They are rich and calm at home, and still ruling much of the world by force.',
+  why:'A new moment your earlier choice opened.',
+  ch:[{t:'Push the empires to let their colonies go',c:45,use:['fair','peace'],fx:{fair:2},bf:{peace:-1}},{t:'Keep the calm and trade',c:60,use:['wealth'],fx:{wealth:1,peace:1},bf:{fair:-1}}]},
+ {id:'jobs',br:'machines',y:2045,era:'Near future',sc:'net',w:'turn',sub:'Knowledge',n:'Machines take the jobs',
+  t:'Machines can now do most office work, most driving and much of medicine. Profits are huge. Half the world is asking what people are for.',
+  why:'Who gets the money decides whether people welcome the machines or fight them.',
+  ch:[{t:'Share the profits with everyone',c:45,use:['fair','trust'],fx:{fair:1,trust:1},fp:'Shared machine wealth'},{t:'Let the owners keep it',c:60,use:['wealth','tech'],fx:{wealth:2,fair:-2},bf:{peace:-1}}]},
+ {id:'basic',br:'machines',y:2075,era:'AI age',sc:'city',w:'small',sub:'Power',n:'Paid to be human',req:s=>s.fp.includes('Shared machine wealth'),
+  t:'Every person on Earth gets a monthly payment from the machines’ work. Some people paint, some raise children, some do nothing at all.',
+  why:'A new moment your earlier choice opened.',
+  ch:[{t:'Fund schools for curiosity, not jobs',c:55,use:['wisdom'],fx:{wisdom:1,trust:1}},{t:'Let people do as they like',c:65,use:['fair'],fx:{health:1}}]},
+ {id:'forget',br:'machines',y:3000,era:'Beyond humans',sc:'net',v:'crash',w:'calamity',sub:'Disaster',n:'The great forgetting',loss:{tech:-2,trust:-1},
+  t:'A fault spreads through the minds that run everything. For a whole year, power, food deliveries and records fail across the world.',
+  why:'It will happen. Old human skills could soften it.',
+  ch:[{t:'Keep paper backups and human skills alive',c:50,use:['wisdom','trust'],soft:1,fx:{}},{t:'Shut everything down and restart',c:45,use:['tech'],soft:1,fx:{peace:-1}}]},
+ {id:'minds',br:'machines',y:1e6,era:'Far future',sc:'net',w:'turn',sub:'Knowledge',n:'A world of minds',final:1,
+  t:'A million years on, people and machines are hard to tell apart. Thought fills the solar system. One last choice decides what all that thinking is for.',
+  why:'The last step. If it works, you get the best ending. If not, a quieter one.',
+  ch:[{t:'Keep a human heart in every mind',c:40,use:['wisdom','fair','trust'],fx:{}},{t:'Let the minds become whatever they want',c:50,use:['tech'],fx:{}}]},
+ {id:'rewild',br:'garden',y:2075,era:'AI age',sc:'forest',w:'turn',sub:'Nature',n:'Half the Earth',
+  t:'Nations agree in principle to give half of all land back to the wild. Farms and cities would have to squeeze into the other half.',
+  why:'More wild land means more Life, but people have to give something up.',
+  ch:[{t:'Give half the land back',c:45,use:['life','fair'],fx:{life:2,people:-1},fp:'Wild half'},{t:'Farm smarter and keep the land',c:55,use:['tech','wealth'],fx:{life:1,wealth:1}}]},
+ {id:'wolves',br:'garden',y:2150,era:'Space age',sc:'forest',w:'small',sub:'Nature',n:'The wolves come home',req:s=>s.fp.includes('Wild half'),
+  t:'Wolves, bears and bison walk through places that were car parks a century ago. Some villages love it. Some want guns.',
+  why:'A new moment your earlier choice opened.',
+  ch:[{t:'Teach people to live beside them',c:55,use:['wisdom','life'],fx:{life:1,wisdom:1}},{t:'Fence the wild off from towns',c:65,use:['tech'],fx:{peace:1}}]},
+ {id:'hunger',br:'garden',y:2120,era:'AI age',sc:'land',w:'turn',sub:'Famine',n:'The last famine',
+  t:'New crops and lab-grown food could feed everyone. The companies that own the recipes want to charge for them.',
+  why:'Ending hunger for good would make the world healthier and calmer.',
+  ch:[{t:'Make the recipes free for everyone',c:45,use:['fair','health'],fx:{fair:1,health:1}},{t:'Let the market sell it',c:60,use:['wealth'],fx:{wealth:2,fair:-1},bf:{people:-1}}]},
+ {id:'erupt',br:'garden',y:2600,era:'Beyond humans',sc:'volcano',w:'calamity',sub:'Disaster',n:'The great eruption',loss:{life:-1,people:-1,health:-1},
+  t:'A supervolcano wakes. Ash darkens the sky for three years and summers stop coming.',
+  why:'It will happen. Food stores or sun shades could soften it.',
+  ch:[{t:'Store ten years of food',c:50,use:['wealth','fair'],soft:1,fx:{}},{t:'Cool and clear the sky with machines',c:45,use:['tech'],soft:1,fx:{life:-1}}]},
+ {id:'green',br:'garden',y:1e6,era:'Far future',sc:'forest',w:'turn',sub:'Nature',n:'A green Earth',final:1,
+  t:'A million years on, Earth is a garden. A few hundred million people live lightly among forests and grasslands. One last choice decides whether it lasts until the sun grows old.',
+  why:'The last step. If it works, you get the best ending. If not, a quieter one.',
+  ch:[{t:'Keep a gentle watch forever',c:45,use:['life','wisdom'],fx:{}},{t:'Let nature run itself',c:50,use:['life'],fx:{}}]},
+ {id:'vote',br:'united',y:2050,era:'Near future',sc:'city',w:'turn',sub:'Power',n:'One vote for the world',
+  t:'For the first time, every adult on Earth can vote in one election, for one council with real power over war and climate.',
+  why:'A world that decides together can stop wars before they start.',
+  ch:[{t:'Give the council real power',c:40,use:['unity','peace'],fx:{unity:2,peace:1},bf:{trust:-1},fp:'World council'},{t:'Keep it as a place to talk',c:65,use:['trust'],fx:{trust:1}}]},
+ {id:'army',br:'united',y:2080,era:'AI age',sc:'radar',w:'small',sub:'Conflict',n:'The council asks for an army',req:s=>s.fp.includes('World council'),
+  t:'The new world council wants its own peacekeeping force, so no country can start a war again. The biggest countries are nervous.',
+  why:'A new moment your earlier choice opened.',
+  ch:[{t:'Give it a small army',c:50,use:['peace','unity'],fx:{peace:2},bf:{trust:-1}},{t:'Give it judges, not soldiers',c:60,use:['fair'],fx:{fair:1,trust:1}}]},
+ {id:'lastwar',br:'united',y:2200,era:'Space age',sc:'flash',w:'filter',sub:'Conflict',n:'The last war',skip:{b:55,use:['peace','unity']},
+  death:'The two halves of the world fight with weapons no one can stop. Humanity ends in 2200.',
+  t:'The world splits into two halves over who controls the sun-shades and the oceans. Both sides have weapons that could end everyone.',
+  why:'Could end humanity: only Peace and Unity hold the world together here.',
+  ch:[{t:'Hold the council together',c:45,use:['peace','unity'],fx:{peace:2}},{t:'Build a shield no one can break',c:55,use:['tech','wealth'],fx:{tech:1,peace:1}}]},
+ {id:'borders',br:'united',y:3000,era:'Beyond humans',sc:'town',w:'turn',sub:'Migration',n:'No more borders',
+  t:'Nearly every country has merged into a few large unions. The last borders are mostly lines on old maps.',
+  why:'One world could be fair to everyone, or boring and controlling.',
+  ch:[{t:'Open every border',c:45,use:['fair','unity'],fx:{unity:1,fair:1}},{t:'Keep local ways, share the wealth',c:55,use:['wealth','fair'],fx:{fair:1,wisdom:1}}]},
+ {id:'onepeople',br:'united',y:1e6,era:'Far future',sc:'city',w:'turn',sub:'Power',n:'One people',final:1,
+  t:'A million years on, there is one human people, at peace, on a calm Earth and a few nearby worlds. One last choice decides whether that peace lasts.',
+  why:'The last step. If it works, you get the best ending. If not, a quieter one.',
+  ch:[{t:'Keep many languages and ways alive',c:45,use:['unity','wisdom'],fx:{}},{t:'Become one culture',c:50,use:['unity'],fx:{}}]},
+ {id:'natives',br:'stars',y:3500,era:'Beyond humans',sc:'ships',w:'small',sub:'Contact',n:'Meeting the locals',req:s=>s.fp.includes('Gentle settlers'),
+  t:'On the new world, settlers find animals that build, plan and seem to sing to each other. They are not quite people. Not yet.',
+  why:'A new moment your earlier choice opened.',
+  ch:[{t:'Leave them be and watch',c:60,use:['wisdom','life'],fx:{wisdom:1,life:1}},{t:'Try to teach them',c:45,use:['reach','trust'],fx:{reach:1,trust:1},bf:{life:-1}}]}
 ];
 EV.sort((a,b)=>a.y-b.y);
 const byId=Object.fromEntries(EV.map(e=>[e.id,e]));
@@ -453,7 +626,24 @@ mars:{q:'A child on Mars names the first dog. Heads it is Rover, tails it is Ear
 star:{q:'The ship wakes its crew. Heads the captain first, tails a cook.',h:'The captain wakes first, as planned.',t:'A cook wakes first and sees the planet before anyone else.'}};
 EV.forEach(e=>{if(COINS[e.id])e.coin=COINS[e.id]});
 /* what happens, per choice: [if it works, if it backfires] */
-const OUT={
+const OUT={cleanair:[["Clean power spreads. Cities stay green.","The law is ignored and the smoke comes anyway."],["Clean machines sell well. Money flows in.","Nobody wants them."]],
+longpeace:[["The empires let go, slowly and mostly peacefully.","The colonies rise up, and it turns bloody."],["Trade booms. The colonies stay unhappy.","The calm breaks."]],
+jobs:[["Everyone gets a share. People start to trust the machines.","The plan collapses, and the owners keep it all."],["The owners get very rich. Everyone else gets angry.","Riots spread."]],
+basic:[["A generation grows up curious and kind.","The schools close for lack of money."],["People live longer and calmer lives.","Nothing changes."]],
+forget:[["Old skills keep the world running through the dark year.","The backups were lost too."],["The restart works, but it hurts.","The restart fails."]],
+minds:[["The minds stay kind. Thought fills the stars, with a human heart in it.","The minds drift away from us, politely."],["The minds become something new and strange and wonderful.","The minds forget we ever existed."]],
+rewild:[["Half the Earth goes back to the wild. Fewer people, more life.","Nobody gives up their land."],["Smarter farms feed everyone with less land.","The farms fail."]],
+wolves:[["People learn to share the land again.","There are attacks, and fear wins."],["The fences hold. Towns feel safe.","The fences fail."]],
+hunger:[["Food is free. Nobody goes hungry again.","The companies win."],["Food gets cheaper, but not for everyone.","Prices go up instead."]],
+erupt:[["The food stores carry everyone through the dark years.","The stores run out."],["The sky clears fast, but the machines hurt the land.","The machines fail."]],
+green:[["Earth stays a garden until the sun grows old.","Nothing changes."],["Nature takes over. People become one quiet part of it.","Nothing changes."]],
+vote:[["The world council gets real power. Wars get rarer.","The big countries walk out."],["People talk more and trust a little more.","Nobody comes."]],
+army:[["The peacekeepers stop two wars in their first year.","The army splits along old lines."],["The world court earns respect.","The court is ignored."]],
+lastwar:[["The council holds. The last war never starts.","The council breaks."],["The shield holds. Both sides back down.","The shield fails."]],
+borders:[["People move freely. The world feels like one place.","The borders come back."],["Every place keeps its ways, and nobody is poor.","Old rivalries return."]],
+onepeople:[["Humanity stays one people, at peace, until the end of time.","Nothing changes."],["One culture, one language, one calm world.","Nothing changes."]],
+natives:[["The locals thrive. In a million years they may be our friends.","Nothing changes."],["They learn fast. Some of them learn to fear us.","Contact goes badly."]],
+
 origin:[["The copies drift up into warm, sunlit water and spread along every coast. Life is everywhere now.","A hot spring boils over and wipes out the first copies. Life has to start again, slower."],["Two cells merge and stay together. It is the first complex cell, the ancestor of every plant and animal.","The merged cells fall apart. Life stays simple for longer."]],
 oxygen:[["Oxygen floods the air in a few million years. Bigger, faster life will be able to breathe it.","Oxygen rises too fast and poisons most of the old life at once."],["The air changes gently. Old life has time to adapt.","The change stalls. The air stays thin for millions of years more."]],
 snow:[["A belt of open blue sea survives at the equator. Life shelters there until the ice melts.","The last open water freezes. Even more life is lost."],["The ice melts in a rush. A burst of new life follows the flood.","The thaw is violent. Floods and storms kill what the ice spared."]],
@@ -498,13 +688,23 @@ dark:[["Relay stations link every world. Messages still take years, but they arr
 galaxy:[["Every human world joins into one civilisation that spans the galaxy.","Nothing changes."],["Every world stays independent. Humans live across the galaxy, but as separate peoples.","Nothing changes."]]
 };
 
+/* ---------- the four futures ---------- */
+const BR={
+ stars:{n:'Go to the stars',d:'Leave Earth and spread to other suns.',end:'Across the galaxy',quiet:'Scattered worlds',ms:['leave','star'],steps:['A home off Earth','Other stars','Across the galaxy'],gift:'Star map',gt:'Start every run with 15 more energy.',art:'stars'},
+ garden:{n:'Heal the Earth',d:'Stay home and make the planet thrive again.',end:'A green Earth',quiet:'A quiet Earth',ms:['heat','hunger'],steps:['The heat years survived','No more hunger','A green Earth for good'],gift:'Seed vault',gt:'Life and Health start 1 higher.',art:'garden'},
+ machines:{n:'Build thinking machines',d:'Make minds smarter than ours, and live beside them.',end:'A world of minds',quiet:'Minds that moved on',ms:['ai','split'],steps:['Living with smarter minds','New kinds of people','A world of minds'],gift:'Spare circuit',gt:'Every choice is 5% more likely to work.',art:'machines'},
+ united:{n:'Unite the world',d:'End wars and borders, and become one people.',end:'One people',quiet:'A fragile peace',ms:['vote','lastwar'],steps:['One vote for the world','The last war avoided','One people'],gift:'Old friend',gt:'Extra luck after only one miss, not two.',art:'united'}};
+const FINAL={stars:'galaxy',garden:'green',machines:'minds',united:'onepeople'};
+
 /* ---------- state ---------- */
 let S;
-const fresh=()=>({scr:'start',strat:null,drift:100,st:{life:4,peace:4,tech:4,fair:4,reach:4,wealth:4,people:4,trust:4,health:4,unity:4,wisdom:4},fp:[],cur:null,done:[],skip:[],path:[],last:null,log:[],coinDone:false,coin:null,streak:0,galaxy:false,deathAt:null,cause:null,aside:null,delta:null});
+const fresh=()=>({scr:'start',strat:null,drift:100,st:{life:4,peace:4,tech:4,fair:4,reach:4,wealth:4,people:4,trust:4,health:4,unity:4,wisdom:4},fp:[],cur:null,done:[],skip:[],path:[],last:null,log:[],coinDone:false,coin:null,streak:0,galaxy:false,branch:null,why:[],pers:{E:0,I:0,N:0,S:0,T:0,F:0,J:0,P:0},seen:[],deathAt:null,cause:null,aside:null,delta:null});
 let ATLAS=[];
 try{ATLAS=JSON.parse(localStorage.getItem('timegame.atlas.v2')||'[]')}catch(e){ATLAS=[]}
 const saveAtlas=()=>{try{localStorage.setItem('timegame.atlas.v2',JSON.stringify(ATLAS.slice(-40)))}catch(e){}};
 const bestEver=()=>ATLAS.reduce((m,a)=>Math.max(m,a.m),0);
+const endingsFound=()=>[...new Set(ATLAS.filter(a=>a.br&&a.m>=10).map(a=>a.br))];
+const gifts=()=>endingsFound();
 const strat=()=>STRATS.find(s=>s.id===S.strat)||STRATS[0];
 const TR=()=>strat().stats;const tracked=k=>TR().includes(k);
 const REL={life:['health','people','wisdom','peace'],health:['life','people','wealth'],people:['life','health','wealth'],peace:['unity','trust','wisdom'],unity:['peace','trust','fair'],trust:['unity','fair','peace'],fair:['trust','unity','peace'],tech:['wealth','wisdom','reach'],wealth:['tech','people','fair'],reach:['tech','wealth','people'],wisdom:['peace','tech','life']};
@@ -513,15 +713,18 @@ function eff(fx){const o={};for(const[k,v]of Object.entries(fx||{})){const r=map
 
 /* ---------- maths ---------- */
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const cost=(a,b)=>Math.max(1,String(Math.round(Math.abs(b-a))).length);
+const cost=(a,b)=>{if(!S||!S.cur)return 3;return 3+2*avail().filter(e=>e.y>a&&e.y<b&&!S.done.includes(e.id)&&!S.skip.includes(e.id)).length};
+const span=(a,b)=>{const d=Math.abs(b-a);return d>=1e9?(+(d/1e9).toFixed(1))+' billion years':d>=1e6?(+(d/1e6).toFixed(d>=1e7?0:1))+' million years':d>=1e4?Math.round(d/1000).toLocaleString('en-US')+' thousand years':Math.round(d).toLocaleString('en-US')+' years'};
 function fmtY(y){if(y<=-10000){const a=-y;if(a>=1e9)return(+(a/1e9).toFixed(1))+' billion years ago';if(a>=1e6)return(+(a/1e6).toFixed(a>=1e7?0:1))+' million years ago';return a.toLocaleString('en-US')+' years ago'}if(y<0)return(-y).toLocaleString('en-US')+' BCE';if(y<1000)return Math.round(y)+' CE';if(y>=10000)return 'Year '+Math.round(y).toLocaleString('en-US');return String(Math.round(y))}
-const avail=()=>EV.filter(e=>!e.req||e.req(S));
+const avail=()=>EV.filter(e=>(!e.br||e.br===S.branch)&&(!e.req||e.req(S)));
 const curY=()=>S.cur?byId[S.cur].y:-4e9;
-function milestone(){if(S.galaxy)return 10;let m=0;LADDER.forEach((l,i)=>{if(curY()>=l.y)m=i+1});return Math.min(m,9)}
+function milestone(){if(S.galaxy&&S.ended)return 10;let m=0;LADDER.slice(0,7).forEach((l,i)=>{if(curY()>=l.y&&!(S.deathAt&&byId[S.deathAt].y===l.y&&i>0))m=i+1});if(S.branch&&m>=7){const b=BR[S.branch];b.ms.forEach((id,i)=>{if((S.done.includes(id)||S.skip.includes(id))&&S.deathAt!==id)m=8+i})}if(S.ended)m=Math.max(m,9);return Math.min(m,9)}
+const ladderNames=()=>{const b=S&&S.branch?BR[S.branch]:null;return LADDER.map((l,i)=>i<7?l.n:b?b.steps[i-7]:i===9?'Your ending':'The future (you pick at 2026)')};
 function statMod(k){return(S.st[k]-3)*5}
-function calc(e,c){const parts=[['Base',c.c]];[...new Set((c.use||[]).map(mapStat).filter(Boolean))].forEach(k=>{const v=statMod(k);if(v)parts.push([SN[k]+' '+S.st[k],v])});const sb=strat().bon(e);if(sb)parts.push([strat().n,sb]);if(S.streak>=2)parts.push(['Bad luck lately',10]);const W=clamp(Math.round(parts.reduce((a,b)=>a+b[1],0)/5),1,19);const Bf=Math.min(20-W,Math.max(1,Math.round((20-W)/(S.strat==='gambler'?2:4))));return{p:W*5,parts,bf:Bf*5,W,Bf}}
+function calc(e,c){const parts=[['Base',c.c]];[...new Set((c.use||[]).map(mapStat).filter(Boolean))].forEach(k=>{const v=statMod(k);if(v)parts.push([SN[k]+' '+S.st[k],v])});const sb=strat().bon(e);if(sb)parts.push([strat().n,sb]);if(gifts().includes('machines'))parts.push(['Spare circuit',5]);if(S.paid)parts.push(['Paid for luck',15]);if(S.streak>=(gifts().includes('united')?1:2))parts.push(['Bad luck lately',10]);const W=clamp(Math.round(parts.reduce((a,b)=>a+b[1],0)/5),1,19);const Bf=Math.min(20-W,Math.max(1,Math.round((20-W)/(S.strat==='gambler'?2:4))));return{p:W*5,parts,bf:Bf*5,W,Bf}}
 function skipChance(e){let p=e.skip.b;[...new Set(e.skip.use.map(mapStat).filter(Boolean))].forEach(k=>p+=statMod(k));return clamp(p,5,97)}
-function applyFx(fx,m=1){const d={};for(const[k,v]of Object.entries(eff(fx))){const nv=clamp(S.st[k]+Math.round(v*m),curY()<-2e6?1:0,10);if(nv!==S.st[k]){d[k]=(d[k]||0)+nv-S.st[k];S.st[k]=nv}}S.delta=Object.assign(S.delta||{},d);return d}
+function applyFx(fx,m=1,why){const d={};for(const[k,v]of Object.entries(eff(fx))){let nv=clamp(S.st[k]+Math.round(v*m),curY()<-2e6?1:0,10);if(nv<=0&&S.strat==='kind'&&!S.saved&&tracked(k)){nv=1;S.saved=true;setTimeout(()=>{S.why.push({why:'Kind: people pulled together and saved '+SN[k]+' at 1 (once per run)',d:{}})},0)}if(nv!==S.st[k]){d[k]=(d[k]||0)+nv-S.st[k];S.st[k]=nv}}S.delta=S.delta||{};for(const k in d)S.delta[k]=(S.delta[k]||0)+d[k];if(why&&Object.keys(d).length)S.why.push({why,d});return d}
+const softLoss=l=>{if(S.strat!=='gardener')return l;const o={};for(const[k,v]of Object.entries(eff(l)))if(v<-1)o[k]=v+1;return o};
 const deadStat=()=>TR().find(k=>S.st[k]<=0);
 const fxText=fx=>Object.entries(eff(fx)).filter(([k,v])=>v).map(([k,v])=>`<span class="${v>0?'up':'dn'}">${SN[k]} ${v>0?'+':'−'}${Math.abs(v)}</span>`).join(', ');
 const dText=d=>Object.entries(d||{}).map(([k,v])=>`${SN[k]} ${v>0?'+':'−'}${Math.abs(v)}`).join(', ');
@@ -568,7 +771,20 @@ const SC={
 };
 let sceneKey='void',sceneVar=null,glitch=0,t0=performance.now(),lastF=0;
 function frame(now){requestAnimationFrame(frame);if(now-lastF<80)return;lastF=now;draw((now-t0)/1000);if(typeof drawMini==='function'&&now-lastMini>400){lastMini=now;drawMini((now-t0)/1000)}}
-function draw(t){clear();(SC[sceneKey]||SC.void)(t,sceneVar);let amb=S&&S.scr!=='start'?Math.max(0,3-S.st.peace)*.004:0;if(glitch>0||Math.random()<amb){const g=glitch>0?glitch:.25;for(let y=0;y<ROWS;y++){if(Math.random()<g*.5){const off=Math.floor((Math.random()-.5)*g*14);G[y]=G[y].slice(off).concat(G[y].slice(0,off));C[y]=C[y].slice(off).concat(C[y].slice(0,off))}for(let x=0;x<COLS;x++)if(Math.random()<g*.35){G[y][x]='#%&@$!?/\\|<>=+'[Math.floor(Math.random()*15)];C[y][x]=[2,3,4,6][Math.floor(Math.random()*4)]}}}flush()}
+function draw(t){clear();(SC[sceneKey]||SC.void)(t,sceneVar);if(S&&S.strat&&['event','result','trail','duel','branch'].includes(S.scr))worldMarks(t);let amb=S&&S.scr!=='start'?Math.max(0,3-S.st.peace)*.004:0;if(glitch>0||Math.random()<amb){const g=glitch>0?glitch:.25;for(let y=0;y<ROWS;y++){if(Math.random()<g*.5){const off=Math.floor((Math.random()-.5)*g*14);G[y]=G[y].slice(off).concat(G[y].slice(0,off));C[y]=C[y].slice(off).concat(C[y].slice(0,off))}for(let x=0;x<COLS;x++)if(Math.random()<g*.35){G[y][x]='#%&@$!?/\\|<>=+'[Math.floor(Math.random()*15)];C[y][x]=[2,3,4,6][Math.floor(Math.random()*4)]}}}flush()}
+
+/* the scene reacts to your world */
+function worldMarks(t){const L=S.st,y0=curY(),R=ROWS-1,tf=Math.floor(t*4);
+if(L.life>=6&&y0>-4.5e8)for(let x=1;x<COLS;x+=5+(x%3))pt(x,R-1,Math.sin(t*1.5+x)>0?'"':',',1);
+if(L.life<=2)for(let x=0;x<COLS;x+=3)if(hr(x,1,13)<.5)pt(x,R-1,'.',5);
+if(L.peace<=2&&y0>-2e6)for(let i=0;i<4;i++){const x=Math.floor(hr(i,1,17)*COLS);pt(x,R-1,hr(i,tf,3)>.4?'^':'*',2);pt(x,R-2-Math.floor(hr(i,tf,5)*3),'(',5)}
+if(L.tech>=6&&y0>-1e4)for(let i=0;i<6;i++){const x=Math.floor(hr(i,2,19)*COLS);if(Math.sin(t*3+i)>.3)pt(x,1,'*',6)}
+if(L.tech>=8&&y0>1800)for(let x=0;x<COLS;x+=2)pt(x,0,(x+tf)%8?'-':'=',1);
+if(L.peace>=7&&y0>-1e4){const x=Math.floor((t*5)%(COLS+6))-3;pt(x,3,'~',6);pt(x+1,3,'v',6)}
+if(S.fp.includes('Dinosaurs survived')&&y0>-6.6e7){const x=Math.floor((t*3)%(COLS+8))-6;['  __ ','_/o )','  ||'].forEach((r,k)=>{for(let i=0;i<r.length;i++)if(r[i]!==' ')pt(x+i,R-3+k,r[i],1)})}
+if(S.fp.includes('Five-eyed animals')){const x=Math.floor(COLS-((t*2)%(COLS+6)));['ooooo','(___)'].forEach((r,k)=>{for(let i=0;i<r.length;i++)pt(x+i,R-2+k,r[i],4)})}
+if((S.fp.includes('Neanderthals survived')||S.fp.includes('Denisovans survived'))&&y0>-1e5){const x=Math.floor(COLS*.85);['O','|\\','/\\'].forEach((r,k)=>{for(let i=0;i<r.length;i++)pt(x+i,R-3+k,r[i],6)})}
+if(S.scars)for(let i=0;i<S.scars;i++)pt(2+i*2,R,'x',2)}
 function setScene(k,v){sceneKey=k;sceneVar=v||null;if(RM)draw(1)}
 function doGlitch(ms=900){return new Promise(r=>{if(RM){r();return}pre.classList.remove('tear');void pre.offsetWidth;pre.classList.add('tear');const st=performance.now();const iv=setInterval(()=>{const k=(performance.now()-st)/ms;glitch=k<.5?.2+k*1.4:Math.max(0,.9-(k-.5)*1.8);if(k>=1){clearInterval(iv);glitch=0;r()}},40)})}
 
@@ -584,8 +800,8 @@ function bar(y,label){document.documentElement.style.setProperty('--a',S.scr==='
 const ly=y=>y<2026?-Math.log10(2027-y):Math.log10(y-2025);
 const unly=v=>v<0?2027-Math.pow(10,-v):2025+Math.pow(10,v);
 function odometer(a,b,ms=1000){return new Promise(r=>{if(RM||a==null){r();return}const la=ly(a),lb=ly(b),st=performance.now();(function f(){const k=Math.min(1,(performance.now()-st)/ms),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;$('#yr').textContent=fmtY(Math.round(unly(la+(lb-la)*e)));if(k<1)requestAnimationFrame(f);else r()})()})}
-function renderStats(){const el=$('#stats');el.hidden=S.scr==='start';const d=S.delta||{};el.innerHTML=TR().map(k=>{const v=S.st[k];const dl=d[k]?`<span class="dl ${d[k]>0?'up':'dn'}">${d[k]>0?'+':'−'}${Math.abs(d[k])}</span>`:'';return `<div class="st${v<=2?' low':''}" tabindex="0" aria-label="${SN[k]} ${v} of 10. ${esc(SD[k])}"><div class="tip"><b>${SN[k]}: ${v} of 10</b>${esc(SD[k])} If it falls to 0, humanity ends.</div><div class="l"><span>${SN[k]}</span><span><b>${v}</b>${dl}</span></div><div class="m">${Array.from({length:10},(_,i)=>`<i class="${i<v?'on':''}"></i>`).join('')}</div></div>`}).join('')}
-function renderLadder(){const m=S.scr==='start'?0:milestone(),b=bestEver();$('#ladder').innerHTML=LADDER.map((l,i)=>`<li class="${i<m?'got':''}${i===m-1?' now':''}${i>=m&&i<b?' best':''}"><span>${i<m?'●':i<b?'○':'·'}</span><span>${i+1}. ${esc(l.n)}</span></li>`).join('')}
+function renderStats(){const el=$('#stats');el.hidden=S.scr==='start'||S.scr==='strat';const d=S.delta||{};el.innerHTML=TR().map(k=>{const v=S.st[k];const dl=d[k]?`<span class="dl ${d[k]>0?'up':'dn'}">${d[k]>0?'+':'−'}${Math.abs(d[k])}</span>`:'';return `<div class="st${v<=2?' low':''}" tabindex="0" aria-label="${SN[k]} ${v} of 10. ${esc(SD[k])}"><div class="tip"><b>${SN[k]}: ${v} of 10</b>${esc(SD[k])} If it falls to 0, humanity ends.</div><div class="l"><span>${SN[k]}</span><span><b>${v}</b>${dl}</span></div><div class="m">${Array.from({length:10},(_,i)=>`<i class="${i<v?'on':''}"></i>`).join('')}</div></div>`}).join('')}
+function renderLadder(){const m=S.scr==='start'?0:milestone(),b=bestEver();const LN=ladderNames();$('#ladder').innerHTML=LADDER.map((l,i)=>`<li class="${i<m?'got':''}${i===m-1?' lnow':''}${i>=m&&i<b?' best':''}"><span>${i<m?'●':i<b?'○':'·'}</span><span>${i+1}. ${esc(LN[i])}</span></li>`).join('')}
 
 const zoneCells=k=>Array.from({length:20},(_,i)=>`<i class="${i<k.W?'w':i>=20-k.Bf?'k':''}"></i>`).join('');
 const dieArt=n=>{const s=String(n).padStart(2,' ');return [' .-------.',' |       |',` |   ${s}  |`,' |       |'," '-------'"].join('\n')};
@@ -594,13 +810,14 @@ const mini=$('#mini');
 function drawMini(t){const W=30,H=6,d=S&&S.st?S.st:{};const g=Array.from({length:H},()=>Array(W).fill(' ')),c=Array.from({length:H},()=>Array(W).fill(0));const P=(x,y,ch,k=0)=>{if(x>=0&&x<W&&y>=0&&y<H){g[y][x]=ch;c[y][x]=k}};for(let i=0;i<8;i++){const x=Math.floor(hr(i,1,31)*W),y=Math.floor(hr(i,2,31)*2);P(x,y,Math.sin(t*1.3+i)>.6?'*':'.',5)}P(W-3,0,'(',3);P(W-2,0,')',3);let x=0,i=0;while(x<W){const w=2+Math.floor(hr(i,0,33)*3),h=1+Math.floor(hr(i,1,33)*4);for(let k=0;k<h;k++)for(let j=0;j<w;j++){const lit=hr(x+j,k,Math.floor(t*1.5)+i)>.55;P(x+j,H-2-k,j===0||j===w-1?'|':lit?':':' ',j===0||j===w-1?5:lit?1:0)}x+=w+1;i++}for(let j=0;j<W;j++)P(j,H-1,'=',5);const cx=Math.floor((t*4)%(W+3))-3;P(cx,H-1,'-',6);P(cx+1,H-1,'o',6);let h='';for(let y=0;y<H;y++){for(let x2=0;x2<W;x2++){const ch=g[y][x2];h+=c[y][x2]?`<span class="c${c[y][x2]}">${ch}</span>`:ch}h+='\n'}mini.innerHTML=h}
 let lastMini=0;
 /* ---------- map ---------- */
-function renderMap(opts){const av=avail();const odx=new Set((opts||[]).map(e=>e.id));let h='';ERAS.forEach(er=>{const evs=av.filter(e=>e.era===er&&(S.path.some(p=>p.id===e.id)||S.skip.includes(e.id)||odx.has(e.id)));if(!evs.length&&ERAS.indexOf(er)>ERAS.indexOf(byId[S.cur||'origin'].era)+1)return;h+=`<div class="band"><div class="bn">${esc(er)}</div>`;if(!evs.length)h+=`<div class="node s"><span>·</span><span>…</span></div>`;evs.forEach(e=>{const ic=WT[e.w][0];const p=S.path.find(q=>q.id===e.id);if(p){const o=p.o==null?'':p.o===0?' <span class="g">+</span>':p.o===2?' <span class="x">!</span>':'';h+=`<div class="node ${e.id===S.cur?'cur':'v'}"><span>${ic}</span><span>${esc(e.n)}${o}</span></div>`}else if(odx.has(e.id)){const c=cost(curY(),e.y);h+=`<button class="node opt" data-go="${e.id}" ${c>S.drift?'disabled':''}><span>${ic}</span><span>→ ${esc(e.n)} · ${c}</span></button>`}else h+=`<div class="node s"><span>${ic}</span><span>${esc(e.n)}</span></div>`});h+='</div>'});$('#map').innerHTML=h||'<div class="node s">Nothing yet.</div>'}
+function renderMap(opts){const av=avail();const odx=new Set((opts||[]).map(e=>e.id));let h='';const ci=ERAS.indexOf(byId[S.cur||'origin'].era);const mi=Math.max(ci,...[...odx].map(id=>ERAS.indexOf(byId[id].era)));let fog=false;ERAS.forEach((er,ei)=>{const evs=av.filter(e=>e.era===er&&(S.path.some(p=>p.id===e.id)||S.skip.includes(e.id)||odx.has(e.id)));if(ei>mi){fog=true;return}if(!evs.length&&ei>ci+1)return;h+=`<div class="band"><div class="bn">${esc(er)}</div>`;if(!evs.length)h+=`<div class="node s"><span>·</span><span>…</span></div>`;evs.forEach(e=>{const ic=WT[e.w][0];const p=S.path.find(q=>q.id===e.id);if(p){const o=p.o==null?'':p.o===0?' <span class="g">+</span>':p.o===2?' <span class="x">!</span>':'';h+=`<div class="node ${e.id===S.cur?'cur':'v'}"><span>${ic}</span><span>${esc(e.n)}${o}</span></div>`}else if(odx.has(e.id)){const c=cost(curY(),e.y);h+=`<button class="node opt${(S.newM||[]).includes(e.id)||e.req?' new':''}" data-go="${e.id}" ${c>S.drift?'disabled':''}><span>${ic}</span><span>→ ${esc(e.n)} · ${c}</span></button>`}else h+=`<div class="node s"><span>${ic}</span><span>${esc(e.n)}</span></div>`});h+='</div>'});if(fog)h+=`<div class="band fog"><div class="bn">${S.branch?'Further ahead':'The future'}</div><div class="node"><span>?</span><span>? ? ?</span></div></div>`;$('#map').innerHTML=h||'<div class="node s">Nothing yet.</div>'}
 $('#map').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&!b.disabled)jump(b.dataset.go)});
-function refresh(opts){document.body.classList.toggle('onstart',S.scr==='start');renderStats();renderLadder();renderMap(opts);renderNow()}
+function refresh(opts){document.body.classList.toggle('onstart',S.scr==='start'||S.scr==='strat');renderTimeline(opts);drawPlant(performance.now()/1000);renderStats();renderLadder();renderMap(opts);renderNow()}
 const tagsHtml=e=>`<div class="tags"><span class="tag w-${e.w}">${WT[e.w][0]} ${WT[e.w][1]}</span><span class="tag">${esc(e.sub)}</span>${e.skip?`<span class="tag">Depends on ${[...new Set(e.skip.use.map(mapStat).filter(Boolean))].map(k=>SN[k]).join(' and ')||'luck only'}</span>`:''}</div>`;
 
 /* ---------- start ---------- */
-async function renderStart(){scrollTo(0,0);S.scr='start';S.delta=null;setScene('void');bar(null,'');refresh();const b=bestEver();const last=ATLAS[ATLAS.length-1];panel.innerHTML=`<p class="story" id="intro"></p>${last?`<p class="aside">Last time: ${esc(last.end)}</p>`:''}<div id="pickArea" hidden><h2>Choose how to play</h2><p class="why">Each way of playing looks after five things about the world. If any of them falls to zero, humanity ends.</p><div class="strats">${STRATS.map(s=>{const lk=s.need&&b<s.need;return `<button class="sg${S.strat===s.id?' on':''}" data-strat="${s.id}" ${lk?'disabled':''}><pre class="sgart" data-art="${s.id}" aria-hidden="true">${lk?SART.lock[0].join('\n'):SART[s.id][0].join('\n')}</pre><b>${esc(s.n)}</b><span>${lk?'Locked. '+esc(s.lock)+'.':esc(s.d)}</span>${lk?'':`<small>You look after: ${s.stats.map(k=>SN[k]).join(', ')}.${s.st?' '+Object.keys(s.st).map(k=>SN[k]).join(', ')+' starts strong.':''}</small><span style="margin-top:6px">${esc(s.rule)}</span>`}</button>`}).join('')}</div><div class="gobar"><button class="btn" id="go" ${S.strat?'':'disabled'}>Go back to the first life</button><span id="gopick">${gopick()}</span></div><div id="sdesc">${sdesc()}</div><h2>How far can it carry them?</h2><p class="why">There is no winning ending. A run lasts until the world ends or you reach the galaxy. Your score is the furthest step on the ladder${b?`. Best so far: <b>${esc(LADDER[b-1].n)}</b> (${b} of 10)`:''}.</p>${atlasHtml()}</div>`;const intro='Everything has stopped. It has been dark for a very long time. Something is still here. It has watched humanity end many times, each time sooner than it hoped. It goes back to the first life to try again.';const el=$('#intro');if(ATLAS.length)el.textContent=intro;else await typeOut(el,intro,true);if(S.scr!=='start')return;$('#pickArea').hidden=false}
+async function renderStart(){scrollTo(0,0);S.scr='start';S.delta=null;setScene('void');bar(null,'');refresh();const last=ATLAS[ATLAS.length-1];const f=endingsFound();panel.innerHTML=`<p class="story big" id="intro"></p><div id="pickArea" hidden>${last?`<p class="aside">Last time: ${esc(last.end)}</p>`:''}${f.length?`<p class="why">Endings found: ${f.length} of 4. Gifts helping you: ${f.map(k=>esc(BR[k].gift)).join(', ')}.</p>`:''}<div class="row act"><button class="btn big" id="toStrat">${ATLAS.length?'Try again':'Begin'}</button></div>${atlasHtml()}</div>`;const intro=ATLAS.length?'Everything has stopped again. It goes back to the first life to try once more.':'Everything has stopped. It has been dark for a very long time. Something is still here. It has watched humanity end many times, each time sooner than it hoped. It goes back to the first life to try again.';const el=$('#intro');if(ATLAS.length)el.textContent=intro;else await typeOut(el,intro,true);if(S.scr!=='start')return;$('#pickArea').hidden=false}
+function renderStrat(){scrollTo(0,0);S.scr='strat';setScene('void');bar(null,'');refresh();const b=bestEver();panel.innerHTML=`<div id="pickArea"><h1>Choose how to play</h1><p class="why">Each way looks after five things about the world. If one hits zero, humanity ends.</p><div class="strats">${STRATS.map(s=>{const lk=s.need&&b<s.need;return `<button class="sg${S.strat===s.id?' on':''}" data-strat="${s.id}" ${lk?'disabled':''}><pre class="sgart" data-art="${s.id}" aria-hidden="true">${lk?SART.lock[0].join('\n'):SART[s.id][0].join('\n')}</pre><b>${esc(s.n)}</b><span>${lk?'Locked. '+esc(s.lock)+'.':esc(s.d)}</span>${lk?'':`<small>You look after: ${s.stats.map(k=>SN[k]).join(', ')}.${s.st?' '+Object.keys(s.st).map(k=>SN[k]).join(', ')+' starts strong.':''}</small><span style="margin-top:6px">${esc(s.rule)}</span>`}</button>`}).join('')}</div><div class="gobar"><button class="btn" id="go" ${S.strat?'':'disabled'}>Go back to the first life</button><span id="gopick">${gopick()}</span></div><div id="sdesc">${sdesc()}</div><h2>How far can it carry them?</h2><p class="why">There is no winning ending. A run lasts until the world ends or you reach the galaxy. Your score is the furthest step on the ladder${b?`. Best so far: <b>${esc(LADDER[b-1].n)}</b> (${b} of 10)`:''}.</p>${atlasHtml()}</div>`}
 const SART=(()=>{const P=r=>r.map(x=>x.padEnd(10));const F={};
 /* crane lowers a block onto a growing building */
 F.builder=[];for(let h=0;h<3;h++){for(let y=1;y<=3-h;y++){const r=['  .----+  ','  |       ','  |       ','  |       '].map(l=>l.split(''));for(let k=1;k<4;k++){if(k>3-h){r[k][6]='#';r[k][7]='#';r[k][8]='#'}else if(k<y)r[k][7]='|';else if(k===y)r[k][7]='#'}F.builder.push(r.map(l=>l.join('')))}F.builder.push(F.builder[F.builder.length-1])}{const r=['  .----+  ','  |    |  ','  |   ###  ','  |   ###  '];r[1]='  |    |  ';F.builder.push(r,r,r,r)}
@@ -621,79 +838,193 @@ F.gambler=[];[3,1,5,2,4,0,5].forEach((f,i)=>F.gambler.push(P([' .-------.',' '+f
 /* eye looks around and blinks */
 const ey=c=>P(['  .---.   ',` (${c})  `,'  \'---\'   ','          ']);const cl=P(['          ',' (--o--)  ','          ','          ']);
 F.watcher=[ey(' (o) '),ey(' (o) '),ey('(o)  '),ey('(o)  '),ey(' (o) '),ey('  (o)'),ey('  (o)'),ey(' (o) '),cl,ey(' (o) ')];
+/* futures */
+F.br_stars=[];for(let i=0;i<8;i++){const r=['          ','          ','          ','          '].map(l=>l.split(''));[[1,0],[7,1],[3,3],[9,2],[5,0]].forEach(([x,y],j)=>{if((i+j)%3)r[y][x]=(i+j)%4?'.':'*'});const sx=i%8;r[2][sx]='>';if(sx>0)r[2][sx-1]='=';F.br_stars.push(r.map(l=>l.join('')))}
+F.br_garden=[0,1,2,3,2,1].map(k=>['    \\ //  ','  ,  ||  ,','  '+' /\\ '.slice(0,0)+(k%2?'\\|/ \\|/':'/|\\ /|\\'),' ~^~^~^~^~ '].map(l=>l.slice(0,10).padEnd(10)));
+F.br_machines=[];for(let i=0;i<6;i++){const g=['[]--[]--[]','|  \\|/  |','[]--[]--[]','          '].map(l=>l.split(''));const pos=[[0,0],[4,0],[8,0],[8,2],[4,2],[0,2]][i];g[pos[1]][pos[0]]='#';g[pos[1]][pos[0]+1]='#';F.br_machines.push(g.map(l=>l.join('')))}
+F.br_united=[0,1,2,3].map(k=>{const L=['  ^    ^  ','    ^     ','  o  o  o ',' /|\\/|\\/|\\'];const sh=k%4;return [L[0].slice(sh)+L[0].slice(0,sh),L[1].slice(4-sh)+L[1].slice(0,4-sh),L[2],L[3]].map(l=>l.slice(0,10).padEnd(10))});
 F.lock=[P(['  .--.    ','  |  |    ',' [====]   ',' [ () ]   '])];return F})();
-let sartF=0,sartT=0;function sartTick(t){if(S.scr==='start'&&t-sartT>170){sartT=t;sartF++;document.querySelectorAll('.sgart').forEach(p=>{const b=p.closest('.sg');if(b.disabled)return;const f=SART[p.dataset.art];if(f)p.textContent=f[sartF%f.length].join('\n')})}requestAnimationFrame(sartTick)}if(!RM)requestAnimationFrame(sartTick);
+let sartF=0,sartT=0;function sartTick(t){if((S.scr==='start'||S.scr==='branch'||S.scr==='strat')&&t-sartT>170){sartT=t;sartF++;document.querySelectorAll('.sgart').forEach(p=>{const b=p.closest('.sg');if(b.disabled)return;const f=SART[p.dataset.art];if(f)p.textContent=f[sartF%f.length].join('\n')})}requestAnimationFrame(sartTick)}if(!RM)requestAnimationFrame(sartTick);
 function gopick(){return S.strat?`Playing as <b>${esc(strat().n)}</b>. You can still change it above.`:'Pick a way to play first.'}
 function sdesc(){if(!S.strat)return '';const s=strat();return `<div class="log" style="margin:0 0 16px">${s.stats.map(k=>`<p><b style="color:var(--ink)">${SN[k]}</b>: ${esc(SD[k])}</p>`).join('')}</div>`}
 function atlasHtml(){if(!ATLAS.length)return '';return `<div class="atlas"><h2>Atlas</h2><ul>${ATLAS.slice(-8).reverse().map(a=>`<li><b>${esc(LADDER[a.m-1]?.n||'Nothing survived')}</b> (${a.m} of 10), ${esc(a.strat)}. ${esc(a.end)} World score ${a.score}.${a.fp&&a.fp.length?' Marks: '+esc(a.fp.join(', '))+'.':''}</li>`).join('')}</ul></div>`}
 
-panel.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.disabled)return;if(t.dataset.strat){S.strat=t.dataset.strat;document.querySelectorAll('.sg').forEach(b=>b.classList.toggle('on',b.dataset.strat===S.strat));$('#go').disabled=false;$('#gopick').innerHTML=gopick();$('#sdesc').innerHTML=sdesc()}else if(t.id==='go')dive();else if(t.dataset.ch!=null)bet(+t.dataset.ch);else if(t.dataset.go)jump(t.dataset.go);else if(t.id==='coin')flip();else if(t.id==='toTrail')renderTrail();else if(t.id==='finish')renderEnd();else if(t.id==='again'){S=fresh();renderStart()}});
+panel.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.disabled)return;if(t.dataset.strat){S.strat=t.dataset.strat;document.querySelectorAll('.sg').forEach(b=>b.classList.toggle('on',b.dataset.strat===S.strat));$('#go').disabled=false;$('#gopick').innerHTML=gopick();$('#sdesc').innerHTML=sdesc()}else if(t.id==='go')dive();else if(t.dataset.ch!=null)bet(+t.dataset.ch);else if(t.dataset.go)jump(t.dataset.go);else if(t.id==='coin')flip();else if(t.id==='toStrat')renderStrat();else if(t.id==='pay'){S.paid=true;S.delta={};S.why=[];applyFx({wealth:-1},1,'You paid for luck');renderStats();renderEventBody(false)}else if(t.dataset.rps){duelMove(t.dataset.rps)}else if(t.dataset.stake){duelStart(t.dataset.stake)}else if(t.id==='duel')renderDuel();else if(t.id==='toTrail')renderTrail();else if(t.id==='toBranch')renderBranch();else if(t.dataset.br){S.branch=t.dataset.br;S.seen.push(...avail().filter(x=>x.req).map(x=>x.id));renderTrail()}else if(t.id==='finish')renderEnd();else if(t.id==='again'){S=fresh();renderStart()}});
 
-async function dive(){const s=strat();if(s.base)STATS.forEach(k=>S.st[k]=s.base);Object.assign(S.st,s.st||{});S.drift=100+(s.drift||0);S.cur='origin';S.path=[{id:'origin',o:null}];S.scr='event';panel.innerHTML='';setScene('vents');await Promise.all([doGlitch(1300),odometer(-1e10,-3.8e9,1300)]);renderEvent()}
+async function dive(){const s=strat();if(s.base)STATS.forEach(k=>S.st[k]=s.base);Object.assign(S.st,s.st||{});S.drift=100+(s.drift||0)+(gifts().includes('stars')?15:0);if(gifts().includes('garden')){S.st.life++;S.st.health++}const nz={builder:'T',greedy:'T',kind:'F',gardener:'F',gambler:'P',peace:'J',watcher:'N'}[s.id];if(nz)S.pers[nz]++;S.cur='origin';S.path=[{id:'origin',o:null}];S.scr='event';panel.innerHTML='';setScene('vents');await Promise.all([doGlitch(1300),odometer(-1e10,-3.8e9,1300)]);renderEvent()}
 
 /* ---------- event ---------- */
 function presentText(){const d=S.st,L=[];L.push(d.peace>=6?'Calm streets. No war on the news tonight.':d.peace<=2?'Sirens somewhere, as usual.':'A crowded, warm, noisy world of eight billion people.');if(S.fp.includes('Neanderthals survived')||S.fp.includes('Denisovans survived'))L.push('In the cities, two kinds of people share the trains.');if(d.life>=6)L.push('Wolves are back at the edges of town.');if(d.life<=2)L.push('The summers are getting dangerous.');if(d.tech>=7)L.push('Machines already do much of the thinking.');if(d.fair<=2)L.push('A few companies own most of it.');return L.join(' ')+' A new kind of machine mind is arriving, and the big powers are racing for it.'}
 function renderEvent(){scrollTo(0,0);const e=byId[S.cur];S.scr='event';S.coinDone=false;S.coin=null;setScene(e.sc,e.v);bar(e.y,e.era);refresh();renderEventBody(true)}
-async function renderEventBody(first){const e=byId[S.cur];const txt=e.id==='present'?presentText():e.t;const log=S.log.length?`<div class="log">${S.log.map(l=>`<p>${esc(l)}</p>`).join('')}</div>`:'';panel.innerHTML=`${tagsHtml(e)}<h1>${esc(e.n)}</h1><p class="story" id="st"></p><p class="why"><b>Why it matters:</b> ${esc(e.why)}</p>${e.clue?`<p class="clue">${esc(e.clue)}</p>`:''}${e.w==='filter'?'<p class="warn">If this goes wrong, humanity ends.</p>':''}${e.loss?`<p class="warn">Unless you soften it: ${dText(eff(e.loss))}.</p>`:''}${log}${e.coin?(S.coinDone?`<div class="coinbox"><span class="coin">${S.coin.startsWith('Heads')?'( H )':'( T )'}</span><span>${esc(S.coin)}</span></div>`:`<div class="row" style="margin-top:14px"><button class="btn ghost" id="coin">Flip a coin for free: ${esc(e.coin.q)} It may change something small.</button></div>`):''}<div class="choices">${e.ch.map((c,i)=>{const k=calc(e,c);const fx=c.soft?'Stops the losses'+(fxText(c.fx)?', '+fxText(c.fx):''):(e.final?'Humanity joins across the galaxy':fxText(c.fx)||'No change');const bf=e.w==='filter'?'<span class="dn">humanity ends</span>':(fxText(c.bf)||'nothing')+(e.loss?' and the losses':'');return `<button class="ch" data-ch="${i}"><span class="t">${esc(c.t)}</span><span class="fx">If it works: ${fx}${S.strat==='gambler'&&!c.soft&&!e.final?' (doubled)':''}</span><span class="fx">If it goes wrong: ${bf}</span><span class="bd">${k.parts.map(p=>`${esc(p[0])} ${p[1]>0&&p!==k.parts[0]?'+':''}${p[1]}%`).join(' · ')}</span><span class="pc"><span class="p">${k.p}%</span><span class="b" style="color:var(--dim)">chance it works</span><span class="b">${k.bf}% it goes wrong</span><span class="zone" aria-hidden="true">${zoneCells(k)}</span></span></button>`}).join('')}</div>${S.aside?`<p class="aside">${esc(S.aside)}</p>`:''}`;const st=$('#st');if(first)await typeOut(st,txt);else st.textContent=txt}
-async function flip(){const e=byId[S.cur];if(S.coinDone)return;S.coinDone=true;const b=$('#coin');const box=document.createElement('div');box.className='coinbox';box.innerHTML='<span class="coin" id="cn">( H )</span><span id="ct">Flipping…</span>';b.parentNode.replaceWith(box);const h=Math.random()<.5;const fr=['( H )','( / )','( | )','( \\ )','( T )','( / )','( | )','( \\ )'];if(!RM){for(let j=0;j<22;j++){$('#cn').textContent=fr[j%8];await wait(30+j*j*.35)}}$('#cn').textContent=h?'( H )':'( T )';S.coin=(h?'Heads. ':'Tails. ')+(h?e.coin.h:e.coin.t);S.delta={};const r=Math.random();if(r<1/6){const k=TR()[Math.floor(Math.random()*5)];const d=applyFx({[k]:Math.random()<.5?2:-2});S.coin+=' The screen stutters. A tiny change grew into a big one: '+(dText(d)||'nothing you can see')+'.';doGlitch(500)}else if(r<.5){const k=TR()[Math.floor(Math.random()*5)];const d=applyFx({[k]:Math.random()<.5?1:-1});if(dText(d))S.coin+=' A small ripple: '+dText(d)+'.'}$('#ct').textContent=S.coin;renderStats();if(deadStat())return endByStat()}
-async function bet(i){const e=byId[S.cur],c=e.ch[i];const k=calc(e,c);const roll=1+Math.floor(Math.random()*20);const o=roll<=k.W?0:roll>20-k.Bf?2:1;S.streak=o===0?0:S.streak+1;S.delta={};const g=S.strat==='gambler'&&!c.soft?2:1;if(o===0){applyFx(c.fx,g);if(c.fp&&!S.fp.includes(c.fp))S.fp.push(c.fp);if(e.final)S.galaxy=true;if(S.strat==='greedy'&&!c.soft&&!e.final)applyFx({wealth:1,fair:-1})}if(o===2)applyFx(c.bf||{});if(e.loss&&!(o===0&&c.soft))applyFx(e.loss);S.path[S.path.length-1]={id:e.id,o,ch:i};S.done.push(e.id);S.last={id:e.id,i,o,p:k.p};S.aside=Math.random()<.3?ASIDES[Math.floor(Math.random()*ASIDES.length)]:null;S.log=[];S.last.roll=roll;S.last.W=k.W;S.last.Bf=k.Bf;panel.innerHTML=`${tagsHtml(e)}<h1>${esc(e.n)}</h1><p class="muted">${esc(c.t)} · ${k.p}%</p>${diceHtml(k)}`;await rollAnim(roll,k);if(e.w==='filter'&&o===2){S.deathAt=e.id;S.cause=e.death;await doGlitch(1400);return renderDeath()}if(deadStat())return endByStat();renderResult()}
+async function renderEventBody(first){const e=byId[S.cur];const txt=e.id==='present'?presentText():e.t;const log=S.log.length?`<div class="log">${S.log.map(l=>`<p>${esc(l)}</p>`).join('')}</div>`:'';panel.innerHTML=`${tagsHtml(e)}<h1>${esc(e.n)}</h1><p class="story" id="st"></p><p class="why"><b>Why it matters:</b> ${esc(e.why)}</p>${e.clue?`<p class="clue">${esc(e.clue)}</p>`:''}${e.w==='filter'?'<p class="warn">If this goes wrong, humanity ends.</p>':''}${e.loss?`<p class="warn">Unless you soften it: ${dText(eff(e.loss))}.</p>`:''}${log}${e.coin?(S.coinDone?`<div class="coinbox"><span class="coin">${S.coin.startsWith('Heads')?'( H )':'( T )'}</span><span>${esc(S.coin)}</span></div>`:`<div class="row" style="margin-top:14px"><button class="btn ghost" id="coin">Flip a coin for free: ${esc(e.coin.q)} It may change something small.</button></div>`):''}<p class="rule"><b>${esc(strat().n)}:</b> ${esc(strat().rule)}</p>${S.strat==='greedy'&&!S.paid&&S.st.wealth>=2?'<div class="row"><button class="btn ghost" id="pay">Pay 1 Wealth: +15% chance on every choice here</button></div>':''}<div class="choices">${e.ch.map((c,i)=>{const k=calc(e,c);const fx=c.soft?'Stops the losses'+(fxText(c.fx)?', '+fxText(c.fx):''):(e.final?'Humanity joins across the galaxy':fxText(c.fx)||'No change');const bf=e.w==='filter'?'<span class="dn">humanity ends</span>':(fxText(c.bf)||'nothing')+(e.loss?' and the losses':'');return `<button class="ch" data-ch="${i}"><span class="t">${esc(c.t)}</span><span class="fx">If it works: ${fx}${S.strat==='gambler'&&!c.soft&&!e.final?' (+1 for Gambler)':''}</span><span class="fx">If it goes wrong: ${bf}</span><span class="bd">${k.parts.map(p=>`${esc(p[0])} ${p[1]>0&&p!==k.parts[0]?'+':''}${p[1]}%`).join(' · ')}</span><span class="pc"><span class="p">${k.p}%</span><span class="b" style="color:var(--dim)">chance it works</span><span class="b">${k.bf}% it goes wrong</span><span class="zone" aria-hidden="true">${zoneCells(k)}</span></span></button>`}).join('')}</div>${S.aside?`<p class="aside">${esc(S.aside)}</p>`:''}`;const st=$('#st');if(first)await typeOut(st,txt);else st.textContent=txt}
+async function flip(){const e=byId[S.cur];if(S.coinDone)return;S.coinDone=true;const b=$('#coin');const box=document.createElement('div');box.className='coinbox';box.innerHTML='<span class="coin" id="cn">( H )</span><span id="ct">Flipping…</span>';b.parentNode.replaceWith(box);const h=Math.random()<.5;const fr=['( H )','( / )','( | )','( \\ )','( T )','( / )','( | )','( \\ )'];if(!RM){for(let j=0;j<22;j++){$('#cn').textContent=fr[j%8];await wait(30+j*j*.35)}}$('#cn').textContent=h?'( H )':'( T )';S.coin=(h?'Heads. ':'Tails. ')+(h?e.coin.h:e.coin.t);S.delta={};const r=Math.random();if(r<1/6){const k=TR()[Math.floor(Math.random()*5)];const d=applyFx({[k]:Math.random()<.5?2:-2},1,'The coin flip');S.coin+=' The screen stutters. A tiny change grew into a big one: '+(dText(d)||'nothing you can see')+'.';doGlitch(500)}else if(r<.5){const k=TR()[Math.floor(Math.random()*5)];const d=applyFx({[k]:Math.random()<.5?1:-1},1,'The coin flip');if(dText(d))S.coin+=' A small ripple: '+dText(d)+'.'}$('#ct').textContent=S.coin;renderStats();if(deadStat())return endByStat()}
+async function bet(i){const e=byId[S.cur],c=e.ch[i];const k=calc(e,c);const roll=1+Math.floor(Math.random()*20);const o=roll<=k.W?0:roll>20-k.Bf?2:1;S.streak=o===0?0:S.streak+1;S.delta={};S.why=[];const g=1;
+const ps=e.ch.map(x=>calc(e,x).p);S.pers[k.p>=Math.max(...ps)?'J':'P']++;let pf=0,pt=0;for(const[kk,v]of Object.entries(c.fx||{}))if(v>0){if(['fair','peace','unity','trust','health','people','life'].includes(kk))pf+=v;else pt+=v}if(pf>pt)S.pers.F++;else if(pt>pf)S.pers.T++;if(e.coin)S.pers[S.coinDone?'E':'I']++;
+if(o===0){applyFx(c.fx,g,'Your choice worked');if(S.strat==='gambler'&&!c.soft){const best=Object.entries(eff(c.fx)).filter(([k,v])=>v>0).sort((a,b)=>b[1]-a[1])[0];if(best)applyFx({[best[0]]:1},1,'Gambler: your bet paid 1 extra')}if(S.strat==='builder'&&['Invention','Discovery'].includes(e.sub))applyFx({tech:1},1,'Builder: your invention paid off');if(c.fp&&!S.fp.includes(c.fp))S.fp.push(c.fp);if(S.strat==='greedy'&&!c.soft&&!e.final)applyFx({wealth:1,fair:-1},1,'Greedy rule: each win makes the rich a little richer')}if(o===2){let bf=c.bf||{};if(S.strat==='peace'){bf=Object.fromEntries(Object.entries(eff(bf)).map(([k,v])=>[k,Math.max(-1,v)]))}applyFx(bf,1,S.strat==='peace'&&Object.values(eff(c.bf||{})).some(v=>v<-1)?'Your choice went wrong (Peacekeeper kept it to 1 point)':'Your choice went wrong')}if(e.loss&&!(o===0&&c.soft)){S.scars=Math.min(3,(S.scars||0)+(e.w==='calamity'?1:0))}if(e.loss&&!(o===0&&c.soft))applyFx(softLoss(e.loss),1,(o===0?'The disaster still hit, because this choice does not soften it':'The disaster hit in full')+(S.strat==='gardener'?' (Gardener softened it by 1)':''));S.paid=false;if(e.final){S.ended=true;S.galaxy=o===0}
+S.sinceDuel=(S.sinceDuel||0)+1;S.path[S.path.length-1]={id:e.id,o,ch:i};S.done.push(e.id);S.last={id:e.id,i,o,p:k.p};S.aside=Math.random()<.3?ASIDES[Math.floor(Math.random()*ASIDES.length)]:null;S.log=[];S.last.roll=roll;S.last.W=k.W;S.last.Bf=k.Bf;S.newM=avail().filter(x=>x.req&&!S.seen.includes(x.id)&&x.y>e.y).map(x=>x.id);S.seen.push(...S.newM);panel.innerHTML=`${tagsHtml(e)}<h1>${esc(e.n)}</h1><p class="muted">${esc(c.t)} · ${k.p}%</p>${diceHtml(k)}`;await rollAnim(roll,k);if(o===2&&!RM)doGlitch(500);if(e.w==='filter'&&o===2){S.deathAt=e.id;S.cause=e.death;await doGlitch(1400);return renderDeath()}if(deadStat())return endByStat();renderResult()}
 const rg=(a,b)=>a===b?''+a:a+' to '+b;
 function diceHtml(k,roll){const r=roll||0;const cl=r?(r<=k.W?'w':r>20-k.Bf?'k':'n'):'';return `<div class="dice"><pre class="die ${cl}" id="die">${dieArt(r||'?')}</pre><div><div class="strip" id="strip">${Array.from({length:20},(_,i)=>`<i class="${i<k.W?'w':i>=20-k.Bf?'k':''}${r===i+1?' on':''}">${i+1}</i>`).join('')}</div><p class="dl2">Luck decides, with a 20-sided die. Your ${k.W*5}% chance means a roll of 1 to ${k.W} works (green). ${k.W+1<=20-k.Bf?rg(k.W+1,20-k.Bf)+' changes nothing (grey). ':''}${k.Bf?rg(21-k.Bf,20)+' goes wrong (red).':'Nothing can go wrong.'}${roll?' It landed on <b style="color:var(--ink)">'+roll+'</b>.':''}</p></div></div>`}
 async function rollAnim(roll,k){const die=$('#die'),cells=[...document.querySelectorAll('#strip i')];const cl=roll<=k.W?'w':roll>20-k.Bf?'k':'n';if(RM){die.textContent=dieArt(roll);cells[roll-1].classList.add('on');die.classList.add(cl);return}const steps=16;for(let j=0;j<steps;j++){const n=j===steps-1?roll:1+Math.floor(Math.random()*20);die.textContent=j%2?dieArt2(n):dieArt(n);cells.forEach((c,i)=>c.classList.toggle('on',i===n-1));await wait(45+j*j*1.6)}die.textContent=dieArt(roll);die.classList.add(cl);await wait(700)}
 function endByStat(){const k=deadStat();S.deathAt=S.cur;S.cause=ZERO[k];renderDeath()}
-function renderResult(){scrollTo({top:0});const L=S.last,e=byId[L.id],c=e.ch[L.i];S.scr='result';bar(e.y,e.era);refresh();const lbl=['It worked','Nothing changed','It went wrong'][L.o];const cls=['good','flat','bad'][L.o];const out=(OUT[e.id]||[])[L.i]||[];let line=L.o===0?(out[0]||'It goes the way you hoped.'):L.o===2?(out[1]&&out[1]!=='Nothing changes.'?out[1]:'It went the other way.'):(e.loss?'You could not soften it. '+e.n+' hit in full.':'Your push made no difference. It happened the way history remembers.');const d=S.delta||{};const ks=Object.keys(d);const ch=ks.length?`<h2>How the world changed</h2><ul class="log" style="list-style:none">${ks.map(k=>`<li><b style="color:${d[k]>0?'var(--life)':'var(--hot)'}">${SN[k]} ${d[k]>0?'+':'\u2212'}${Math.abs(d[k])}</b>, now ${S.st[k]} of 10. ${esc(SD[k])}</li>`).join('')}</ul>`:'<p class="why">None of the things you look after changed.</p>';panel.innerHTML=`${tagsHtml(e)}<h1>${esc(e.n)}</h1><p class="muted">You tried: ${esc(c.t)}</p>${L.W?diceHtml({W:L.W,Bf:L.Bf},L.roll):''}<p class="result ${cls}">${lbl}</p><p class="story">${esc(line)}</p>${ch}${S.clockPrev&&S.clockPrev!==S.clock?`<p class="why"><b>Doomsday clock:</b> ${clockText(S.clockPrev)} \u2192 ${clockText(S.clock)}${S.clock<S.clockPrev?', closer to the end.':', further from the end.'}</p>`:''}${S.streak>=2?'<p class="why">Two misses in a row: your next try gets a little extra luck (+10%).</p>':''}${S.aside?`<p class="aside">${esc(S.aside)}</p>`:''}<div class="row" style="margin-top:18px"><button class="btn" id="${e.final?'finish':'toTrail'}">${e.final?'See how far humanity got':'Choose where to go next'}</button></div>`}
+function renderResult(){scrollTo({top:0});const L=S.last,e=byId[L.id],c=e.ch[L.i];S.scr='result';bar(e.y,e.era);refresh();const lbl=['It worked','Nothing changed','It went wrong'][L.o];const cls=['good','flat','bad'][L.o];const out=(OUT[e.id]||[])[L.i]||[];let line=L.o===0?(out[0]||'It goes the way you hoped.'):L.o===2?(out[1]&&out[1]!=='Nothing changes.'?out[1]:'It went the other way.'):(e.loss?'You could not soften it. '+e.n+' hit in full.':'Your push made no difference. It happened the way history remembers.');const W=S.why||[];const ch=W.length?`<h2>How the world changed</h2><ul class="why-list">${W.map(w=>`<li><span class="wy">${esc(w.why)}</span><span class="wd">${Object.entries(w.d).map(([k,v])=>`<b class="${v>0?'up':'dn'}" title="${esc(SD[k])}">${SN[k]} ${v>0?'+':'−'}${Math.abs(v)}</b>`).join(' ')}</span></li>`).join('')}</ul>`:'<p class="why">None of the things you look after changed.</p>';const nm=(S.newM||[]).map(id=>byId[id]).filter(Boolean);const nmH=nm.length?`<div class="newm">${nm.map(x=>`<p><b>New moment unlocked:</b> ${esc(x.n)}, ${esc(fmtY(x.y))}. Your choice opened it.</p>`).join('')}</div>`:'';const nb=e.final?['finish','See your ending']:(e.id==='present'&&!S.branch)?['toBranch','Choose a future']:['toTrail','Where next?'];panel.innerHTML=`${tagsHtml(e)}<h1>${esc(e.n)}</h1><p class="muted">You tried: ${esc(c.t)}</p>${L.W?diceHtml({W:L.W,Bf:L.Bf},L.roll):''}<p class="result ${cls}">${lbl}</p><p class="story">${esc(line)}</p>${ch}${S.clockPrev&&S.clockPrev!==S.clock?`<p class="why small"><b>Doomsday clock:</b> ${clockText(S.clockPrev)} \u2192 ${clockText(S.clock)}${S.clock<S.clockPrev?', closer to the end.':', further from the end.'}</p>`:''}${S.streak>=2?'<p class="why">Two misses in a row: your next try gets a little extra luck (+10%).</p>':''}${nmH}${S.aside?`<p class="aside">${esc(S.aside)}</p>`:''}<div class="row act"><button class="btn big" id="${nb[0]}">${nb[1]}</button>${nb[0]==='toTrail'&&duelOffer(e)?'<button class="btn ghost" id="duel">Challenge Fate first (rock, paper, scissors)</button>':''}</div>`}
+
+
+/* ---------- Challenge Fate: rock, paper, scissors ---------- */
+const HAND={rock:['  ____  ',' /    \\ ','|      |',' \\____/ '],paper:[' ______ ','|      |','|      |','|______|'],scissors:[' \\    / ','  \\  /  ','  /  \\  ',' O    O ']};
+const BEATS={rock:'scissors',paper:'rock',scissors:'paper'};const BEATEN={rock:'paper',paper:'scissors',scissors:'rock'};
+function duelOffer(e){return !e.final&&S.done.length>=3&&(S.sinceDuel||0)>=3}
+function renderDuel(){scrollTo(0,0);S.scr='duel';S.sinceDuel=0;const weak=TR().slice().sort((a,b)=>S.st[a]-S.st[b])[0],strong=TR().slice().sort((a,b)=>S.st[b]-S.st[a])[0];S.duel={w:0,l:0,last:null,weak,strong,stake:null,log:[]};panel.innerHTML=`<h1>Challenge Fate</h1><p class="story">Rock, paper, scissors. Best of three. Fate is not random: watch what it does, and you can beat it.</p><h2>What do you bet?</h2><div class="trail"><button class="tr" data-stake="energy"><span class="d">E</span><span><b class="tn">10 energy</b><span class="y">Win: +10 energy. Lose: −10 energy.</span></span><span class="c"></span></button><button class="tr" data-stake="stat"><span class="d">S</span><span><b class="tn">A stat point</b><span class="y">Win: ${SN[weak]} +1. Lose: ${SN[strong]} −1.</span></span><span class="c"></span></button></div><div class="row act"><button class="btn ghost" id="toTrail">No thanks</button></div>`}
+function duelStart(st){S.duel.stake=st;duelDraw()}
+function duelDraw(res){const D=S.duel;const hands=['rock','paper','scissors'].map((h,i)=>`<button class="rps" data-rps="${h}"><pre>${HAND[h].join('\n')}</pre><span>${i+1}. ${h[0].toUpperCase()+h.slice(1)}</span></button>`).join('');panel.innerHTML=`<h1>Challenge Fate</h1><p class="score-rps">You <b>${D.w}</b> · <b>${D.l}</b> Fate</p>${res||'<p class="why">Pick your hand.</p>'}${D.w<2&&D.l<2?`<div class="rpsrow">${hands}</div>`:''}${D.log.length?`<p class="muted small">So far: ${D.log.map(x=>esc(x)).join(' · ')}</p>`:''}`}
+async function duelMove(me){const D=S.duel;if(D.w>=2||D.l>=2)return;let fate;if(D.last&&Math.random()<.7)fate=BEATEN[D.last];else fate=['rock','paper','scissors'][Math.floor(Math.random()*3)];D.last=me;const out=me===fate?'tie':BEATS[me]===fate?'win':'lose';if(out==='win')D.w++;if(out==='lose')D.l++;D.log.push(`you ${me}, Fate ${fate}`);
+document.querySelectorAll('.rps').forEach(b=>b.disabled=true);const box=document.createElement('div');box.className='rpsfight';box.innerHTML=`<pre id="fh">${HAND.rock.join('\n')}</pre>`;panel.appendChild(box);if(!RM)for(let i=0;i<3;i++){$('#fh').style.transform='translateY(-8px)';await wait(160);$('#fh').style.transform='';await wait(160)}
+const msg=`<div class="rpsres"><div><pre>${HAND[me].join('\n')}</pre><span>You: ${me}</span></div><b class="${out==='win'?'good':out==='lose'?'bad':'flat'}">${out==='win'?'You win the round':out==='lose'?'Fate wins the round':'A tie'}</b><div><pre>${HAND[fate].join('\n')}</pre><span>Fate: ${fate}</span></div></div>`;
+if(D.w>=2||D.l>=2){S.delta={};S.why=[];const won=D.w>=2;if(D.stake==='energy')S.drift=Math.max(0,S.drift+(won?10:-10));else applyFx(won?{[D.weak]:1}:{[D.strong]:-1},1,won?'You beat Fate':'Fate beat you');S.pers[won?'T':'F']+=0;S.pers.P++;bar(curY(),byId[S.cur].era);refresh();duelDraw(msg+`<p class="result ${won?'good':'bad'}">${won?'You beat Fate.':'Fate wins.'}</p><p class="story">${D.stake==='energy'?(won?'+10 energy.':'−10 energy.'):(won?SN[D.weak]+' +1.':SN[D.strong]+' −1.')}</p><div class="row act"><button class="btn big" id="toTrail">Where next?</button></div>`);if(deadStat())return endByStat()}else duelDraw(msg)}
 
 /* ---------- where next ---------- */
 function trailOpts(){const c=avail().filter(e=>e.y>curY()&&!S.done.includes(e.id)&&!S.skip.includes(e.id));const idx=S.strat==='watcher'?[0,1,3,6]:[0,2,5];const out=[];idx.forEach(i=>{const e=c[Math.min(i,c.length-1)];if(e&&!out.includes(e))out.push(e)});const un=c.find(e=>e.req&&!out.includes(e));if(un){if(out.length>=3)out[1]=un;else out.push(un)}return[...new Set(out)].sort((a,b)=>a.y-b.y)}
 function passed(to){return avail().filter(e=>e.y>curY()&&e.y<to.y&&!S.done.includes(e.id)&&!S.skip.includes(e.id))}
-function renderTrail(){scrollTo(0,0);const op=trailOpts();S.scr='trail';S.delta=null;bar(curY(),byId[S.cur].era);refresh(op);const any=op.some(e=>cost(curY(),e.y)<=S.drift);panel.innerHTML=`<h1>Where next?</h1><p class="story">Pick the next moment in history to visit. Every jump uses energy, and longer jumps use more: 1 energy for every digit in the number of years you cross (a jump of 28 years costs 2, a jump of 66 million costs 8). Anything you jump past still happens, without you: disasters hit in full, and at moments that could end humanity, your stats decide whether people make it.</p><div class="trail">${op.map((e,i)=>{const c=cost(curY(),e.y);const kind=i===0?'near':i===op.length-1&&op.length>1?'far':'mid';const fl=passed(e).filter(x=>x.w==='filter'||x.w==='calamity');const risk=fl.length?` · <span class="x">skips ${fl.map(x=>x.w==='filter'?esc(x.n)+' ('+skipChance(x)+'% safe)':esc(x.n)+' ('+dText(eff(x.loss))+')').join(', ')}</span>`:'';return `<button class="tr" data-go="${e.id}" ${c>S.drift?'disabled':''}><span class="d">${WT[e.w][0]} ${kind}</span><span>${esc(e.n)}${e.req?' ✦':''}<span class="y">${esc(fmtY(e.y))} · ${WT[e.w][1]} · ${esc(e.sub)}${risk}</span></span><span class="c">${c} energy</span></button>`}).join('')}</div>${any?'':'<p class="warn" style="margin-top:14px">You are out of energy to travel. The rest of history runs on its own.</p><button class="btn" id="go2">Let it run</button>'}`;if(!any)$('#go2').onclick=runOut}
-async function resolvePassed(list){for(const e of list){S.skip.push(e.id);if(e.w==='filter'){const p=skipChance(e);if(Math.random()*100>=p){S.cur=e.id;S.deathAt=e.id;S.cause='While you were away: '+e.death;return false}S.log.push(`${e.n}: humanity got through without you (${p}% chance).`)}else if(e.loss){const d=applyFx(e.loss);S.log.push(`${e.n}: happened without you. ${dText(d)||'No losses.'}`);if(deadStat()){S.cur=e.id;S.deathAt=e.id;S.cause=ZERO[deadStat()];return false}}}return true}
-async function jump(id){const from=curY(),to=byId[id];const c=cost(from,to.y);if(c>S.drift)return;S.drift-=c;S.log=[];S.delta={};const ok=await resolvePassed(passed(to));if(!ok){panel.innerHTML='';setScene(byId[S.cur].sc,byId[S.cur].v);await Promise.all([doGlitch(1400),odometer(from,byId[S.cur].y)]);return renderDeath()}if(Math.random()<1/6){const d=applyFx({[TR()[Math.floor(Math.random()*5)]]:Math.random()<.5?1:-1});if(dText(d))S.log.push('Your arrival disturbed something small: '+dText(d)+'.')}S.cur=id;S.path.push({id,o:null});S.aside=null;panel.innerHTML='';setScene(to.sc,to.v);await Promise.all([doGlitch(),odometer(from,to.y,900)]);if(deadStat())return endByStat();renderEvent()}
-async function runOut(){const rest=avail().filter(e=>e.y>curY()&&!S.done.includes(e.id)&&!S.skip.includes(e.id));const fin=rest.find(e=>e.final);const ok=await resolvePassed(rest.filter(e=>!e.final));if(!ok)return renderDeath();S.cur=fin.id;S.skip.push(fin.id);renderEnd()}
+function renderTrail(){scrollTo(0,0);const op=trailOpts();S.scr='trail';S.delta=null;bar(curY(),byId[S.cur].era);refresh(op);const any=op.some(e=>cost(curY(),e.y)<=S.drift);panel.innerHTML=`<h1>Where next?</h1><p class="why">Longer jumps cost more energy. Anything you skip still happens without you.</p><div class="trail">${op.map((e,i)=>{const c=cost(curY(),e.y);const ps=passed(e);const fl=ps.filter(x=>x.w==='filter'||x.w==='calamity');const risk=fl.length?`<span class="x">Skips ${fl.map(x=>x.w==='filter'?esc(x.n)+' ('+skipChance(x)+'% safe)':esc(x.n)+' ('+dText(eff(x.loss))+')').join(', ')}</span>`:'';return `<button class="tr" data-go="${e.id}" ${c>S.drift?'disabled':''}><span class="d">${WT[e.w][0]}</span><span><b class="tn">${esc(e.n)}</b>${e.req?' <span class="nw">new</span>':''}<span class="y">${esc(fmtY(e.y))} · ${span(curY(),e.y)} ahead${ps.length?` · skips ${ps.length} moment${ps.length>1?'s':''}`:''}</span>${risk}</span><span class="c"><b>${c}</b> energy</span></button>`}).join('')}</div>${any?'':'<p class="warn" style="margin-top:14px">You are out of energy. The rest of history runs on its own.</p><button class="btn big" id="go2">Let it run</button>'}`;if(!any)$('#go2').onclick=runOut}
+function pickBranchAuto(){const v=k=>S.st[mapStat(k)||k]||0;const sc={stars:v('reach')+v('tech'),garden:v('life')+v('health'),machines:v('tech')+v('wisdom'),united:v('peace')+v('unity')};return Object.entries(sc).sort((a,b)=>b[1]-a[1])[0][0]}
+function renderBranch(){scrollTo(0,0);S.scr='branch';bar(2026,'The Present');refresh();const f=endingsFound();panel.innerHTML=`<h1>Choose a future</h1><p class="why">The past is done. Where should humanity go from here? Each future has its own moments and its own ending.</p><div class="strats brs">${Object.entries(BR).map(([id,b])=>`<button class="sg" data-br="${id}"><pre class="sgart" data-art="br_${id}" aria-hidden="true">${(SART['br_'+id]||SART.lock)[0].join('\n')}</pre><b>${esc(b.n)}</b><span>${esc(b.d)}</span><small>Ending: ${f.includes(id)?esc(b.end)+' (found)':'unknown'}</small></button>`).join('')}</div>`}
+async function resolvePassed(list){for(const e of list){S.skip.push(e.id);if(e.w==='filter'){const p=skipChance(e);if(Math.random()*100>=p){S.cur=e.id;S.deathAt=e.id;S.cause='While you were away: '+e.death;return false}S.log.push(`${e.n}: humanity got through without you (${p}% chance).`)}else if(e.loss){const d=applyFx(softLoss(e.loss));S.log.push(`${e.n}: happened without you. ${dText(d)||'No losses.'}`);if(deadStat()){S.cur=e.id;S.deathAt=e.id;S.cause=ZERO[deadStat()];return false}}}return true}
+async function jump(id){const from=curY(),to=byId[id];const c=cost(from,to.y);if(c>S.drift)return;S.pers[passed(to).length?'N':'S']++;S.drift-=c;S.log=[];S.delta={};S.why=[];const ok=await resolvePassed(passed(to));if(!ok){panel.innerHTML='';setScene(byId[S.cur].sc,byId[S.cur].v);await Promise.all([doGlitch(1400),odometer(from,byId[S.cur].y)]);return renderDeath()}if(Math.random()<1/6){const d=applyFx({[TR()[Math.floor(Math.random()*5)]]:Math.random()<.5?1:-1});if(dText(d))S.log.push('Your arrival disturbed something small: '+dText(d)+'.')}S.cur=id;S.path.push({id,o:null});S.aside=null;panel.innerHTML='';setScene(to.sc,to.v);await Promise.all([doGlitch(),odometer(from,to.y,900)]);if(deadStat())return endByStat();renderEvent()}
+async function runOut(){if(!S.branch)S.branch=pickBranchAuto();const rest=avail().filter(e=>e.y>curY()&&!S.done.includes(e.id)&&!S.skip.includes(e.id));const fin=byId[FINAL[S.branch]];const ok=await resolvePassed(rest.filter(e=>!e.final));if(!ok)return renderDeath();S.cur=fin.id;S.skip.push(fin.id);S.ended=true;S.galaxy=false;renderEnd()}
 
 /* ---------- endings ---------- */
-function finish(){const m=milestone();const score=TR().reduce((a,k)=>a+S.st[k],0);const before=bestEver();const end=S.deathAt?`${fmtY(byId[S.deathAt].y)}. ${S.cause}`:S.galaxy?'Humanity joined across the galaxy and lasted to the end of time.':'Humanity spread among the stars, but never joined up. The worlds drift apart.';ATLAS.push({m,strat:strat().n,end,score,fp:S.fp.slice(),when:Date.now()});saveAtlas();const unl=STRATS.filter(s=>s.need&&before<s.need&&m>=s.need);return{m,score,end,best:Math.max(before,m),newBest:m>before,unl}}
+function finish(){const m=milestone();const score=TR().reduce((a,k)=>a+S.st[k],0);const before=bestEver();const b=S.branch?BR[S.branch]:null;const end=S.deathAt?`${fmtY(byId[S.deathAt].y)}. ${S.cause}`:b?(S.galaxy?b.end:b.quiet):'Humanity lasted to the end of time.';const had=endingsFound();ATLAS.push({m,strat:strat().n,end,score,fp:S.fp.slice(),br:S.galaxy?S.branch:null,when:Date.now()});saveAtlas();const unl=STRATS.filter(s=>s.need&&before<s.need&&m>=s.need);const gift=S.galaxy&&S.branch&&!had.includes(S.branch)?{n:BR[S.branch].gift,t:BR[S.branch].gt}:null;return{m,score,end,best:Math.max(before,m),newBest:m>before,unl,gift}}
 function summary(R){return `<p class="result ${R.m>=7?'good':'flat'}" style="font-size:24px">${R.m} of 10: ${esc(LADDER[R.m-1]?.n||'Nothing survived')}</p><p class="why">World score ${R.score} (your five stats added up, so you can compare runs that got equally far). ${R.newBest?'<b>A new best.</b>':'Best so far: '+esc(LADDER[R.best-1]?.n||'nothing yet')+'.'}</p>${S.fp.length?`<p class="muted">This world’s marks: ${esc(S.fp.join(', '))}.</p>`:''}${R.unl.map(s=>`<p class="aside">Unlocked a new strategy: ${esc(s.n)}. ${esc(s.rule)}</p>`).join('')}<button class="btn" id="again" style="margin-top:14px">Return to the end of time</button>`}
-function renderDeath(){scrollTo(0,0);S.scr='death';const R=finish();setScene('void');bar(byId[S.deathAt].y,'Humanity has ended');refresh();panel.innerHTML=`<p class="result bad">Humanity is over</p><h1>${esc(fmtY(byId[S.deathAt].y))}</h1><p class="story">${esc(S.cause)}</p><p class="aside">It watches humanity end early. It will try again.</p>${summary(R)}`}
-function renderEnd(){scrollTo(0,0);S.scr='end';const R=finish();setScene(S.galaxy?'ships':'void');bar(null,'');refresh();panel.innerHTML=`<p class="result ${S.galaxy?'good':'flat'}">${S.galaxy?'The top of the ladder':'Among the stars'}</p><h1>${S.galaxy?'Across the galaxy':'Scattered worlds'}</h1><p class="story">${esc(R.end)}</p>${summary(R)}`}
+function renderDeath(){scrollTo(0,0);S.scr='death';const R=finish();setScene('void');bar(byId[S.deathAt].y,'Humanity has ended');refresh();panel.innerHTML='';setTimeout(()=>showFinale('death',finaleHtml(R,'Humanity is over',fmtY(byId[S.deathAt].y),S.cause+' It watches humanity end early. It will try again.')),RM?0:1400)}
+const ENDTXT={stars:['Human worlds circle stars in every arm of the galaxy, joined as one, until the last light.','Human worlds are scattered across the galaxy. They never joined up, and slowly forget each other.'],garden:['Earth stays a garden until the sun grows old. People live lightly, among wild things.','Earth heals, slowly and quietly. Fewer people, and a lot of grass.'],machines:['People and machines think together across the solar system, with a human heart in every mind.','The minds move on to things we cannot follow. They wave goodbye, politely.'],united:['One people, at peace, on a calm Earth and a few nearby worlds, until the end of time.','A fragile peace holds, mostly. Old arguments never quite go away.']};
+function renderEnd(){scrollTo(0,0);S.scr='end';if(!S.branch)S.branch=pickBranchAuto();const R=finish();const b=BR[S.branch];setScene('void');bar(null,'');refresh();panel.innerHTML='';showFinale(S.branch+(S.galaxy?'':'-q'),finaleHtml(R,S.galaxy?'The best ending':'An ending',S.galaxy?b.end:b.quiet,ENDTXT[S.branch][S.galaxy?0:1]))}
 
 /* ---------- peek ---------- */
+
+/* ---------- timeline ---------- */
+const TLY0=-9.61,TLF=.8;
+function tlx(y){const v=ly(y);return v<0?Math.max(0,(1-v/TLY0))*TLF:TLF+(1-TLF)*Math.min(1,v/6)}
+function renderTimeline(opts){const el=$('#tl');if(!el)return;el.hidden=!S.strat||S.scr==='start';if(el.hidden)return;const cy=curY();const known=Math.max(cy,...(opts||[]).map(e=>e.y),S.branch?2026:2026);const kx=tlx(known)*100;let h=`<div class="ax" style="width:${kx}%"></div><div class="ax k" style="width:${tlx(cy)*100}%"></div>`;
+const TK=[[-4e9,'4 billion years ago'],[-5e8,'500 million'],[-6.6e7,'66 million'],[-2e6,'2 million'],[-1e5,'100,000'],[-1e4,'10,000'],[0,'year 1'],[1800,'1800'],[2026,'2026'],[2200,'2200'],[1e4,'year 10,000'],[1e6,'a million years on']];let lastX=-99;TK.forEach(([y,l],i)=>{const x=tlx(y)*100;if(y>known+1||x-lastX<8.5&&i)return;lastX=x;h+=`<span class="tk${y===2026||i===0?' k':''}${i===0?' k0':''}" style="left:${x}%">${l}</span>`});
+S.path.forEach(p=>{const e=byId[p.id];if(!e||p.id===S.cur)return;h+=`<span class="dt${p.o===2?' bad':''}" style="left:${tlx(e.y)*100}%" title="${esc(e.n)}, ${esc(fmtY(e.y))}"></span>`});S.skip.forEach(id=>{const e=byId[id];if(e&&e.y<=known)h+=`<span class="dt sk" style="left:${tlx(e.y)*100}%" title="Skipped: ${esc(e.n)}"></span>`});(opts||[]).forEach(e=>h+=`<span class="dt op" data-go="${e.id}" style="left:${tlx(e.y)*100}%" title="${esc(e.n)}, ${esc(fmtY(e.y))}: ${cost(cy,e.y)} energy"></span>`);
+if(S.cur)h+=`<span class="cu" style="left:${tlx(cy)*100}%" title="You are here">▼</span>`;if(kx<99)h+=`<div class="fog" style="left:${kx+.8}%"><span>? not decided yet ?</span></div>`;el.innerHTML=h}
+$('#tl').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&S.scr==='trail')jump(b.dataset.go)});
+/* ---------- traveller totem ---------- */
+function driftPct(){if(!S||!S.strat)return 0;let d=0;for(const k in S.st)d+=Math.abs(S.st[k]-4);d+=S.fp.length*3+(S.branch?3:0);return Math.min(100,Math.round(d*2.2))}
+const tplant=$('#tplant'),tlab=$('#tlab');
+function figForm(){if(S.galaxy&&S.ended)return'light';const y=curY();if(!S.cur||y<-5.4e8)return'cells';if(y<-6.6e7)return'fish';if(y<-7e6)return'mammal';if(y<-2e6)return'ape';if(y<-1e4)return'cave';if(y<1760)return'farmer';if(y<1990)return'worker';if(y<2100)return'modern';if(y<1e6)return'cyber';return S.ended&&S.galaxy?'light':'cyber'}
+const FORMNAME={cells:'two cells',fish:'a fish',mammal:'a small mammal',ape:'an ape',cave:'a cave person',farmer:'a farmer',worker:'a factory worker',modern:'a person in 2026',cyber:'part machine',light:'a being of light'};
+function figMood(){if(S.scr==='death')return'gone';if(!S.strat)return'steady';const v=TR().map(k=>S.st[k]),mn=Math.min(...v),av=v.reduce((a,b)=>a+b,0)/v.length;if(mn<=1||(S.clock&&S.clock<60))return'dying';if(driftPct()>=55)return'strange';if(mn<=3)return'strained';if(mn>=6&&av>=6.5)return'thriving';return'steady'}
+function figReact(){const e=S.cur&&byId[S.cur];if(!e||!['event','result'].includes(S.scr))return null;if(S.scr==='result'&&S.last&&S.last.o===0&&e.loss&&e.ch[S.last.i].soft)return null;const sc=e.sc,sub=e.sub;if(sc==='ice'||e.id==='snow')return'cold';if(sub==='Disease'||e.id==='plague')return'sick';if(sc==='volcano'||sc==='asteroid'||e.id==='toba'||e.id==='erupt'||e.id==='dying')return'ash';if(sc==='flash'||sc==='heat'||e.id==='fire')return'fire';if((sc==='sea'||sc==='ocean')&&e.w!=='small')return'rain';return null}
+function figSprite(f,k,mood){const L=[' / \\ ','  |\\ ','  |  ',' /|  '][k%4],hunch=mood==='strained'||mood==='dying';const H=(hat,head,arms,item)=>{const rows=[hat,head,arms,'  |  ',L];if(hunch){rows[0]=' '+rows[0];rows[1]=' '+rows[1]}return rows};
+switch(f){case'cells':{const p=k%6;return['','',p<2?' (o)(o)':p<4?'(O)(o) ':'(o) (o)','','']}
+case'fish':{return['','',k%2?' ><(((°>':'>=<(((°>','','']}
+case'mammal':{return['','','  __    ','~(  \'o> ',k%2?' ^^  ^^ ':'  ^ ^^ ^']}
+case'ape':{return['','   __  ','  (oo) ',k%2?' /||\\  ':'  ||\\\\ ',k%2?' /  \\  ':'  ) (  ']}
+case'cave':return H('  ## ','  o  ',' /|\\'+(k%2?'*':'!'),'');
+case'farmer':return H(' _^_ ','  o  ',' /|\\_','');
+case'worker':return H('  n  ','  o  ',' /|\\T','');
+case'modern':return H('     ','  o[]',' /|  ','');
+case'cyber':return H('  =  ',' [o=]',' /|=\\','');
+case'light':return H(' \\*/ ','- o -',' /|\\ ','')}}
+let figGone=0;
+function drawPlant(t){if(!tplant||!S)return;const W=15,Hh=6,g=Array.from({length:Hh},()=>Array(W).fill(' '));const P=(x,y,c)=>{x=Math.round(x);if(x>=0&&x<W&&y>=0&&y<Hh)g[y][x]=c};const f=figForm(),mood=figMood(),re=figReact(),p=driftPct();const sp={thriving:7,steady:5,strained:3,strange:6,dying:2,gone:0}[mood];const k=Math.floor(t*sp);
+let rows=figSprite(f,k,mood).map(r=>r||'');if(mood==='strange'){rows=rows.map(r=>r.replace(/o(?![>\]=])/,'%').replace('|','¦'))}if(mood==='thriving'&&f!=='cells'&&f!=='fish')rows=['',...rows].slice(-5);
+const ox=4,oy=0;if(mood==='gone'){figGone=Math.min(1,figGone+.04)}else figGone=0;rows.forEach((r,y)=>{for(let i=0;i<r.length;i++){if(r[i]===' ')continue;let c=r[i];if(mood==='gone'&&hr(i,y,7)<figGone){c=hr(i,y,Math.floor(t*6))<.5?'.':' ';P(ox+i,Math.min(Hh-1,oy+y+Math.floor(figGone*3)),c);continue}if(mood==='dying'&&hr(i,y,Math.floor(t*3))<.12)c=':';P(ox+i,oy+y+(f==='fish'?Math.round(Math.sin(t*3)):0),c)}});
+for(let i=0;i<(S.scars||0);i++)P(ox+3+i,oy+2,'x');
+for(let x=0;x<W;x++)P(x,Hh-1,f==='fish'||f==='cells'?((x+k)%4?'~':' '):((x+k)%3?'.':'_'));
+if(re==='fire')for(let i=0;i<4;i++)P(ox+1+Math.floor(hr(i,Math.floor(t*8),3)*5),Math.floor(hr(i,2,Math.floor(t*8))*3),'^*\''[i%3]);
+if(re==='cold'){for(let i=0;i<5;i++)P(Math.floor(hr(i,1,9)*W),Math.floor((t*2+hr(i,2,9)*5)%(Hh-1)),'*');}
+if(re==='rain')for(let i=0;i<6;i++)P(Math.floor(hr(i,1,5)*W),Math.floor((t*6+hr(i,2,5)*5)%(Hh-1)),'/');
+if(re==='ash')for(let i=0;i<6;i++)P(Math.floor(hr(i,1,4)*W),Math.floor((t*1.5+hr(i,2,4)*5)%(Hh-1)),'.');
+if(re==='sick')P(ox+5,1,Math.sin(t*4)>0?'~':'°');
+if(mood==='strange'&&Math.sin(t*5)>.7)P(ox+Math.floor(hr(1,Math.floor(t*5),2)*6),Math.floor(hr(2,Math.floor(t*5),2)*4),'@');
+const shake=(re==='cold'||mood==='strained')&&Math.sin(t*20)>0?' ':'';tplant.textContent=g.map(r=>shake+r.join('')).join('\n');
+const col={thriving:'var(--a)',steady:'var(--a)',strained:'color-mix(in srgb,var(--a) 60%,#6e6c67)',strange:'#c48bff',dying:Math.sin(t*6)>0?'var(--hot)':'#6e6c67',gone:'#6e6c67'}[mood];tplant.style.color=re==='fire'?'var(--fire)':re==='cold'?'var(--water)':re==='sick'?'#9acd32':col;tplant.style.opacity=mood==='gone'?1-figGone*.7:mood==='steady'?.9:1;
+tlab.textContent=`${p}% from our world`;$('#totem').setAttribute('aria-label',`Your traveller, ${FORMNAME[f]}, ${mood==='gone'?'gone':mood}. This world is ${p}% different from ours.`)}
+setInterval(()=>{if(!document.hidden)drawPlant(RM?0:performance.now()/1000)},RM?2000:120);
+/* ---------- 2026 facts ---------- */
+const FACTS=[['Internet','tech',['never invented','never invented','only in a few rich cities','slow and patchy','in almost every pocket','everywhere, with AI helpers','AI runs most offices','machines do most jobs','machines do most jobs','machines smarter than us','machines smarter than us']],
+['Wars going on','peace',['war everywhere','over 120','about 90','about 75','about 60','about 30','about 10','2 or 3','none','none','none for a century']],
+['People alive','people',['a few million','1 billion','3 billion','6 billion','8 billion','9 billion','10 billion','11 billion','12 billion','13 billion','14 billion']],
+['Wild animals since 1970','life',['almost all gone','down 95%','down 90%','down 85%','down 73%','down 50%','down 25%','about the same','up 20%','up 50%','doubled']],
+['Richest 1% own','fair',['almost everything','80% of it all','70% of it all','55% of it all','nearly half','a third','a quarter','a fifth','a tenth','a tenth','about 1%']],
+['Life expectancy','health',['30 years','40 years','50 years','63 years','73 years','80 years','88 years','95 years','105 years','115 years','130 years']],
+['Humans who walked on the Moon','reach',['nobody','nobody','nobody','2, in one visit','12, last in 1972','a crew lives there','a small Moon town','Moon towns and a Mars base','towns on Mars','towns on Mars','towns across the solar system']],
+['People who trust their government','trust',['almost nobody','1 in 10','2 in 10','3 in 10','about 4 in 10','half','6 in 10','7 in 10','8 in 10','9 in 10','nearly everyone']],
+['Average income','wealth',['$200 a year','$1,000 a year','$3,000 a year','$7,000 a year','about $13,000 a year','$20,000 a year','$30,000 a year','$45,000 a year','$60,000 a year','$80,000 a year','$100,000 a year']]];
+const FPF=[['Neanderthals survived','Kinds of human alive','2','1'],['Denisovans survived','Kinds of human alive','2 or more','1'],['Latin everywhere','Most spoken language','Latin','English'],['Rome never fell','Biggest country','Rome','India'],['Dinosaurs survived','Biggest land animal','a dinosaur','the elephant'],['Tame dinosaurs','Farm animals','include raptors','cows, pigs, chickens'],['No Great War','World wars so far','0','2'],['Five-eyed animals','Eyes on most animals','5','2'],['Clean early industry','Big-city air','clean for 200 years','often smoky'],['Early common reading','Most people could read by','1600','about 1950']];
+function facts(){const sv=k=>S.st[k]??4;const L=FACTS.map(([l,k,a])=>{const v=clamp(sv(k),0,10);return{l,v:a[v],was:a[4],ch:v!==4,d:Math.abs(v-4)}});FPF.forEach(([fp,l,v,was])=>{if(S.fp.includes(fp))L.push({l,v,was,ch:true,d:5})});return L.sort((a,b)=>b.d-a.d)}
+
+
+/* ---------- personality (a quiet easter egg) ---------- */
+const PERS={ESTJ:['The Dictator','You ran history like a strict boss: firm plans, hard choices, no time for coin flips.'],ENTJ:['The Emperor','You played to win, and you built something big. Not everyone liked it.'],ISTJ:['The Clockmaker','Careful, steady and patient. You fixed what was in front of you, one moment at a time.'],INTJ:['The Mastermind','You looked far ahead and took quiet, clever risks.'],ESTP:['The Daredevil','You jumped first and thought later. History was a ride.'],ENTP:['The Mad Inventor','You poked every button to see what it did.'],ISTP:['The Fixer','Quiet and practical. You liked tools, machines and things that work.'],INTP:['The Tinkerer','Curious about how it all fits together, and happy to experiment.'],ESFJ:['The Host','You wanted everyone at the table, fed and safe.'],ENFJ:['The Shepherd','You led people toward something better, and they followed.'],ISFJ:['The Guardian','You protected what was already good, and never left anyone behind.'],INFJ:['The Old Soul','You saw far, cared deeply and chose gently.'],ESFP:['The Party Starter','You made history fun. Lucky dice, big moments, loud choices.'],ENFP:['The Kid Soul','Curious, hopeful and a little reckless. You flipped every coin.'],ISFP:['The Wanderer','You drifted kindly through time, following your heart.'],INFP:['The Dreamer','You chose what should be, not what was likely.']};
+function persona(){const p=S.pers||{};const c=(a,b)=>(p[a]||0)>=(p[b]||0)?a:b;const code=c('E','I')+c('N','S')+c('T','F')+c('J','P');return[code,...PERS[code]]}
+/* ---------- full-page endings ---------- */
+const fin=$('#fin'),fart=$('#fart');let finOn=false,finKind='death',finCols=100,finRows=40;
+function finMeasure(){const sp=document.createElement('span');sp.textContent='M'.repeat(20);fart.appendChild(sp);const r=sp.getBoundingClientRect();sp.remove();finCols=Math.max(40,Math.floor(innerWidth/(r.width/20||7.8)));finRows=Math.max(20,Math.floor(innerHeight/(r.height||15)))}
+function finDraw(t){const W=finCols,H=finRows,g=Array.from({length:H},()=>Array(W).fill(' ')),c=Array.from({length:H},()=>Array(W).fill(''));const P=(x,y,ch,k='')=>{x=Math.round(x);y=Math.round(y);if(x>=0&&x<W&&y>=0&&y<H){g[y][x]=ch;c[y][x]=k}};const T=(x,y,s2,k)=>{for(let i=0;i<s2.length;i++)if(s2[i]!==' ')P(x+i,y,s2[i],k)};const quiet=finKind.endsWith('-q'),kind=finKind.replace('-q','');const gy=Math.floor(H*.68);
+if(kind==='garden'){for(let i=0;i<5;i++){const x=Math.floor(W*.8),y=Math.floor(H*.15);}const sx=Math.floor(W*.78),sy=Math.floor(H*.18);for(let a=0;a<24;a++){const an=a/24*6.283+t*.1;P(sx+Math.cos(an)*7,sy+Math.sin(an)*3.2,quiet?'.':'·','s')}for(let y=-2;y<=2;y++)for(let x=-4;x<=4;x++)if(x*x/16+y*y/4<=1)P(sx+x,sy+y,'@','s');
+for(let i=0;i<5;i++){const bx=(t*3+i*W/5)%W,by=Math.floor(H*.12)+i%3;T(bx,by+Math.round(Math.sin(t*2+i)),Math.sin(t*6+i)>0?'v':'-','d')}
+for(let x=0;x<W;x++){const hh=Math.floor(H*.08+Math.sin(x*.05)*H*.04+Math.sin(x*.13)*2);for(let y=gy-hh;y<gy;y++)P(x,y,y===gy-hh?'^':' ','d')}
+for(let y=gy;y<H;y++)for(let x=0;x<W;x++){const w=Math.sin(t*1.6+x*.18+y*.4);P(x,y,y===gy?(w>0?'/':'\\'):w>.5?'/':w<-.5?'\\':(x+y)%3?'|':'\'',y<gy+3?'g':'')}
+[[.15,'  _/\\_  ',' (o  o) '],[.6,'   ^^   ','  (  )  ']].forEach(([fx])=>{});const dx=Math.floor(W*.3+Math.sin(t*.2)*W*.1);T(dx,gy-2,' _  /)','w');T(dx,gy-1,'/(_(  ','w');for(let i=0;i<6;i++){const fx2=Math.floor(hr(i,1,61)*W);T(fx2,gy+1+i%3,Math.sin(t*2+i)>0?'*':'o','f')}
+for(let i=0;i<4;i++){const tx2=Math.floor(W*(.05+i*.27));for(let k=0;k<5;k++)T(tx2-k,gy-6+k,'/'+' '.repeat(k*2)+'\\','g');T(tx2-1,gy-1,'|#|','w')}}
+else if(kind==='stars'){for(let i=0;i<W*H/14;i++){const z=hr(i,1,71),x=(hr(i,2,71)*W+t*(1+z*6))%W,y=hr(i,3,71)*H;P(x,y,z>.85?'*':z>.5?'.':'·',z>.85?'s':'')}const cx=W*.5,cy=H*.42;for(let a=0;a<420;a++){const r=a/420*Math.min(W*.32,H*.9),an=a*.12+t*.15;for(const arm of [0,3.14]){const x=cx+Math.cos(an+arm)*r*2,y=cy+Math.sin(an+arm)*r*.45;P(x,y,a<60?'@':a%7?'.':'*',a<60?'s':'d')}}for(let i=0;i<5;i++){const x=(t*(4+i)+i*W/5)%W;T(x,Math.floor(H*(.7+i*.05)),'=>','w')}}
+else if(kind==='machines'){const sp=6;for(let y=2;y<H-1;y+=3)for(let x=2;x<W-2;x+=sp){const on=Math.sin(t*2+x*.3+y*.5)>.3;P(x,y,on?'#':'+',on?'s':'d');if(x+sp<W-2)for(let k=1;k<sp;k++)P(x+k,y,(Math.floor(t*12)+x+k)%sp===0?'=':'-','d');if(y+3<H-1)P(x,y+1,'|','d'),P(x,y+2,'|','d')}}
+else if(kind==='united'){for(let i=0;i<W*H/30;i++)P(hr(i,1,81)*W,hr(i,2,81)*gy,'.','');for(let i=0;i<Math.floor(W/5);i++){const x=hr(i,4,83)*W,y=(gy-((t*(1+hr(i,5,83)))*2+hr(i,6,83)*gy)%gy);T(x,y,quiet&&i%2?'.':'o','f');P(x,y+1,'\'','d')}let x=0,i=0;while(x<W){const w=3+Math.floor(hr(i,0,85)*4),h=2+Math.floor(hr(i,1,85)*4);for(let k=0;k<h;k++)for(let j=0;j<w;j++)P(x+j,gy-k,j===0||j===w-1?'|':hr(x+j,k,i)>.6?'o':' ',hr(x+j,k,i)>.6?'f':'d');T(x,gy-h,'/'+'^'.repeat(Math.max(0,w-2))+'\\','d');x+=w+1;i++}for(let x2=0;x2<W;x2++)for(let y=gy+1;y<H;y++)P(x2,y,(x2*7+y*3+Math.floor(t*4))%11?' ':'o','w')}
+else{for(let i=0;i<W*H/20;i++){const x=hr(i,1,91)*W,y=(hr(i,2,91)*H+t*(1+hr(i,3,91)*2))%H;P(x,y,'.','d')}let x=2,i=0;while(x<W){const w=3+Math.floor(hr(i,0,93)*5),h=1+Math.floor(hr(i,1,93)*Math.max(2,H*.25));for(let k=0;k<h;k++)for(let j=0;j<w;j++)if(hr(x+j,k,95)>.25)P(x+j,gy-k,j===0||j===w-1?'|':hr(x+j,k,97)>.8?'#':' ','w');x+=w+2+Math.floor(hr(i,2,93)*4);i++}for(let x2=0;x2<W;x2++)P(x2,gy+1,'_','w');if(Math.sin(t*.7)>.6)for(let i=0;i<8;i++)P(hr(i,Math.floor(t*9),97)*W,hr(i,3,Math.floor(t*9))*gy,'*','h')}
+if(quiet)for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(c[y][x]==='s')c[y][x]='d';
+let h='';for(let y=0;y<H;y++){let rc='';for(let xx=0;xx<W;xx++){const k=c[y][xx];if(k!==rc){if(rc)h+='</span>';if(k)h+=`<span class="f${k}">`;rc=k}const ch=g[y][xx];h+=ch==='<'?'&lt;':ch==='>'?'&gt;':ch==='&'?'&amp;':ch}if(rc)h+='</span>';h+='\n'}fart.innerHTML=h}
+let finLast=0;function finLoop(now){if(!finOn)return;requestAnimationFrame(finLoop);if(now-finLast<90)return;finLast=now;finDraw(now/1000)}
+const FCOL={garden:'#9be07f',stars:'#cfd8ff',machines:'#7fe0d4',united:'#f1c27a',death:'#ff4b3a'};
+function showFinale(kind,html){finKind=kind;fin.hidden=false;fin.classList.remove('bare');fin.style.setProperty('--fa',FCOL[kind.replace('-q','')]||'#e8e6df');$('#ftext').innerHTML=html;[...$('#ftext').children].forEach((el,i)=>el.style.animationDelay=(0.4+i*0.55)+'s');$('#ftext').scrollTop=0;finMeasure();finOn=true;if(RM)finDraw(1);else requestAnimationFrame(finLoop);$('#fpeek').textContent='Hide the words'}
+$('#fpeek').addEventListener('click',()=>{fin.classList.toggle('bare');$('#fpeek').textContent=fin.classList.contains('bare')?'Show the words':'Hide the words'});
+fin.addEventListener('click',e=>{if(e.target.id==='again'){finOn=false;fin.hidden=true;S=fresh();renderStart()}});
+function finaleHtml(R,kicker,title,story){const [code,pn,pl]=persona();const credits=S.path.filter(p=>p.o!=null).slice(-10).map(p=>{const e=byId[p.id];return `<li>${esc(fmtY(e.y))} · <b>${esc(e.n)}</b> · ${['it worked','nothing changed','it went wrong'][p.o]}</li>`}).join('');const LN=ladderNames();
+return `<p class="k">${esc(kicker)}</p><h1>${esc(title)}</h1><p class="st">${esc(story)}</p><p class="score">${R.m} of 10 · ${esc(LN[R.m-1]||'Nothing survived')}${R.newBest?' · a new best':''}</p>${R.gift?`<div class="gift"><b>New gift unlocked: ${esc(R.gift.n)}.</b> ${esc(R.gift.t)} It now helps every run.</div>`:''}${R.unl.map(x=>`<div class="gift">New way to play unlocked: <b>${esc(x.n)}</b>. ${esc(x.rule)}</div>`).join('')}<div class="pers">What kind of god were you?<b>${esc(pn)}</b>${esc(pl)}<span class="code">${code}</span></div>${credits?`<ul class="credits"><li>The moments you touched</li>${credits}</ul>`:''}<div class="acts"><button class="btn big" id="again">Return to the end of time</button></div>`}
+
 let tkPrev=null,tkTimer=0,tkAll=[],tkFresh=[];
 function tkSettle(){const t=$('#tkt');t.className='tk-t still';const h=tkFresh[0]||tkAll[0];t.innerHTML=esc(h)+(tkAll.length>1?` <span class="muted">(+${tkAll.length-1} more)</span>`:'')}
 function tkRun(){const t=$('#tkt');clearTimeout(tkTimer);t.className='tk-t';t.innerHTML=tkAll.map(n=>tkFresh.includes(n)?`<span class="tk-new">${esc(n)}</span>`:esc(n)).join('   ·   ');if(RM){t.className='tk-t still';return}const sec=Math.max(8,Math.round(tkAll.join('').length/9));t.style.setProperty('--tkd',sec+'s');t.style.setProperty('--tkn',1);void t.offsetWidth;t.className='tk-t run';tkTimer=setTimeout(tkSettle,sec*1000+100)}
 function ticker(news){const el=$('#ticker');el.hidden=false;const key=news.join('|');if(key===tkPrev)return;tkFresh=tkPrev===null?[]:news.filter(n=>!tkPrev.split('|').includes(n));tkPrev=key;tkAll=news.slice();tkRun()}
 $('#ticker').addEventListener('click',tkRun);$('#ticker').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tkRun()}});
-function renderNow(){if(RM)drawMini(1);if(S.scr==='start'||!S.strat){$('#news').innerHTML='<p class="muted">Starts when you begin a run.</p>';tkPrev=null;$('#ticker').hidden=true;return}const d=S.st,news=[];if(S.fp.includes('Neanderthals survived')||S.fp.includes('Denisovans survived'))news.push('Cousin turnout hits a record in the city elections.');if(S.fp.includes('Rome never fell')||S.fp.includes('Latin everywhere'))news.push('Senatus votes on the budget today.');if(S.fp.includes('Tame dinosaurs'))news.push('Raptor stables closed for the holidays.');if(S.fp.includes('Five-eyed animals'))news.push('New glasses for five-eyed pets, in five sizes.');const dl=[['life',d.life,'Wolves back in the suburbs, again.','Third heat record this year.'],['peace',d.peace,'No wars this year, a first on record.','Border guns fire for a fifth night.'],['tech',d.tech,'Lab says its machine wrote its own successor.','Radio is still the fastest news in most places.'],['fair',d.fair,'Free school and clinics now in every country.','Four companies now own most homes.'],['reach',d.reach,'Moon crew rotates on schedule.','Space agency budget cut again.'],['wealth',d.wealth,'Markets hit another record high.','Bread queues in three capitals.'],['people',d.people,'Ten billion people, and still counting.','Schools close for lack of children.'],['trust',d.trust,'Most people say they trust the news again.','Nobody believes the election result.'],['health',d.health,'Last case of malaria recorded.','New fever spreads through the ports.'],['unity',d.unity,'World vote passes with no one against.','Another country splits in two.'],['wisdom',d.wisdom,'Libraries busier than ever.','Old mistakes, repeated on schedule.']].filter(x=>TR().includes(x[0])).sort((a,b)=>Math.abs(b[1]-3)-Math.abs(a[1]-3));dl.slice(0,3).forEach(x=>{if(x[1]>=5)news.push(x[2]);else if(x[1]<=1)news.push(x[3])});for(const f of ['Football final goes to penalties.','Coffee prices up again.','City traffic, slow as ever.'])if(news.length<3)news.push(f);ticker(news);const next=avail().find(e=>e.y>curY()&&e.w==='filter'&&!S.done.includes(e.id)&&!S.skip.includes(e.id));const weak=TR().slice().sort((a,b)=>S.st[a]-S.st[b])[0];$('#news').innerHTML=`<div class="news"><p class="muted" style="font-family:inherit">Weakest stat: <b>${SN[weak]} ${S.st[weak]}</b>.${next?` Next moment that could end humanity: <b>${esc(next.n)}</b>, ${esc(fmtY(next.y))}. It depends on ${[...new Set(next.skip.use.map(mapStat).filter(Boolean))].map(k=>SN[k]).join(' and ')||'luck alone'}; skipped right now it is ${skipChance(next)}% safe.`:' Nothing ahead can end humanity now.'}</p></div>`}
-addEventListener('keydown',e=>{if(/^[1-4]$/.test(e.key)){const bs=document.querySelectorAll(S.scr==='event'?'.ch':S.scr==='trail'?'.tr':'.none');const b=bs[+e.key-1];if(b&&!b.disabled)b.click()}});
+function renderNow(){if(RM)drawMini(1);if(S.scr==='start'||!S.strat){$('#news').innerHTML='<p class="muted">Starts when you begin a run. Here you will see how today’s world turns out.</p>';tkPrev=null;$('#ticker').hidden=true;return}const F=facts();const chg=F.filter(f=>f.ch);ticker(chg.length?chg.slice(0,4).map(f=>`${f.l}: ${f.v}.`):['Nothing has changed yet. Today looks the way you know it.']);const show=F.slice(0,6);$('#news').innerHTML=`<ul class="facts">${show.map(f=>`<li class="${f.ch?'chg':''}"><span class="fl">${esc(f.l)}</span><span class="fv">${esc(f.v)}</span>${f.ch?`<span class="fw">In our world: ${esc(f.was)}</span>`:''}</li>`).join('')}</ul>`}
+addEventListener('keydown',e=>{if(/^[1-4]$/.test(e.key)){const bs=document.querySelectorAll(S.scr==='event'?'.ch':S.scr==='trail'?'.tr':S.scr==='duel'?'.rps,[data-stake]':'.none');const b=bs[+e.key-1];if(b&&!b.disabled)b.click()}});
 const ro=new ResizeObserver(()=>{measure();if(RM)draw(1)});ro.observe(pre);
 
 
 /* ---------- title screen ---------- */
 const tart=$('#tart'),tEl=$('#title');let tOn=true,tCols=100,tRows=40;
 function tMeasure(){if(matchMedia('(hover:none)').matches)document.getElementById('tpress').textContent='Tap anywhere to start';const s=document.createElement('span');s.textContent='M'.repeat(20);tart.appendChild(s);const r=s.getBoundingClientRect();s.remove();const cw=r.width/20||7.2,ch=r.height||13;tCols=Math.max(40,Math.floor((tart.clientWidth-20)/cw));tRows=Math.max(18,Math.floor((tart.clientHeight-20)/ch))}
-function tDraw(t){const W=tCols,H=tRows,g=Array.from({length:H},()=>Array(W).fill(' ')),c=Array.from({length:H},()=>Array(W).fill(''));const P=(x,y,ch,k='')=>{x=Math.round(x);y=Math.round(y);if(x>=0&&x<W&&y>=0&&y<H){g[y][x]=ch;c[y][x]=k}};const T=(x,y,s,k)=>{for(let i=0;i<s.length;i++)if(s[i]!==' ')P(x+i,y,s[i],k)};
-const gy=Math.floor(H*.78);
-for(let i=0;i<Math.floor(W*H/28);i++){const x=hr(i,1,41)*W,y=hr(i,2,41)*(gy-2);const f=Math.sin(t*1.2+i*1.7);P(x,y,f>.9?'*':f>.2?'.':'·',f>.9?'i':'')}
-/* ringed planet */const px=Math.floor(W*.86),py=Math.max(4,Math.floor(H*.08)),pr=Math.max(3,Math.floor(H*.07));for(let y=-pr;y<=pr;y++)for(let x=-pr*2;x<=pr*2;x++){const d=(x/2)**2+y*y;if(d<=pr*pr)P(px+x,py+y,d>pr*pr*.7?'o':(x+y)%3?':':'.','c')}for(let x=-pr*3.4;x<=pr*3.4;x+=.5){const y=Math.round(x*.18);if(Math.abs(x)>pr*1.8||y>0)P(px+x,py+y,'=','c')}
-/* comet */const cp=(t*.12)%1;if(cp<.6){const k=cp/.6,cx=W*(.05+k*.5),cy=H*(.05+k*.15);P(cx,cy,'@','i');for(let j=1;j<12;j++)P(cx-j*1.8,cy-j*.35,j<3?'*':'-','b')}
-/* sun on horizon */const sx=Math.floor(W*.5),sr=Math.floor(H*.12);for(let y=-sr;y<=0;y++)for(let x=-sr*2;x<=sr*2;x++){const d=(x/2)**2+y*y;if(d<=sr*sr&&(gy+y)%2===0)P(sx+x,gy-1+y,'-','b')}
-/* ground */for(let x=0;x<W;x++){P(x,gy,'_','');for(let y=gy+1;y<H;y++){const v=Math.sin(x*.21+y*1.3+t*.8);P(x,y,v>.75?'~':v>.2?'.':' ',v>.75?'c':'')}}
-/* left: pyramid + columns (the past) */const pw=Math.floor(W*.16),pX=Math.floor(W*.14);for(let k=0;k<pw;k++){const y=gy-1-k;if(y<2)break;const half=pw-k;for(let x=-half;x<=half;x++)P(pX+x,y,x===-half?'/':x===half?'\\':(k%3===0?'=':' '),x===-half||x===half?'i':'')}
-for(let i=0;i<4;i++){const x=Math.floor(W*.28)+i*4,hgt=Math.floor(H*.18);for(let k=0;k<hgt;k++)T(x,gy-1-k,'||','');T(x-1,gy-1-hgt,'====','i')}T(Math.floor(W*.28)-1,gy-2-Math.floor(H*.18),'/'+'‾'.repeat(15)+'\\','i');
-/* right: future towers (the future) */let x=Math.floor(W*.6),i=0;while(x<W-2){const w=3+Math.floor(hr(i,0,43)*4),hgt=Math.floor(H*(.2+hr(i,1,43)*.42));for(let k=0;k<hgt;k++)for(let j=0;j<w;j++){const edge=j===0||j===w-1;const lit=!edge&&hr(x+j,k,Math.floor(t*2)+i)>.6;P(x+j,gy-1-k,edge?'|':lit?'▓':':',edge?'':lit?'a':'')}T(x+Math.floor(w/2),gy-1-hgt,'^','b');x+=w+1;i++}
-/* rocket rising between them */if(W>=70){const rp=(t*.09)%1,rx=Math.floor(W*.46),ry=gy-2-Math.floor(rp*gy*1.2);[' /\\ ',' || ','/||\\'].forEach((s,k)=>T(rx-2,ry+k,s,'i'));for(let k=3;k<8;k++)P(rx,ry+k,k%2?'*':'·','b')}
-/* a figure on the horizon between past and future */T(Math.floor(W*.4),gy-3,' o ','i');T(Math.floor(W*.4),gy-2,'/|\\','i');T(Math.floor(W*.4),gy-1,'/ \\','i');
-let h='';for(let y=0;y<H;y++){let rc='';for(let xx=0;xx<W;xx++){const k=c[y][xx];if(k!==rc){if(rc)h+='</span>';if(k)h+=`<span class="${k}">`;rc=k}const ch=g[y][xx];h+=ch==='<'?'&lt;':ch==='>'?'&gt;':ch==='&'?'&amp;':ch}if(rc)h+='</span>';h+='\n'}tart.innerHTML=h}
-let tLast=0;function tLoop(now){if(!tOn)return;requestAnimationFrame(tLoop);if(now-tLast<90)return;tLast=now;tDraw(now/1000)}
-async function tStart(){if(!tOn)return;tOn=false;const main=$('#main');if(RM){tEl.style.transition='opacity .35s';tEl.style.opacity='0';await wait(350)}else{const C=8,W=Math.ceil(innerWidth/C),H=Math.ceil(innerHeight/C),cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');const B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];const cx=W/2,cy=H*.45,R=Math.hypot(Math.max(cx,W-cx),Math.max(cy,H-cy)*C/C);const D=new Float32Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++)D[y*W+x]=Math.hypot(x-cx,(y-cy)*1.6)/Math.hypot(cx,cy*1.6);
-main.style.transition='none';main.style.transform='scale(1.04)';main.style.opacity='.4';
-const T=1400,t0=performance.now();await new Promise(res=>{function step(now){const k=Math.min(1,(now-t0)/T),p=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;const img=g.createImageData(W,H),d=img.data;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,v=(p*1.45-D[i])/.45;if(!(v>(B[(y&3)*4+(x&3)]+.5)/16))d[i*4+3]=255}g.putImageData(img,0,0);const u='url('+cv.toDataURL()+')';tEl.style.webkitMaskImage=tEl.style.maskImage=u;main.style.transform=`scale(${1.04-.04*p})`;main.style.opacity=.4+.6*p;if(k<1)requestAnimationFrame(step);else res()}requestAnimationFrame(step)})}
-tEl.hidden=true;tEl.style.maskImage=tEl.style.webkitMaskImage='';tEl.style.opacity='';main.style.transform='';main.style.opacity='';main.style.transition='';measure()}
-tEl.addEventListener('click',tStart);addEventListener('keydown',e=>{if(tOn){e.preventDefault();tStart()}},true);
+let tD=-1,tD0=0;
+function tDraw(t){const W=tCols,H=tRows,g=Array.from({length:H},()=>Array(W).fill(' ')),c=Array.from({length:H},()=>Array(W).fill(''));const P=(x,y,ch,k='')=>{x=Math.round(x);y=Math.round(y);if(x>=0&&x<W&&y>=0&&y<H){g[y][x]=ch;c[y][x]=k}};const T=(x,y,s2,k)=>{for(let i=0;i<s2.length;i++)if(s2[i]!==' ')P(x+i,y,s2[i],k)};
+const d=tD<0?0:Math.min(1,(t-tD0)/3);const gy=Math.floor(H*.8);
+/* sky: stars, moon, a plane */
+for(let i=0;i<Math.floor(W*H/40);i++){const x=hr(i,1,41)*W,y=hr(i,2,41)*(gy*.55);const f=Math.sin(t*1.2+i*1.7);if(d<.3)P(x,y,f>.9?'*':f>.2?'.':'·',f>.9?'i':'')}
+const mx=Math.floor(W*.82),my=Math.floor(H*.12);if(d<.5)[' .--. ','(    )',' `--` '].forEach((r,i)=>T(mx,my+i,r,'i'));
+if(d<.2){const px=Math.floor((t*6)%(W+20))-10;T(px,Math.floor(H*.2),'-=>',(Math.floor(t*2)%2)?'b':'i');P(px-2,Math.floor(H*.2),'.','b')}
+/* city: buildings with lit windows, tower with blinking light */
+let x=1,i=0;while(x<W-2){const w=4+Math.floor(hr(i,0,51)*7),h0=Math.floor(H*(.12+hr(i,1,51)*.42));const delay=hr(i,2,51)*.5,fall=Math.max(0,Math.min(1,(d-delay)/.45)),h=Math.round(h0*(1-fall*.85));for(let k=0;k<h;k++)for(let j=0;j<w;j++){const edge=j===0||j===w-1;const lit=!edge&&k%2===1&&j%2===1&&hr(x+j,k,Math.floor(t*.5)+i)>(d>0?.95:.35);P(x+j,gy-1-k,edge?(fall>0&&hr(x+j,k,7)<fall*.5?'/':'|'):lit?'#':' ',edge?'':lit?'a':'')}if(h>0)T(x,gy-1-h,(fall>0?'^':'_').repeat(w),fall>0?'b':'');if(i%5===2&&fall<.2){T(x+Math.floor(w/2),gy-2-h,'|','');P(x+Math.floor(w/2),gy-3-h,Math.sin(t*3)>0?'*':'.','b')}
+if(fall>0){for(let k=0;k<3;k++){const fx=x+Math.floor(hr(k,Math.floor(t*8),i)*w),fy=gy-1-h-Math.floor(hr(k,3,Math.floor(t*8))*3);P(fx,fy,'^*\''[k%3],k%2?'b':'a')}for(let k=0;k<5;k++){const sx=x+Math.floor(hr(k,1,i+9)*w)+Math.round(Math.sin(t+k)*2),sy=gy-1-h-3-Math.floor(((t-tD0)*3+k*2)%12);P(sx,sy,'(','')}}x+=w+1+Math.floor(hr(i,3,51)*2);i++}
+/* street: cars, people, trees */
+for(let xx=0;xx<W;xx++)P(xx,gy,'=','');for(let k=0;k<4&&d<.25;k++){const cx=Math.floor((t*(5+k*2)+k*W/4)%(W+8))-4;T(cx,gy+1+(k%2),k%2?'<o==o':'o==o>',k%2?'b':'a')}
+for(let k=0;k<6;k++){const px2=Math.floor((t*(1+k*.3)*(k%2?1:-1)+k*W/6+W*10)%W);if(d<.15)T(px2,gy-1,Math.floor(t*4+k)%2?'i':'l','i')}
+for(let k=0;k<3;k++){const tx=Math.floor(W*(.08+k*.38));if(d<.6){T(tx,gy-3,' @@ ','c');T(tx,gy-2,'@@@@','c');T(tx+1,gy-1,'||','')}}
+for(let y=gy+3;y<H;y++)for(let xx=0;xx<W;xx++)if((xx+y)%9===0)P(xx,y,d>.3?'.':'·','');
+/* destruction overlays */
+if(d>0){if(d<.08)for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++)if(hr(xx,y,Math.floor(t*20))<.5)P(xx,y,'#','i');for(let k=0;k<Math.floor(W*H*d/18);k++){const ax=hr(k,1,Math.floor(t*2))*W,ay=(hr(k,2,61)*H+(t-tD0)*4)%H;P(ax,ay,'.','')}}
+let h='';for(let y=0;y<H;y++){let rc='';for(let xx=0;xx<W;xx++){const k=c[y][xx];if(k!==rc){if(rc)h+='</span>';if(k)h+=`<span class="${k}">`;rc=k}const ch=g[y][xx];h+=ch==='<'?'&lt;':ch==='>'?'&gt;':ch==='&'?'&amp;':ch}if(rc)h+='</span>';h+='\n'}tart.innerHTML=h;tart.style.opacity=d>.75?Math.max(0,1-(d-.75)*4):1}
+let tLast=0;function tLoop(now){if(!tOn&&tD<0)return;if(tD>=0&&tEl.hidden)return;requestAnimationFrame(tLoop);if(now-tLast<90)return;tLast=now;tDraw(now/1000)}
+async function tStart(){if(!tOn)return;tOn=false;tEl.classList.add('dying');const typ=async(el,txt,ms)=>{el.textContent='';if(RM){el.textContent=txt;return}for(const ch of txt){el.textContent+=ch;await wait(ms)}};
+if(!RM){tD=0;tD0=performance.now()/1000;tart.classList.add('flash');await wait(120);tart.classList.remove('flash');tart.classList.add('boom');await wait(2900);tart.classList.remove('boom')}
+$('#tblack').hidden=false;await wait(500);await typ($('#tbl1'),'The world as we knew it has ended.',45);await wait(700);await typ($('#tbl2'),'Something is still here. It remembers how it began.',22);await wait(1500);
+const bk=$('#tblack');bk.style.transition='opacity .9s';bk.style.opacity='0';await wait(RM?0:900);tEl.hidden=true;bk.hidden=true;bk.style.opacity='';tD=-1;tEl.classList.remove('dying');measure()}
+tEl.addEventListener('click',tStart);addEventListener('keydown',e=>{if(tOn){e.preventDefault();tStart()}else if(!tEl.hidden)e.preventDefault()},true);
 const tro=new ResizeObserver(()=>{if(tOn){tMeasure();if(RM)tDraw(1)}});tro.observe(tart);
 
 /* ---------- boot ---------- */
 function start(data){S=Object.assign(fresh(),data&&data.S?data.S:{});if(S.scr!=='start'){tOn=false;tEl.hidden=true}else{tMeasure();if(RM)tDraw(1);else requestAnimationFrame(tLoop)}measure();if(!RM)requestAnimationFrame(frame);const s=S.scr;if(s==='event'&&S.cur)renderEvent();else if(s==='result'&&S.last){const e=byId[S.cur];setScene(e.sc,e.v);renderResult()}else if(s==='trail'&&S.cur){const e=byId[S.cur];setScene(e.sc,e.v);renderTrail()}else{S=fresh();renderStart()}if(RM)draw(1)}
+window.__tg={get S(){return S},drawPlant,byId,renderTimeline,renderEnd,renderDeath,showFinale};
 window.claude?.hot?.snapshot?.(()=>({S}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
