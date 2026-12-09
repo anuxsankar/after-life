@@ -56,6 +56,7 @@ Each strategy's "up" subjects get +10%, "down" subjects −5%.
 - **Energy** starts at 100 (+15 with the Star map gift, −15 on Very hard).
 - Jump cost = 3 + 1 per small moment skipped + 2 per big moment or disaster skipped.
 - "Where next?" shows 3 options (4 for Watcher): the next moment, one a little further, one far. New moments your choices unlocked and nearby cults always appear.
+- Until you have picked a future at 2026, you cannot jump past 2026 (the present is always the furthest option).
 - Skipped moments still happen: disasters hit in full, and bosses fight your best 3 finds without you (see 8).
 - When you arrive, there is a 1 in 6 chance (+8% per pushback level) of a small random ±1 change.
 - Out of energy: history runs to the end without you.
