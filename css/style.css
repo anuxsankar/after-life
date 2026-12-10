@@ -392,3 +392,37 @@ body.onstart #totem,body.onstart #tl{display:none}
 .newm.oracle{border-color:#ffd166}
 .oracle-art{margin:0 0 6px;font:14px/1.1 "Departure Mono",monospace;color:#ffd166}
 .plist{list-style:none;margin:0 0 14px;padding:0}.plist li{padding:4px 0;border-top:1px solid var(--line);color:var(--ink)}.plist span{display:block;color:var(--faint)}
+/* card pairs and rarity */
+.pair{display:flex;gap:18px;flex-wrap:wrap}.pslot{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.keepb[hidden]{display:none}
+.flip.glow .fb2{border-color:var(--rc);box-shadow:0 0 18px 2px color-mix(in srgb,var(--rc) 45%,transparent);animation:rglow 1.6s ease-in-out infinite}
+@keyframes rglow{50%{box-shadow:0 0 30px 6px color-mix(in srgb,var(--rc) 60%,transparent)}}
+.flip.r-legendary .ff,.flip.r-legendary .fb2{transition-duration:1.4s}
+.flip.r-legendary.open .ff{animation:legspin 1.4s ease-out}
+@keyframes legspin{0%{transform:rotateY(540deg) scale(.9)}100%{transform:none}}
+.pcard.r-rare,.pcard.r-epic,.pcard.r-legendary{border-color:var(--rc)}
+.pcard.r-rare .pk span,.pcard.r-epic .pk span,.pcard.r-legendary .pk span{opacity:1;font-weight:700}
+.pcard.r-legendary{position:relative;box-shadow:0 0 22px 2px color-mix(in srgb,#ffd166 40%,transparent)}
+.pcard.r-legendary::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,230,150,.25) 50%,transparent 65%);background-size:250% 100%;animation:shine 2.4s linear infinite;pointer-events:none}
+@keyframes shine{from{background-position:120% 0}to{background-position:-120% 0}}
+.pcard.r-epic{box-shadow:0 0 14px 1px color-mix(in srgb,#c3a6ff 35%,transparent)}
+.cside li.r-legendary{color:#ffd166}.cside li.r-epic{color:#c3a6ff}
+@media(prefers-reduced-motion:reduce){.flip.glow .fb2,.pcard.r-legendary::after{animation:none}}
+@media(max-width:600px){.pair{gap:10px}.pair .flip,.pair .pcard{width:160px;height:250px}.pair .pcard .part{font-size:15px}}
+/* v0.19: title gets its own clear band above the scene, so the art never runs behind the words */
+#title{grid-template-rows:auto minmax(0,1fr) auto}
+#tbox{position:relative;top:auto;grid-row:1;padding:clamp(28px,7vh,64px) 16px clamp(10px,2vh,18px)}
+#tbox h1,#tbox p{text-shadow:none}
+#tbox p{color:#a3a19a}
+#tart{grid-row:2}
+#tpress{grid-row:3}
+/* v0.19: blind pick. Backs look the same; rarity shows only once the card turns over */
+.pair .flip[data-pick]:not(.open):hover{transform:translateY(-4px)}.pair .flip{transition:transform .2s,opacity .5s,filter .5s}
+.pair.picked .flip{cursor:default}
+.ptag{margin:0;text-align:center;font:13px "Departure Mono",monospace;color:var(--dim);min-height:1.2em}
+.pslot.mine .ptag{color:var(--rc,var(--ink));color:var(--ink)}
+.pslot.passed .flip{opacity:.55;filter:grayscale(.5)}
+.pslot.mine .flip.open:not(.r-common):not(.r-charm) .ff{animation:rburst 1.6s ease-out}
+@keyframes rburst{0%{box-shadow:0 0 0 0 transparent}45%{box-shadow:0 0 36px 8px var(--rc)}100%{box-shadow:0 0 10px 1px color-mix(in srgb,var(--rc) 40%,transparent)}}
+.pslot.mine .flip.open:not(.r-common):not(.r-charm) .ff{box-shadow:0 0 10px 1px color-mix(in srgb,var(--rc) 40%,transparent);border-radius:6px}
+@media(prefers-reduced-motion:reduce){.pslot.mine .flip.open .ff{animation:none}}

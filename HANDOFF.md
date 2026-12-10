@@ -26,7 +26,7 @@ data/             plain content, no logic. Edit these to add or change content.
   bosses.js       boss health, moves, weaknesses, boss art
   lore.js         cults, conspiracies, secret truths, 2026 facts, personalities
 js/               game logic, loaded in number order (classic scripts sharing globals)
-  01-core 02-events 03-state 04-rules 05-focus 06-chances 07-art 08-ui 09-screens
+  01-core 02-events 03-state 04-rules 06-chances 07-art 08-ui 09-screens
   10-fate 11-lore 12-luck 13-oracle 14-travel 15-raid 16-jump 17-endings 18-hud
   19-traveller 20-present 21-finale 22-title 23-boot
 tools/sim.js      headless simulation of many runs (balance check)
@@ -53,7 +53,7 @@ No build step. It runs as static files (GitHub Pages, or open index.html locally
 - Simulation (1,000 runs, before the last boss tuning): average ladder step about 6 for most strategies, Greedy and Watcher about 4.6 to 4.7. Toba too easy (first boss, fine as a tutorial); Petrov was too hard (now lowered). Most deaths come from skipped disasters and stats hitting 0.
 
 ## Playtest, Dec 10, 2026 (Claude)
-One full Builder run on the live site (first life to 2160), plus Fate, the Oracle, a boss fight, the ending screen and a phone-width check. Fixed in the local copy (not yet pushed to GitHub; another build is changing the repo at the same time, so `git pull --rebase` before pushing):
+One full Builder run on the live site (first life to 2160), plus Fate, the Oracle, a boss fight, the ending screen and a phone-width check. Pushed as 7f68dc9, then merged with v0.19 (which removed Focus, so the three focus fixes below no longer apply):
 - **Big:** you could jump past 2026 without picking a future. The run then dead-ended on "You are out of energy" with energy left. Jumps now stop at 2026 until a future is picked, and the message says "nowhere left to jump to" when that is the reason. [js/14-travel.js, js/16-jump.js]
 - Doomsday clock said "6 minutes → 6 minutes, closer to the end". It now only shows when the shown time changes. [js/09-screens.js]
 - "Tech was already full, so you got 2 energy instead" showed twice for one choice. Now merged into one line with the total. [js/06-chances.js]
@@ -69,7 +69,7 @@ One full Builder run on the live site (first life to 2160), plus Fate, the Oracl
 How it was tested: every script passes `node --check`; the changed functions were loaded into the live game in a browser and checked by hand. The local folder could not be served, so a full click-through of the local copy and `node tools/sim.js` still need doing (sim needs `npm i playwright`).
 
 Noticed but not changed (need Anu's call):
-- Builder hits Tech 10 within a few moments, so the default focus (Tech) is wasted for most of the run.
+- Builder hits Tech 10 within a few moments. (Focus is gone since v0.19; Builder's average dropped a little.)
 - Reloading the page mid-run loses the run on GitHub Pages (saving only works inside claude.ai).
 - Stats you don't track get moved to one you do, so a stromatolite "grows with People" and single cells give "People +2". Works, but reads oddly in the early eras.
 - Early-life finds are all "relics", so "Herd of grazers glows in shaking hands" in the battle log.
@@ -80,5 +80,5 @@ Noticed but not changed (need Anu's call):
 ## Open issues and ideas
 - Balance: skipped disasters cause most deaths; later bosses are hard because cards get used up. Watch the simulation after each change.
 - Never reached in the simulation: raptor, heron (Roman steam), basic, flares, twilight, heavy, natives, galaxy. Some only appear in specific futures or hidden branches.
-- The simple simulated player ignores coin flips, Fate, the Oracle and focus changes.
+- The simple simulated player ignores coin flips, Fate, and the Oracle. It picks one of the two cards at random, like a blind pick.
 - Old single-file version: prototype/index.html in the project files (v0.17), kept for reference only.

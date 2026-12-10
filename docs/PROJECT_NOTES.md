@@ -32,9 +32,9 @@ These notes were exported from the Claude project's memory on Dec 10, 2026. They
 - Futures: they grow gradually from choices, and the future shows as "?" until reached.
 - Traveller totem: an always-moving figure that evolves by era (cells, fish, ape, caveman, farmer, worker, modern person, cyberpunk human, being of light). Its mood reflects drift and stats, and it reacts to events (fire, frost, plague) and keeps scars.
 - Other systems: Challenge Fate (rock paper scissors for energy, offered before jumps), cults, rumours that come true, hidden histories, exoplanets, a book of secret truths, Pushback (shown as "x of 5"), a daily timeline with a top 10 saved in the browser, harder levels, aliens and the Fermi paradox, Oracle prophecies, pandemics and climate.
-- Focus (steering): pick what humanity works on while you're away. It grows with skipped moments, and the most neglected stat slips. It must be era-agnostic and not asked at every stop.
+- Focus was removed on Dec 10 (Anu): it was never clear and added little. Steering now happens through choices, the card you take and which futures you lean toward.
 - Boss fights: the could-end-humanity moments. At each stop you collect finds, cards tied to a stat with Attack and Defence and revealed like loot. You pick a party of 3 and order it with arrows, and the fight plays itself. Your front card strikes first. Bosses show their moves and their weak and strong stats. Cards are used up after a fight. There is a single wave and no rematches. The battle log types out like reports from the front (reference: WikiGacha raids).
-- Open ideas: rare and legendary card pulls, possibly 2 cards at a time. A gentler opening than "try again".
+- Cards (v0.19): rarity (common, rare, epic, legendary, with 22 legendary finds). Two face-down cards per stop; you pick one blind and then see the one you passed on. The start button says Begin.
 
 ## Visual direction
 - Night Signal: a black background (#070707) with readable grey text. Each era has its own accent colour: first life #7fe0d4, fire #ff8a1f, cities #f1c27a, industry #e9d24a, 2026 #f4f1ea, stars #cfd8ff, end #ff3b2f. Red #ff4b3a is reserved for loss.

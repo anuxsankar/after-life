@@ -1,6 +1,6 @@
 /* After Life: headless balance simulation.
    Plays many runs using the real game data and rule functions (calc, cost, applyFx,
-   bossSim, findCard, focusApply, resolvePassed...) inside a headless browser, with a
+   bossSim, findCard, resolvePassed...) inside a headless browser, with a
    simple automatic player. Only the screen flow is re-created here, in runOne() below.
    Usage:  node tools/sim.js [runs] [strategy|all] [policy: best|random]
    Needs playwright (npm i playwright) and a Chromium. Prints a report and writes tools/sim-report.json. */
@@ -18,7 +18,7 @@ const rep=await p.evaluate(async({RUNS,ONLY,POLICY})=>{
  const bossRes=(e,res)=>{const x=R.boss[e.id]=R.boss[e.id]||{win:0,close:0,lose:0,auto:0};x[res]++};
  async function runOne(sid){
   S=fresh();S.strat=sid;S.scr='event';const s=strat();RNG=Math.random;S.heat=0;Object.assign(S.st,s.st||{});if(s.base)STATS.forEach(k=>S.st[k]=s.base);S.drift=100+(s.drift||0);
-  S.focus=Object.keys(s.st||{}).find(k=>s.stats.includes(k))||s.stats[0];S.fprog=0;S.ngProg=0;S.jumps=0;S.fAt={[S.focus]:0};S.fEra={};S.lean={stars:0,garden:0,machines:0,united:0};S.cards=[];S.cur='origin';S.path=[{id:'origin',o:null}];
+  S.jumps=0;S.lean={stars:0,garden:0,machines:0,united:0};S.cards=[];S.cur='origin';S.path=[{id:'origin',o:null}];
   let steps=0,cause='';
   while(steps++<200){const e=byId[S.cur];R.visits[e.id]++;S.log=[];S.why=[];S.delta={};
    if(isBoss(e)){const B=bossOf(e);const party=bestParty(B);const F=bossSim(B,party,e.n);bossRes(e,F.res);S.cards=S.cards.filter(c=>!party.includes(c));S.done.push(e.id);
@@ -26,14 +26,14 @@ const rep=await p.evaluate(async({RUNS,ONLY,POLICY})=>{
    else{const ps=e.ch.map(c=>calc(e,c).p);const i=POLICY==='random'?Math.floor(Math.random()*e.ch.length):ps.indexOf(Math.max(...ps));const c=e.ch[i];const k=calc(e,c);const roll=1+Math.floor(rnd()*20);const o=roll<=k.W?0:roll>20-k.Bf?2:1;{const ci=S.cards.findIndex(x=>x.charm);if(ci>=0)S.cards.splice(ci,1)}S.streak=o===0?0:S.streak+1;
     if(o===0){leanAdd(eff(c.fx));applyFx(c.fx,1);if(c.fp&&!S.fp.includes(c.fp))S.fp.push(c.fp);if(S.strat==='builder'&&['Invention','Discovery'].includes(e.sub))applyFx({tech:1});if(S.strat==='greedy'&&!c.soft&&!e.final)applyFx(rnd()<.5?{wealth:1,fair:-1}:{wealth:1})}
     if(o===2){let bf=c.bf||{};if(S.strat==='peace')bf=Object.fromEntries(Object.entries(eff(bf)).map(([k,v])=>[k,Math.max(-1,v)]));applyFx(bf,1)}
-    if(e.loss&&!(o===0&&c.soft))applyFx(softLoss(e.loss),1);if(o===0&&!e.final)S.heat=(S.heat||0)+(c.fp?2:1);S.done.push(e.id);S.path[S.path.length-1]={id:e.id,o,ch:i};if(!e.final)findCard();
+    if(e.loss&&!(o===0&&c.soft))applyFx(softLoss(e.loss),1);if(o===0&&!e.final)S.heat=(S.heat||0)+(c.fp?2:1);S.done.push(e.id);S.path[S.path.length-1]={id:e.id,o,ch:i};if(!e.final){const pr=drawPair();if(pr.length){S.cards.push(pr[Math.floor(Math.random()*pr.length)])}}
     if(e.final){S.ended=true;S.galaxy=o===0;cause='ended';break}}
    if(deadStat()){cause='stat:'+deadStat();break}
    if(e.id==='present'&&!S.branch){let op=leanOpen();const L=S.lean;if(op.length<2)op=Object.keys(BR).sort((a,b)=>(L[b]||0)-(L[a]||0)).slice(0,2);S.branch=op[Math.floor(Math.random()*op.length)]}
    const op=trailOpts().filter(x=>cost(curY(),x.y)<=S.drift);
    if(!op.length){R.energyOut++;if(!S.branch)S.branch=pickBranchAuto();const rest=avail().filter(x=>x.y>curY()&&!S.done.includes(x.id)&&!S.skip.includes(x.id)&&!x.final);rest.forEach(x=>R.skipped[x.id]++);rest.filter(isBoss).forEach(x=>bossRes(x,'auto'));const ok=await resolvePassed(rest);cause=ok?'ran out of energy':'skipped:'+S.deathAt;if(ok){S.ended=true;S.galaxy=false}break}
    let pool=op;if(POLICY==='best'){const safe=op.filter(x=>passed(x).filter(isBoss).every(y=>{const B=bossOf(y);return bossSim(B,bestParty(B)).res!=='lose'}));if(safe.length)pool=safe}const to=pool[Math.floor(Math.random()*pool.length)];const c=cost(curY(),to.y);const pass=passed(to);pass.forEach(x=>R.skipped[x.id]++);pass.filter(isBoss).forEach(x=>bossRes(x,'auto'));S.drift-=c;const ok=await resolvePassed(pass);if(!ok){cause='skipped:'+S.deathAt;break}
-   S.jumps++;S.fAt[S.focus]=S.jumps;focusApply(c-3);if(deadStat()){cause='stat:'+deadStat();break}S.cur=to.id;S.path.push({id:to.id,o:null})}
+   S.jumps++;if(deadStat()){cause='stat:'+deadStat();break}S.cur=to.id;S.path.push({id:to.id,o:null})}
   const m=milestone();const st=R.byStrat[sid]=R.byStrat[sid]||{runs:0,sum:0,dist:Array(11).fill(0)};st.runs++;st.sum+=m;st.dist[m]++;R.ends[cause.replace(/:.*/,'')]=(R.ends[cause.replace(/:.*/,'')]||0)+1;R.energyLeft.push(S.drift);R.steps.push(steps);if(S.branch)R.futures[S.branch]=(R.futures[S.branch]||0)+1;R.runs++}
  for(let i=0;i<RUNS;i++)await runOne(strats[i%strats.length]);
  return R},{RUNS,ONLY,POLICY});

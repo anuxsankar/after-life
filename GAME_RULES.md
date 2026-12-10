@@ -40,7 +40,6 @@ Each strategy's "up" subjects get +10%, "down" subjects −5%.
 - A d20 decides. Works = 1 to W, where W = chance ÷ 5 (1 to 19). Goes wrong = the top quarter of the remaining faces (half for Gambler), at least 1. The rest = nothing changes.
 - Bonuses and penalties:
   - Bad luck lately: +10% after 2 misses in a row (1 miss with the Old friend gift).
-  - Humanity is working on your focus stat: +5%.
   - Cult you joined: +15% on its subjects.
   - Lucky charm: +10% on the next choice, then it is used up.
   - Greedy paid 1 Wealth: +15%.
@@ -61,18 +60,23 @@ Each strategy's "up" subjects get +10%, "down" subjects −5%.
 - When you arrive, there is a 1 in 6 chance (+8% per pushback level) of a small random ±1 change.
 - Out of energy: history runs to the end without you.
 
-## 6. Focus: what the world works on while you are away [js/05-focus.js]
+## 6. (removed) Focus
 
-- Pick one tracked stat on "Where next?" (a one-line reminder with a Change button). It starts as your strategy's strong stat.
-- Each skipped moment adds progress: small 1, big 2. Every 3 progress = +1 to the focus stat. Progress carries over between jumps.
-- Switching focus is free but resets progress to 0.
-- Every 6 progress, the tracked stat ignored longest loses 1 ("Nobody looked after Peace").
-- Choices that use the focus stat get +5%.
+- Removed Dec 10 (Anu). Stats change only through choices, moments you skip and boss fights. Section numbers kept so links stay valid.
 
 ## 7. Finds and lucky charms [data/finds.js, js/15-raid.js]
 
-- After every normal moment you find one card from that era: a person, invention, ruin, relic, prophecy or custom. It belongs to one tracked stat. It is revealed face down; tap to turn it over.
-- Half the time, if possible, the find matches your focus stat.
+- After every normal moment two cards from that era are dealt face down: a person, invention, ruin, relic, prophecy or custom. Each belongs to one tracked stat. Both backs look the same. Tap one to take it: it turns over, then the other turns over greyed out as "You passed on". Leaving without picking takes the first.
+- Each card rolls a rarity. You only see it after the card turns over (legendaries spin longer and flash gold).
+
+  | Rarity | Chance | Attack bonus | Defence bonus | Colour |
+  |---|---|---|---|---|
+  | Common | 62% | +0 | +0 | grey |
+  | Rare | 26% | +1 | +1 | blue |
+  | Epic | 9% | +2 | +3 | violet |
+  | Legendary | 3% | +3 | +5 | gold, longer spin |
+
+- A legendary roll draws from 22 famous era-bound finds (data/finds.js LEGENDS, e.g. Library of Alexandria, Ada Lovelace, Apollo 11, Vasili Arkhipov). Each legend appears at most once per run. If none fit the era, the card stays an ordinary find with the legendary bonus.
 - Attack = card base + half its stat's value (rounded). Defence = card base + its stat's value. So cards grow and shrink with your stats.
 - 12% of finds (from the First humans era on) are a **lucky charm** instead: +10% on your next choice, then gone. Charms never fight.
 

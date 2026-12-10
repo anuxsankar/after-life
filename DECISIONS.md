@@ -25,3 +25,10 @@ Anu's calls, newest last. Add a dated line whenever Anu decides something.
 - The game is called **After Life** (two words). The repo is renamed to after-life.
 - Playtest round (Anu): new opening (a strange world destroyed by an asteroid), "The world as we knew it has ended" typed on the start screen with strategies appearing below; no 2026 stamp, no news ticker; bigger traveller; energy easy to see; pushback as "x of 5"; focus is a one-line reminder; coin flip easy to notice; Challenge Fate before spending energy; boss fights get their own screen with a typed battle log (like WikiGacha's raid log), arrows to reorder, a forecast, and the front card strikes first; finds revealed as cards; lucky charms; points over 10 become energy; futures emerge from choices instead of a sudden pick; morally grey choices; today's timeline gets a top 10 saved in the browser (no server).
 - Restructure (approved): split code into small files by system, content in data files, this log, GAME_RULES.md as the source of truth, a simulation script, and one feature per round from now on, each tested.
+- Start screen (Anu): the old copy is back ("Everything has stopped… It goes back to the first life to try again."), typed once with no glitch. The button says **Begin**, never "Try again" (felt depressing).
+- Card pulls (Anu): finds have rarity (common, rare, epic, legendary) and legendary pulls exist. Two cards are dealt per stop and you **keep 1 of 2** (Anu's pick over getting both, or 2 only sometimes).
+
+## Dec 10, 2026
+- Title screen: "AFTER LIFE" and its line get their own band above the scene art (the art clashed behind them).
+- **Focus removed** (Anu). It never made sense to Anu and showed even before humans existed. Stats now move only through choices.
+- Card pick is blind (Anu): no rarity glow before the flip. You tap one of two face-down cards to take it, then see the one you passed on.
