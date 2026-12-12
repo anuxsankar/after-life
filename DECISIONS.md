@@ -98,3 +98,7 @@ Anu's calls, newest last. Add a dated line whenever Anu decides something.
 - Taller number strip under the die. Boss cards get a slow light sweep to mark them as special; other cards get a faint light that follows the pointer (Anu).
 - Empty places in a fight are filled by "Villagers": a real card with its own animated crowd art (plainer, dashed frame, "Not your card"), and the battle log says villagers joined the fight (Anu).
 - First life scene redrawn: the vents are wide craggy mounds on the sea floor with smoke drifting off sideways, instead of tall pillars with round bubbles (Anu: the old art read as phallic).
+- Oracle visions made enticing (Anu agreed to my pick): each vision promises a unique legendary card (never used up) and a visible 2026 change, plus the coin, all shown before you choose. The offer opens as an overlay with two vision cards; the box keeps tracking progress.
+- The Oracle's eye always shows in the sidebar, even with no vision (Anu liked seeing it all the time).
+- Oracle overlay opens with an animation: interference ripples (two drifting sources) drawn as text spread from the centre, then the visions fade in over them; click or any key skips (Anu).
+- Big screens: the header rows (year, stats, energy, Menu, timeline) are capped to the content width and centred, so stats and energy sit above the play area instead of at the screen edges (Anu: players missed them on large displays).
