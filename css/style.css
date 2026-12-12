@@ -719,3 +719,7 @@ body[data-scr=rolling] .die{font-size:26px}
 .dart.erupt{animation:erupt .9s ease-out}
 @keyframes erupt{0%{transform:scale(1)}15%{transform:scale(1.04) translateY(-2px)}30%{transform:translate(-2px,1px)}45%{transform:translate(2px,-1px)}60%{transform:translate(-1px,0)}100%{transform:none}}
 @media(prefers-reduced-motion:reduce){.dart.erupt{animation:none}}
+#reward .reveal{align-items:center;margin:6px 0 0;gap:14px}
+#reward .reveal p{margin:0;text-align:center}
+#reward .rwbox{padding:24px 28px 26px}
+#reward .rwh{margin:.15em 0 .2em}

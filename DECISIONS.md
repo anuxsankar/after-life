@@ -94,3 +94,4 @@ Anu's calls, newest last. Add a dated line whenever Anu decides something.
 - Every game card is the same height everywhere (Anu: cards in a row must match). The name always gets the same two-line box; long names get a smaller font instead of a taller card. Guard's double frame is drawn inside the card so it no longer adds height.
 - The die keeps the same size from roll to result, so the screen no longer jumps.
 - First moment of a run: the Oracle's eye stays shut, then opens after about 1.6 seconds, then the Danger ahead art (Toba) erupts at about 2.8 seconds.
+- Boss reward overlay: cards centred with even spacing, both cards the same height.
