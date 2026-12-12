@@ -117,13 +117,15 @@ const tagsHtml=e=>`<div class="tags"><span class="tag w-${e.w}">${WI(e.w)}${WT[e
 function toast(html,o={}){let w=$('#toasts');if(!w){w=document.createElement('div');w.id='toasts';w.setAttribute('aria-live','polite');document.body.appendChild(w)}const t=document.createElement('div');t.className='toast';t.innerHTML=`${o.ic?I(o.ic):''}<div>${html}${o.dock?`<button class="lnk" data-dock="${o.dock}">${o.act||'Open'}</button>`:''}</div><button class="tx" aria-label="Dismiss">×</button>`;w.appendChild(t);const kill=()=>{t.classList.add('out');setTimeout(()=>t.remove(),300)};t.querySelector('.tx').onclick=kill;let tm=setTimeout(kill,o.ms||7000);t.onmouseenter=()=>clearTimeout(tm);t.onmouseleave=()=>{tm=setTimeout(kill,2500)};while(w.children.length>3)w.firstChild.remove()}
 
 /* ---------- the Oracle's eye: it looks around, blinks, and rays turn around it ---------- */
-function oracleArt(t){const W=30,H=9,g=Array.from({length:H},()=>Array(W).fill(' '));const cx=15,cy=4;
- const rays='\\|/-';for(let i=0;i<12;i++){const a=i/12*Math.PI*2+t*.35;const r=12+Math.sin(t*2+i)*1.2;const x=Math.round(cx+Math.cos(a)*r),y=Math.round(cy+Math.sin(a)*r*.42);if(x>=0&&x<W&&y>=0&&y<H&&(i+Math.floor(t*3))%3)g[y][x]=Math.sin(t*3+i)>.3?'*':'.'}
- const blink=(t%5)>4.75;const lid=blink?['  .----------.  ','<--------------->','  `----------`  ']:['   .-~~~~~~-.   ',' .\'  .----.  \'. ','<   (      )   >',' `.  `----`  .` ','   `-~~~~~~-`   '];
- const top=blink?3:2;lid.forEach((r,k)=>{for(let i=0;i<r.length;i++)if(r[i]!==' ')g[top+k][cx-8+i]=r[i]});
+function oracleArt(t,shut){const W=30,H=9,g=Array.from({length:H},()=>Array(W).fill(' '));const cx=15,cy=4;
+ const rays='\\|/-';if(shut!==2)for(let i=0;i<12;i++){const a=i/12*Math.PI*2+t*.35;const r=12+Math.sin(t*2+i)*1.2;const x=Math.round(cx+Math.cos(a)*r),y=Math.round(cy+Math.sin(a)*r*.42);if(x>=0&&x<W&&y>=0&&y<H&&(i+Math.floor(t*3))%3)g[y][x]=Math.sin(t*3+i)>.3?'*':'.'}
+ const blink=shut?true:(t%5)>4.75;const lid=shut===2?['<--------------->']:blink?['  .----------.  ','<--------------->','  `----------`  ']:['   .-~~~~~~-.   ',' .\'  .----.  \'. ','<   (      )   >',' `.  `----`  .` ','   `-~~~~~~-`   '];
+ const top=shut===2?4:blink?3:2;lid.forEach((r,k)=>{for(let i=0;i<r.length;i++)if(r[i]!==' ')g[top+k][cx-8+i]=r[i]});
  if(!blink){const px=Math.round(Math.sin(t*.9)*2.4);const p='(@)';for(let i=0;i<3;i++)g[cy][cx-1+px+i]=p[i]}
  return g.map(r=>r.join('')).join('\n')}
-setInterval(()=>{const t=RM?1:performance.now()/1000;document.querySelectorAll('[data-oart]').forEach(el=>el.textContent=oracleArt(t))},RM?2000:120);
+/* first moment of a run: the Oracle's eye stays shut, then opens (STAGE set when you arrive from the warp) */
+const stageT=()=>window.__stage?(performance.now()-window.__stage)/1000:99;
+setInterval(()=>{const t=RM?1:performance.now()/1000;const st=stageT();const shut=RM?0:st<1.6?2:st<2.0?1:0;document.querySelectorAll('[data-oart]').forEach(el=>el.textContent=oracleArt(t,shut))},RM?2000:120);
 
 /* ---------- attention: the text to read next decodes like the title (one pattern across screens) ---------- */
 function attn(el,dur=800){if(!el||RM||!window.decodeText)return;const t=el.textContent;if(!t.trim())return;window.decodeText(el,t,dur)}

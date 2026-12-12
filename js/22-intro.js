@@ -357,11 +357,14 @@ async function beginText(my){
   const hp=$('#ihope');hp.innerHTML='';const s2=document.createElement('b');hp.appendChild(s2);s2.dataset.n=0;await typeIn(s2,'Go back to the first life and give humanity another chance.');if(my!==flow)return;
   typing=false;$('#iskip').classList.remove('on');if(!lightT)lightT=performance.now()/1000;
   await wait2(400);if(my!==flow)return;showChooser()}
-function showChooser(){WAYS=ways();fit();renderRow();$('#wrow').scrollLeft=setW();arrows();renderDetail();endLabels();$('#chooser').classList.add('on');$('#imenu').classList.add('on')}
+function showChooser(){WAYS=ways();fit();renderRow();$('#wrow').scrollLeft=setW()-PEEK;arrows();renderDetail();endLabels();$('#chooser').classList.add('on');$('#imenu').classList.add('on')}
 const ROMAN=['I','II','III','IV','V','VI','VII'];
 function renderRow(){const one=c=>WAYS.map((w,i)=>`<button class="way${sel===i?' on':''}" data-w="${i}" ${w.lock?'aria-disabled="true"':''} aria-label="${esc(w.n)}${w.lock?', locked':''}"><span class="no">${ROMAN[i]}</span>${w.first&&!returning?'<span class="tag">Easiest first run</span>':w.lock?'<span class="tag lk2">Locked</span>':''}<pre aria-hidden="true" data-scene="${w.lock?'lock':w.id}">${SCENES[w.lock?'lock':w.id](i*1.3)}</pre><b>${esc(w.n)}</b><span class="d">${esc(w.lock||w.d)}</span><span class="st">${w.k.map(k=>`<div class="${k.strong?'s':''}"><span>${esc(k.n)}</span><i>${Array.from({length:10},(_,n)=>`<u class="${n<k.v?'on':''}"></u>`).join('')}</i></div>`).join('')}</span></button>`).join('');$('#wrow').innerHTML=one(0).replace(/<button /g,'<button tabindex="-1" aria-hidden="true" ')+one(1)+one(2).replace(/<button /g,'<button tabindex="-1" aria-hidden="true" ');arrows()}
 const STEP=244;
-function fit(){const n=Math.max(1,Math.min(5,Math.floor((innerWidth-120+16)/STEP)));document.documentElement.style.setProperty('--rw',(n*STEP-16)+'px');arrows()}
+/* show as many whole cards as fit, plus part of the next card on each side, so it is clear there are more */
+let PEEK=0;
+function fit(){const ph=innerWidth<=760;const avail=innerWidth-(ph?0:140);const minP=ph?44:90;const n=Math.max(1,Math.min(6,Math.floor((avail-2*minP+16)/STEP)));const full=n*STEP-16;PEEK=Math.max(ph?24:40,Math.min(ph?999:120,Math.floor((avail-full)/2)));
+ const D=document.documentElement.style;D.setProperty('--rw',(full+2*PEEK)+'px');D.setProperty('--pk',PEEK+'px');D.setProperty('--cards',full+'px');arrows()}
 /* the row loops forever: three copies, and the view jumps back to the middle copy without you noticing */
 const setW=()=>WAYS.length*STEP;
 function loopFix(){const r=$('#wrow');if(!r||!WAYS.length)return;const w=setW();if(r.scrollLeft<w*.5)r.scrollLeft+=w;else if(r.scrollLeft>w*1.5)r.scrollLeft-=w}
@@ -369,7 +372,7 @@ let loopT=null;
 function arrows(){const r=$('#wrow');if(!r)return;$('#iprev').classList.add('on');$('#inext').classList.add('on');clearTimeout(loopT);loopT=setTimeout(()=>{loopFix();cyl()},140);if(r.scrollLeft<STEP*.6||r.scrollLeft>r.scrollWidth-r.clientWidth-STEP*.6)loopFix();
   cyl()}
 /* the row curves like a cylinder: the middle card faces you, cards towards the edges turn away */
-function cyl(){/* flat row (Anu dropped the 3D cylinder, Dec 12): only fade the cards at the edges */const r=$('#wrow');if(!r)return;const mid=r.scrollLeft+r.clientWidth/2,half=r.clientWidth/2;[...r.children].forEach(c=>{const k=Math.abs((c.offsetLeft+c.offsetWidth/2-mid)/half);c.style.removeProperty('--cr');c.style.removeProperty('--cz');c.style.opacity=c.classList.contains('on')?1:Math.max(0,Math.min(1,1-(k-.8)*2.2))})}
+function cyl(){/* flat row (Anu dropped the 3D cylinder, Dec 12): only fade the cards at the edges */const r=$('#wrow');if(!r)return;const mid=r.scrollLeft+r.clientWidth/2,half=r.clientWidth/2;[...r.children].forEach(c=>{const k=Math.abs((c.offsetLeft+c.offsetWidth/2-mid)/half);c.style.removeProperty('--cr');c.style.removeProperty('--cz');const l=c.offsetLeft-r.scrollLeft,vis=Math.max(0,Math.min(l+c.offsetWidth,r.clientWidth)-Math.max(l,0))/c.offsetWidth;c.style.opacity=c.classList.contains('on')||vis>.97?1:.38})}
 $('#iprev').addEventListener('click',()=>$('#wrow').scrollBy({left:-STEP,behavior:'smooth'}));
 $('#inext').addEventListener('click',()=>$('#wrow').scrollBy({left:STEP,behavior:'smooth'}));
 addEventListener('resize',()=>{if(!on)return;measure();if($('#chooser').classList.contains('on'))fit()});$('#wrow').addEventListener('scroll',()=>arrows(),{passive:true});

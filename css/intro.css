@@ -123,3 +123,18 @@ body.endonly #ititle{font-size:clamp(30px,5vw,64px)}
 #iflash.dark.fade{opacity:0}
 @keyframes iris{to{clip-path:circle(75% at 50% 50%)}}
 @media(prefers-reduced-motion:reduce){#iflash.dark{animation:none;clip-path:none}}
+/* way cards: whole cards plus a peek of the next one on each side */
+.rowwrap{max-width:none}
+.wrow{scroll-padding-inline:var(--pk,0px);padding-left:0;padding-right:0}
+#wdetail{width:var(--cards,1204px)}
+@media(max-width:760px){
+ .rowwrap{width:100vw;max-width:100vw}
+ #chooser{bottom:12px}
+ .way{height:330px;flex:0 0 228px}
+ #imenu{top:10px;left:10px}
+ body.picked #chooser.on{top:8px;bottom:0;overflow-y:auto;transform:none;padding-bottom:16px}
+ body.picked #ihead,body.picked #iend{opacity:0;pointer-events:none;transition:opacity .4s}
+ body.picked #imenu{display:none}
+ #wdetail{width:calc(100vw - 24px);max-height:none}
+}
+.way>span.d{min-height:2.6em}
