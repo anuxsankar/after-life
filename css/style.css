@@ -684,3 +684,9 @@ body[data-scr=rolling] .die{font-size:26px}
 .fromroll details.real{animation:rin .45s ease-out .9s both}
 #zMove.fromroll{animation:rin .5s ease-out 1.05s both}
 @media(prefers-reduced-motion:reduce){.fromroll *,#zMove.fromroll{animation:none!important}}
+/* face-down/reveal cards size to their front face, so nothing is cut off */
+.pair .flip{height:auto!important}
+.flip .ff{position:relative;inset:auto}
+.flip .pcard,.pair .flip .pcard{height:auto!important;min-height:256px}
+@media(min-height:821px){.flip .pcard,.pair .flip .pcard{min-height:310px}}
+@media(max-width:600px){.flip .pcard,.pair .flip .pcard{min-height:250px}}

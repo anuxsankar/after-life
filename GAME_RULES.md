@@ -76,6 +76,7 @@ Each strategy's "up" subjects get +10%, "down" subjects −5%. In the game these
 ## 7. Finds and lucky charms [data/finds.js, js/15-raid.js]
 
 - After every normal moment two cards from that era are dealt face down: a person, invention, ruin, relic, prophecy or custom. Each belongs to one tracked stat. Both backs look the same. Tap one to take it: it turns over, then the other turns over greyed out as "You passed on". Leaving without picking takes the first.
+- After a fight you also get two cards. If you beat the boss, they are a reward: both are Rare or better (no lucky charms), and one is Epic or better.
 - Each card rolls a rarity. You only see it after the card turns over (legendaries spin longer and flash gold).
 
   | Rarity | Chance | Attack bonus | Defence bonus | Colour |
