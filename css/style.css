@@ -646,8 +646,9 @@ body[data-scr=rolling] .die{font-size:26px}
 .flip:not(.open) .ff{visibility:hidden}.flip.open .ff{visibility:visible}.flip.open .fb2{visibility:hidden}
 .flip.r-legendary .ff,.flip.r-legendary .fb2{transition:transform 1.4s ease-in-out,visibility 0s linear .7s}
 .flip.r-legendary.open .ff{animation:none}
-.flip.nudge{animation:nudge .9s ease-in-out}
-@keyframes nudge{0%,100%{transform:none}20%{transform:rotate(-5deg)}45%{transform:rotate(4deg)}70%{transform:rotate(-2deg)}}
+.flip.nudge{animation:nudge 1.5s ease-in-out 2;transform-style:preserve-3d}
+@keyframes nudge{0%,100%{transform:perspective(900px) rotateY(0)}22%{transform:perspective(900px) rotateY(-32deg)}50%{transform:perspective(900px) rotateY(26deg)}74%{transform:perspective(900px) rotateY(-10deg)}88%{transform:perspective(900px) rotateY(0)}}
+.flip.open.nudge{animation:none}
 @media(prefers-reduced-motion:reduce){.flip.nudge{animation:none}}
 /* decoded headings in the game use the title's glitch letters */
 #panel .lv span.gl,#fend .lv span.gl,#move .lv span.gl{color:var(--a);opacity:.8}
@@ -657,3 +658,5 @@ body[data-scr=rolling] .die{font-size:26px}
 .cchip{display:inline-flex;align-items:center;gap:0;margin-left:auto;padding:1px 7px;border:1px solid #5a4d22;border-radius:10px;font:11px var(--mono);color:#ffd166;text-transform:none;letter-spacing:0;white-space:nowrap}.cchip .ic{width:11px;height:11px;margin-right:4px}
 #sheet.float .fhead .cchip{margin-right:4px}
 .box .bh .t .cchip{margin-left:8px}
+@media(max-height:820px){.pair .flip,.pair .pcard{height:284px}}
+@media(max-width:600px){.pair .flip,.pair .pcard{height:276px}}
