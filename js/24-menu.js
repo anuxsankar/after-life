@@ -33,8 +33,14 @@ menuEl.addEventListener('click',e=>{if(e.target===menuEl){closeMenu();return}con
 $('#menuBtn').addEventListener('click',openMenu);
 
 /* ---------- full pages: the report, your cards, the book ---------- */
-function openSheet(html,label){closePop();sheetIn.innerHTML=`<button class="btn ghost back" id="sheetBack">Back</button>${html}`;sheetEl.setAttribute('aria-label',label);sheetEl.hidden=false;sheetEl.scrollTop=0;$('#sheetBack').focus()}
-function closeSheet(){sheetEl.hidden=true}
+/* full page (reports) or a floating window over the game (dock tools), which never stops play */
+function openSheet(html,label,o={}){closePop();const fl=!!o.float;const was=!sheetEl.hidden&&sheetEl.classList.contains('float')&&sheetEl.dataset.k===o.k;sheetEl.classList.toggle('float',fl);sheetEl.dataset.k=o.k||'';sheetIn.innerHTML=fl?`<div class="fhead" id="fhead"><span>${esc(label)}</span><button class="fx" id="sheetBack" aria-label="Close">×</button></div><div class="fbody" id="fbody">${html}</div>`:`<button class="btn ghost back" id="sheetBack">Back</button>${html}`;sheetEl.setAttribute('aria-label',label);sheetEl.hidden=false;if(fl){if(!was&&!o.keep){$('#fbody').scrollTop=0}}else{sheetEl.scrollTop=0;$('#sheetBack').focus()}}
+const isFloat=()=>!sheetEl.hidden&&sheetEl.classList.contains('float');
+/* drag the floating window by its title bar */
+let FDRAG=null;sheetEl.addEventListener('pointerdown',e=>{if(!isFloat()||!e.target.closest('#fhead')||e.target.closest('button'))return;const r=sheetEl.getBoundingClientRect();FDRAG={dx:e.clientX-r.left,dy:e.clientY-r.top};e.preventDefault()});
+addEventListener('pointermove',e=>{if(!FDRAG)return;const x=Math.max(0,Math.min(innerWidth-120,e.clientX-FDRAG.dx)),y=Math.max(0,Math.min(innerHeight-60,e.clientY-FDRAG.dy));sheetEl.style.left=x+'px';sheetEl.style.top=y+'px';sheetEl.style.right='auto';sheetEl.style.bottom='auto'});
+addEventListener('pointerup',()=>FDRAG=null);
+function closeSheet(){sheetEl.hidden=true;if(typeof renderDock==='function')renderDock()}
 sheetEl.addEventListener('click',e=>{if(e.target.id==='sheetBack')closeSheet()});
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!sheetEl.hidden){closeSheet();e.preventDefault()}else if(!menuEl.hidden){closeMenu();e.preventDefault()}});
 function openReport(){const LN=ladderNames();const runs=ATLAS.slice().reverse();const best=bestEver();
@@ -46,4 +52,4 @@ function openReport(){const LN=ladderNames();const runs=ATLAS.slice().reverse();
   <div class="mini">${st||'<span class="small">No details saved for this older run.</span>'}</div></div>`}).join('');
  openSheet(`<h1>Your past runs</h1><p class="lede">Every time humanity ended, and what led there. Newest first.</p><div class="totals">${tot.map(([b,s])=>`<div><b>${esc(String(b))}</b><span>${s}</span></div>`).join('')}</div>${rows||'<p>No runs yet.</p>'}`,'Your past runs')}
 function openCards(){const C=S&&S.cards||[];openSheet(`<h1>Your cards</h1><p class="lede">${C.length?`${C.length} card${C.length>1?'s':''}. When a moment could end humanity, you pick up to three to fight it. A card that fights is used up, unless it says “never used up”.`:'No cards yet. You collect one at each stop.'}</p><div class="cgrid">${C.map(c=>bigCard(c)).join('')}</div><dl class="jobs">${Object.entries(JOBS).map(([k,j])=>`<dt>${esc(j.n)}</dt><dd>${esc(j.t||'')}</dd>`).join('')}</dl>`,'Your cards')}
-function renderBook(){openSheet(`<h1>The book of secret truths</h1><p class="lede">It fills up across all your runs. ${BOOK.length} of ${TRUTHS.length} truths found.</p><ol class="booklist">${TRUTHS.map(([id,t,hint])=>BOOK.includes(id)?`<li><span>${esc(t)}</span></li>`:`<li class="unk"><span>? ? ?</span><small>Hint: ${esc(hint)}</small></li>`).join('')}</ol>`,'The book of secret truths')}
+function renderBook(){openSheet(`<h1>The book of secret truths</h1><p class="lede">It fills up across all your runs. ${BOOK.length} of ${TRUTHS.length} truths found.</p><ol class="booklist">${TRUTHS.map(([id,t,hint])=>BOOK.includes(id)?`<li><span>${esc(t)}</span></li>`:`<li class="unk"><span>? ? ?</span><small>Hint: ${esc(hint)}</small></li>`).join('')}</ol>`,'The book of secret truths',{float:true,k:'book'})}

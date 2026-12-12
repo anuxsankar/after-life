@@ -13,7 +13,7 @@ function onMainClick(e){const fl=e.target.closest('.flip[data-pick]');if(fl&&S.f
 panel.addEventListener('click',onMainClick);moveEl.addEventListener('click',onMainClick);
 panel.addEventListener('keydown',e=>{if(e.target.dataset&&e.target.dataset.pick!=null&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(S.foundKept==null)keepCard(+e.target.dataset.pick)}});
 /* number keys pick choices, jumps and stances; Enter presses the main button */
-addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.target.closest('input,textarea')||!$('#menu').hidden||!$('#sheet').hidden||document.body.classList.contains('introOn'))return;
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.target.closest('input,textarea')||!$('#menu').hidden||(!$('#sheet').hidden&&!$('#sheet').classList.contains('float'))||document.body.classList.contains('introOn'))return;
  if(/^[1-4]$/.test(e.key)){const sel=S.scr==='event'?'#move .ch':S.scr==='trail'?'.trail .tr':S.scr==='fighting'?'[data-stance]':S.scr==='duel'?'.rps,[data-stake]':null;if(!sel)return;const b=$$(sel)[+e.key-1];if(b&&!b.disabled){e.preventDefault();b.click()}}
  else if(e.key==='Enter'&&!e.target.closest('button')){const b=$('#panel .btn.big:not([disabled]),#move .btn.big:not([disabled])');if(b){e.preventDefault();b.click()}}});
 

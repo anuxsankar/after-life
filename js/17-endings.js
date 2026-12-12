@@ -11,7 +11,10 @@ function finish(){if(S._fin)return S._fin;const before=bestEver();const had=endi
  const unl=rec.early?[]:STRATS.filter(s=>s.need&&before<s.need&&rec.m>=s.need);const gift=rec.galaxy&&rec.br&&!had.includes(rec.br)?{n:BR[rec.br].gift,t:BR[rec.br].gt}:null;
  S._fin={m:rec.m,rec,best:rec.early?before:Math.max(before,rec.m),newBest:!rec.early&&rec.m>before,unl,gift};return S._fin}
 function renderDeath(){scrollTo(0,0);S.scr='death';const R=finish();setScene('void');bar(byId[S.deathAt].y,'Humanity has ended');refresh();panel.innerHTML='';setMove('');
- setTimeout(()=>showFinale('death',finaleHtml(R,'Humanity is over',fmtY(byId[S.deathAt].y),S.cause+' It watches humanity end, earlier than it hoped. It will try again.')),RM?0:1400)}
+ const e=byId[S.deathAt];const m=endMode(e);const go=()=>showFinale('death',finaleHtml(R,'Humanity is over',fmtY(e.y),S.cause+' It watches humanity end, earlier than it hoped. It will try again.'));
+ if(RM||!window.playWorldEnd){setTimeout(go,RM?0:1400);return}setTimeout(async()=>{await playWorldEnd(m,'HUMANITY HAS ENDED',`${fmtY(e.y)}. ${firstSentence(S.cause||'')}`);go()},700)}
+/* which of the four world endings fits how this run ended */
+function endMode(e){const t=((e&&e.id)||'')+' '+(S.cause||'').toLowerCase();if(/asteroid|rock|impact|comet/.test(t))return 0;if(/heat|boil|sun|burn|fire|warm/.test(t))return 1;if(/war|bomb|nuclear|arkhipov|petrov|lastday|mirror|dark|lights|peace/.test(t))return 2;return 3}
 function renderEnd(){scrollTo(0,0);S.scr='end';if(!S.branch)S.branch=pickBranchAuto();const R=finish();const b=BR[S.branch];setScene('void');bar(null,'');refresh();panel.innerHTML='';setMove('');
  const dst=S.branch==='stars'&&(S.fp.find(f=>f.startsWith('Dest: '))||'').slice(6);
  const story=S.endText||ENDTXT[S.branch][S.galaxy?0:1];

@@ -109,3 +109,7 @@ body.picked #chooser.on{transform:translateY(-196px)}
 @keyframes warplines{to{background-position:140px 0}}
 @keyframes warpglow{0%,100%{box-shadow:0 0 0 0 #7fe0d455}50%{box-shadow:0 0 22px 2px #7fe0d466}}
 @media(prefers-reduced-motion:reduce){.dgo .warpbtn,.warpbtn .wl{animation:none}}
+/* the world ending replayed when a run ends */
+body.endonly #imenu,body.endonly #chooser,body.endonly #iskip,body.endonly #ibl,body.endonly #iresume,body.endonly #iend{display:none!important}
+body.endonly #ititle{color:#ff4b3a}
+body.endonly #ititle{font-size:clamp(30px,5vw,64px)}

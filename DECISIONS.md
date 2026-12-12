@@ -33,6 +33,13 @@ Anu's calls, newest last. Add a dated line whenever Anu decides something.
 - **Focus removed** (Anu). It never made sense to Anu and showed even before humans existed. Stats now move only through choices.
 - Card pick is blind (Anu): no rarity glow before the flip. You tap one of two face-down cards to take it, then see the one you passed on.
 
+## Dec 12, 2026: v0.20 playtest, round 2
+- Dock tools (Party, Oracle, 2026, Journey, Book) open as a **floating window** over the game (draggable by its title bar, play continues underneath), not a new page.
+- Way cards **loop forever** in the cylinder row.
+- More space between every icon and its word.
+- The Oracle has an animated eye (looks around, blinks, rays turn).
+- When humanity ends in a run, the **title's world-ending animation plays** (Earth, then the ending that fits: rock, sun, lights out, comes apart), then the finale. Click or Space skips.
+
 ## Dec 12, 2026: v0.20 playtest fixes (Anu played the preview)
 - **Prize fights removed** (Anu: bad choice and complexity; one came right before Toba).
 - **Your party**: the player fills all 3 places, any time (dock, Danger ahead, boss screen), by drag and drop or tap. Only the first fight of a run suggests an order. Cards have one shape (5:7) at three sizes; every card and the boss card tilts in 3D on hover; no sheen.

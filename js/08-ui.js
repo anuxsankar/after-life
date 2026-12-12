@@ -76,12 +76,12 @@ function runStrip(){const m=milestone(),b=bestEver();const LN=ladderNames();cons
 const DOCK=[['party','cards','Party'],['oracle','oracle','Oracle'],['world','city','2026'],['journey','big','Journey'],['book','book','Book']];
 function dockHtml(){const F=fighters().length;const ch=facts().filter(f=>f.ch).length;S.dockSeen=S.dockSeen||{};const dot={party:fighters().length>(S.dockSeen.party||0),oracle:!!S.oracleOffer,world:ch>(S.dockSeen.world||0),journey:false,book:BOOK.length>(PREFS.bookSeen||0)};const badge={party:F,world:ch,oracle:S.vision?'1':'',book:BOOK.length};
  return DOCK.map(([id,ic,n])=>`<button class="dk${dot[id]?' new':''}" data-dock="${id}" aria-label="${n}${dot[id]?' (new)':''}">${I(ic)}<span>${n}</span>${badge[id]?`<b>${badge[id]}</b>`:''}</button>`).join('')}
-let BOXRAW=false,LASTOPTS=null;
-function openDock(id){S.dockSeen=S.dockSeen||{};closePop();if(id==='party'){S.dockSeen.party=fighters().length;openParty()}else if(id==='book'){PREFS.bookSeen=BOOK.length;savePrefs();renderBook()}else{BOXRAW=true;let h='';try{if(id==='oracle'){h=`<h1>${I('oracle')} The Oracle</h1><p class="lede">At the start of each age the Oracle may offer you a vision of a different history. Following one is free. Choices that lead to it are marked ◉. If it comes true, you get a coin to reroll a choice that doesn’t work.</p>${oracleBox()||'<p class="muted">No vision right now. The Oracle speaks at the start of each new age.</p>'}`}
- else if(id==='world'){S.dockSeen.world=facts().filter(f=>f.ch).length;h=`<h1>2026, in this timeline</h1><p class="lede">What the present looks like if history keeps going the way you are steering it.</p>${nowBox()}<h2 class="zl">How far humanity got</h2>${ladderBox()}`}
- else if(id==='journey'){h=`<h1>Your journey</h1><p class="lede">Every stop so far, by age.</p>${journeyBox(S.scr==='trail'?LASTOPTS:null)}`}}finally{BOXRAW=false}openSheet(`<div class="dsheet">${h}</div>`,id)}saveRun();renderDock()}
+let BOXRAW=false,LASTOPTS=null,FLOATBUSY=false;
+function openDock(id,keep){S.dockSeen=S.dockSeen||{};closePop();if(id==='party'){S.dockSeen.party=fighters().length;openParty(keep)}else if(id==='book'){PREFS.bookSeen=BOOK.length;savePrefs();renderBook()}else{BOXRAW=true;let h='';try{if(id==='oracle'){h=`${S.oracleOffer?'':'<pre class="oart" aria-hidden="true" data-oart></pre>'}${S.oracleOffer?'':'<p class="lede">At the start of each age the Oracle may offer you a vision of a different history. Following one is free. Choices that lead to it are marked ◉. If it comes true, you get a coin to reroll a choice that doesn’t work.</p>'}${oracleBox()||'<p class="muted">No vision right now. The Oracle speaks at the start of each new age.</p>'}`}
+ else if(id==='world'){S.dockSeen.world=facts().filter(f=>f.ch).length;h=`<p class="lede">What the present looks like if history keeps going the way you are steering it.</p>${nowBox()}<h2 class="zl">How far humanity got</h2>${ladderBox()}`}
+ else if(id==='journey'){h=`<p class="lede">Every stop so far, by age.</p>${journeyBox(S.scr==='trail'?LASTOPTS:null)}`}}finally{BOXRAW=false}openSheet(`<div class="dsheet">${h}</div>`,{oracle:'The Oracle',world:'2026, in this timeline',journey:'Your journey'}[id],{float:true,k:id,keep})}saveRun();renderDock()}
 function renderDock(){const d=$('#dock');if(!d)return;const run=!!S.strat&&!['start','strat','book','death','end'].includes(S.scr);d.hidden=!run;if(run)d.innerHTML=dockHtml()}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-dock]');if(b){e.stopPropagation();openDock(b.dataset.dock)}},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dock]');if(b){e.stopPropagation();if(b.classList.contains('dk')&&isFloat()&&sheetEl.dataset.k===b.dataset.dock){closeSheet();return}openDock(b.dataset.dock)}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('#sheet [data-vis]');if(b){e.stopPropagation();const i=+b.dataset.vis;if(i<0)S.oracleOffer=null;else followVision(i);closeSheet();refresh()}const g=e.target.closest('#sheet [data-go]');if(g&&!g.disabled&&S.scr==='trail'){e.stopPropagation();closeSheet();jump(g.dataset.go)}},true);
 /* ---------- Your run: 2026, the ladder, the journey ---------- */
 function headingTowards(){const L=S.lean||{};const tot=Object.values(L).reduce((a,b)=>a+b,0);if(!tot)return null;return Object.keys(BR).sort((a,b)=>(L[b]||0)-(L[a]||0))[0]}
@@ -104,7 +104,7 @@ function journeyBox(opts){const av=avail();const odx=new Set((opts||[]).map(e=>e
 $('#side').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&!b.disabled&&S.scr==='trail'){e.stopPropagation();jump(b.dataset.go)}if(e.target.id==='allCards'){e.stopPropagation();openParty()}},true);
 function refresh(opts){document.body.dataset.scr=S.scr||'';const run=!!S.strat&&!['start','strat','book'].includes(S.scr);document.body.classList.toggle('onstart',!run);
  LASTOPTS=S.scr==='trail'?(opts||LASTOPTS):null;$('#sDanger').innerHTML=run?dangerBox():'';$('#sOracle').innerHTML=run&&S.oracleOffer?oracleBox():'';$('#sRun').innerHTML=run?runStrip():'';renderDock();
- renderTimeline(opts);renderStats();drawDanger(performance.now()/1000);saveRun()}
+ renderTimeline(opts);renderStats();if(isFloat()&&!FLOATBUSY){FLOATBUSY=true;try{const k=sheetEl.dataset.k;if(k&&k!=='party')openDock(k,true);else if(k==='party'&&S.scr!=='boss')openParty(true)}finally{FLOATBUSY=false}}drawDanger(performance.now()/1000);saveRun()}
 
 /* ---------- small shared pieces ---------- */
 const dieArt=n=>{const s=String(n).padStart(2,' ');return [' .-------.',' |       |',` |   ${s}  |`,' |       |'," '-------'"].join('\n')};
@@ -113,3 +113,12 @@ const tagsHtml=e=>`<div class="tags"><span class="tag w-${e.w}">${WI(e.w)}${WT[e
 
 /* ---------- notices: small, at the top right, gone after a few seconds ---------- */
 function toast(html,o={}){let w=$('#toasts');if(!w){w=document.createElement('div');w.id='toasts';w.setAttribute('aria-live','polite');document.body.appendChild(w)}const t=document.createElement('div');t.className='toast';t.innerHTML=`${o.ic?I(o.ic):''}<div>${html}${o.dock?`<button class="lnk" data-dock="${o.dock}">${o.act||'Open'}</button>`:''}</div><button class="tx" aria-label="Dismiss">×</button>`;w.appendChild(t);const kill=()=>{t.classList.add('out');setTimeout(()=>t.remove(),300)};t.querySelector('.tx').onclick=kill;let tm=setTimeout(kill,o.ms||7000);t.onmouseenter=()=>clearTimeout(tm);t.onmouseleave=()=>{tm=setTimeout(kill,2500)};while(w.children.length>3)w.firstChild.remove()}
+
+/* ---------- the Oracle's eye: it looks around, blinks, and rays turn around it ---------- */
+function oracleArt(t){const W=30,H=9,g=Array.from({length:H},()=>Array(W).fill(' '));const cx=15,cy=4;
+ const rays='\\|/-';for(let i=0;i<12;i++){const a=i/12*Math.PI*2+t*.35;const r=12+Math.sin(t*2+i)*1.2;const x=Math.round(cx+Math.cos(a)*r),y=Math.round(cy+Math.sin(a)*r*.42);if(x>=0&&x<W&&y>=0&&y<H&&(i+Math.floor(t*3))%3)g[y][x]=Math.sin(t*3+i)>.3?'*':'.'}
+ const blink=(t%5)>4.75;const lid=blink?['  .----------.  ','<--------------->','  `----------`  ']:['   .-~~~~~~-.   ',' .\'  .----.  \'. ','<   (      )   >',' `.  `----`  .` ','   `-~~~~~~-`   '];
+ const top=blink?3:2;lid.forEach((r,k)=>{for(let i=0;i<r.length;i++)if(r[i]!==' ')g[top+k][cx-8+i]=r[i]});
+ if(!blink){const px=Math.round(Math.sin(t*.9)*2.4);const p='(@)';for(let i=0;i<3;i++)g[cy][cx-1+px+i]=p[i]}
+ return g.map(r=>r.join('')).join('\n')}
+setInterval(()=>{const t=RM?1:performance.now()/1000;document.querySelectorAll('[data-oart]').forEach(el=>el.textContent=oracleArt(t))},RM?2000:120);

@@ -202,7 +202,7 @@ function drawRemains(t,dt){
   remT+=dt;const f=Math.min(1,remT/3),van=Math.min(1,Math.max(0,remT/1.1));
   if(warpT){warp(t);return}
   voidStars(t,van);
-  if(van>=1&&!textGo){textGo=true;beginText(flow)}
+  if(van>=1&&!textGo){textGo=true;if(!ENDONLY)beginText(flow)}
   for(const p of rem){if(p.h<van||van>=1)continue;if(p.sun){const m=Math.min(1,remT/1.2);p.x+=p.vx*dt*m;p.y+=p.vy*dt*m;const q=van+p.h*.5;P(p.x,p.y,q<.5?p.c:q<.8?'*':'.',q<.55?'s':q<.85?'d':'x');continue}p.x+=p.vx*dt*(1-f*.6);p.y+=p.vy*dt*(1-f*.6);
     let k=p.k;if(p.ember){k=hash(Math.round(p.x),Math.round(p.y),Math.floor(t*3))<.6?'r':'d'}else if(f>.4)k=p.k==='i'||p.k==='a'||p.k==='r'?'g':p.k==='w'?'g':'d';
     if(f>.9&&!p.ember&&p.h<.25)k='x';
@@ -357,12 +357,16 @@ async function beginText(my){
   const hp=$('#ihope');hp.innerHTML='';const s2=document.createElement('b');hp.appendChild(s2);s2.dataset.n=0;await typeIn(s2,'Go back to the first life and give humanity another chance.');if(my!==flow)return;
   typing=false;$('#iskip').classList.remove('on');if(!lightT)lightT=performance.now()/1000;
   await wait2(400);if(my!==flow)return;showChooser()}
-function showChooser(){WAYS=ways();fit();renderRow();renderDetail();endLabels();$('#chooser').classList.add('on');$('#imenu').classList.add('on')}
+function showChooser(){WAYS=ways();fit();renderRow();$('#wrow').scrollLeft=setW();arrows();renderDetail();endLabels();$('#chooser').classList.add('on');$('#imenu').classList.add('on')}
 const ROMAN=['I','II','III','IV','V','VI','VII'];
-function renderRow(){$('#wrow').innerHTML=WAYS.map((w,i)=>`<button class="way${sel===i?' on':''}" data-w="${i}" ${w.lock?'aria-disabled="true"':''} aria-label="${esc(w.n)}${w.lock?', locked':''}"><span class="no">${ROMAN[i]}</span>${w.first&&!returning?'<span class="tag">Easiest first run</span>':w.lock?'<span class="tag lk2">Locked</span>':''}<pre aria-hidden="true" data-scene="${w.lock?'lock':w.id}">${SCENES[w.lock?'lock':w.id](i*1.3)}</pre><b>${esc(w.n)}</b><span class="d">${esc(w.lock||w.d)}</span><span class="st">${w.k.map(k=>`<div class="${k.strong?'s':''}"><span>${esc(k.n)}</span><i>${Array.from({length:10},(_,n)=>`<u class="${n<k.v?'on':''}"></u>`).join('')}</i></div>`).join('')}</span></button>`).join('');arrows()}
+function renderRow(){const one=c=>WAYS.map((w,i)=>`<button class="way${sel===i?' on':''}" data-w="${i}" ${w.lock?'aria-disabled="true"':''} aria-label="${esc(w.n)}${w.lock?', locked':''}"><span class="no">${ROMAN[i]}</span>${w.first&&!returning?'<span class="tag">Easiest first run</span>':w.lock?'<span class="tag lk2">Locked</span>':''}<pre aria-hidden="true" data-scene="${w.lock?'lock':w.id}">${SCENES[w.lock?'lock':w.id](i*1.3)}</pre><b>${esc(w.n)}</b><span class="d">${esc(w.lock||w.d)}</span><span class="st">${w.k.map(k=>`<div class="${k.strong?'s':''}"><span>${esc(k.n)}</span><i>${Array.from({length:10},(_,n)=>`<u class="${n<k.v?'on':''}"></u>`).join('')}</i></div>`).join('')}</span></button>`).join('');$('#wrow').innerHTML=one(0).replace(/<button /g,'<button tabindex="-1" aria-hidden="true" ')+one(1)+one(2).replace(/<button /g,'<button tabindex="-1" aria-hidden="true" ');arrows()}
 const STEP=244;
 function fit(){const n=Math.max(1,Math.min(5,Math.floor((innerWidth-120+16)/STEP)));document.documentElement.style.setProperty('--rw',(n*STEP-16)+'px');arrows()}
-function arrows(){const r=$('#wrow');if(!r)return;const L=r.scrollLeft>4,R=r.scrollLeft+r.clientWidth<r.scrollWidth-4;$('#iprev').classList.toggle('on',L);$('#inext').classList.toggle('on',R);
+/* the row loops forever: three copies, and the view jumps back to the middle copy without you noticing */
+const setW=()=>WAYS.length*STEP;
+function loopFix(){const r=$('#wrow');if(!r||!WAYS.length)return;const w=setW();if(r.scrollLeft<w*.5)r.scrollLeft+=w;else if(r.scrollLeft>w*1.5)r.scrollLeft-=w}
+let loopT=null;
+function arrows(){const r=$('#wrow');if(!r)return;$('#iprev').classList.add('on');$('#inext').classList.add('on');clearTimeout(loopT);loopT=setTimeout(()=>{loopFix();cyl()},140);if(r.scrollLeft<STEP*.6||r.scrollLeft>r.scrollWidth-r.clientWidth-STEP*.6)loopFix();
   cyl()}
 /* the row curves like a cylinder: the middle card faces you, cards towards the edges turn away */
 function cyl(){const r=$('#wrow');if(!r)return;const mid=r.scrollLeft+r.clientWidth/2,half=r.clientWidth/2+60;r.style.perspectiveOrigin=mid+'px 50%';[...r.children].forEach(c=>{const k=Math.max(-1.25,Math.min(1.25,(c.offsetLeft+c.offsetWidth/2-mid)/half));const a=RM?0:k*32;const z=RM?0:-Math.pow(Math.abs(k),1.6)*90;c.style.setProperty('--cr',a+'deg');c.style.setProperty('--cz',z+'px');c.style.opacity=c.classList.contains('on')?1:Math.max(0,Math.min(1,1.25-Math.max(0,Math.abs(k)-.55)*1.6))})}
@@ -391,10 +395,10 @@ async function go(){const my=flow;const w=WAYS[sel];if(!w||w.lock)return;$('#ime
 function resetMine(){flow++;sel=-1;textGo=true;warpT=0;['#chooser','#iui'].forEach(q=>{$(q).style.transition='';$(q).style.opacity=''});$('#ihope').innerHTML='';document.body.classList.remove('picked');typing=false;skipNow=false;lightT=0;pullT=0;cv.style.opacity=1;$('#istory').textContent='';$('#iskip').classList.remove('on');['#chooser','#imenu','#ibl'].forEach(q=>$(q).classList.remove('on'));$('#iyear').style.opacity=0;$('#iflash').classList.remove('on')}
 
 /* ---------- input ---------- */
-IN.addEventListener('click',e=>{if(!on)return;const b=e.target.closest('button');
+IN.addEventListener('click',e=>{if(!on)return;if(ENDONLY){ENDONLY.skip=1;return}const b=e.target.closest('button');
   if(typing){skipNow=true;return}
   if(b){
-    if(b.dataset.w!=null){sel=+b.dataset.w;const sl=$('#wrow').scrollLeft;document.body.classList.add('picked');renderRow();$('#wrow').scrollLeft=sl;const cc=$('#wrow').children[sel];if(cc)cc.scrollIntoView({behavior:RM?'auto':'smooth',inline:'nearest',block:'nearest'});arrows();renderDetail();return}
+    if(b.dataset.w!=null){sel=+b.dataset.w;const pos=[...$('#wrow').children].indexOf(b);const sl=$('#wrow').scrollLeft;document.body.classList.add('picked');renderRow();$('#wrow').scrollLeft=sl;const cc=$('#wrow').children[pos];if(cc)cc.scrollIntoView({behavior:RM?'auto':'smooth',inline:'nearest',block:'nearest'});arrows();renderDetail();return}
     if(b.id==='igo'){go();return}
     if(b.id==='imenu'){openMenu();return}
     if(b.id==='iseeall'){openReport();return}
@@ -402,7 +406,7 @@ IN.addEventListener('click',e=>{if(!on)return;const b=e.target.closest('button')
     if(b.id==='iOver'){resumeOffer=null;clearRun();$('#iresume').hidden=true;setLive($('#ipress'),'Press any key to start');start();return}
     return}
   if(!e.target.closest('#chooser,#ibl,#iresume'))start()});
-addEventListener('keydown',e=>{if(!on||e.metaKey||e.ctrlKey||e.altKey)return;if(!$('#menu').hidden||!$('#sheet').hidden)return;
+addEventListener('keydown',e=>{if(!on||e.metaKey||e.ctrlKey||e.altKey)return;if(ENDONLY){if(e.key===' '||e.key==='Enter'||e.key==='Escape'){ENDONLY.skip=1;e.preventDefault()}return}if(!$('#menu').hidden||!$('#sheet').hidden)return;
   if(typing&&(e.key===' '||e.key==='Enter')){skipNow=true;e.preventDefault();return}
   if(phase==='idle'){if(resumeOffer||e.target.closest('button'))return;e.preventDefault();start();return}
   if($('#chooser').classList.contains('on')){if(e.key==='ArrowRight'){$('#wrow').scrollBy({left:STEP,behavior:'smooth'});e.preventDefault()}else if(e.key==='ArrowLeft'){$('#wrow').scrollBy({left:-STEP,behavior:'smooth'});e.preventDefault()}}});
@@ -414,6 +418,15 @@ function showIntro(ret,offer){on=true;IN.hidden=false;document.body.classList.ad
 function hideIntro(){on=false;IN.hidden=true;document.body.classList.remove('introOn','picked');measureGame()}
 function measureGame(){try{window.measure()}catch(e){}}
 window.showIntro=showIntro;window.hideIntro=hideIntro;
+/* when humanity ends in a run, the same world-ending plays: the Earth, then one of the four endings, then the void */
+let ENDONLY=null;
+async function playWorldEnd(m,head,sub){if(RM)return;ENDONLY={};on=true;IN.hidden=false;document.body.classList.add('introOn','endonly');resumeOffer=null;resetMine();reset(Math.floor(Math.random()*1e9));
+ setLive($('#ititle'),head);setLive($('#isub'),sub);setLive($('#ipress'),' ');decode($('#ititle'),700);decode($('#isub'),900);$('#iresume').hidden=true;
+ if(!looping){looping=true;requestAnimationFrame(loop)}
+ const t0=performance.now();while(performance.now()-t0<1500&&!ENDONLY.skip)await wait(40);
+ if(!ENDONLY.skip){phase='idle';start(m);const t1=performance.now();while(!ENDONLY.skip&&performance.now()-t1<9000&&!(phase==='rem'&&remT>1.5))await wait(40)}
+ ENDONLY=null;IN.style.transition='opacity .5s';IN.style.opacity=0;await wait(500);hideIntro();IN.style.opacity='';IN.style.transition='';document.body.classList.remove('endonly')}
+window.playWorldEnd=playWorldEnd;
 window.renderStart=ret=>{S=fresh();showIntro(ret??ATLAS.length>0)};
 if(document.fonts)document.fonts.ready.then(()=>{if(on)measure()});
 })();
