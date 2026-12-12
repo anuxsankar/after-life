@@ -30,7 +30,7 @@ setInterval(()=>{if(Math.random()<.55)flicker()},220);
 function lines(el,rows){el.innerHTML='';for(const [t,cls] of rows){const d=document.createElement('div');d.className='lv '+(cls||'');setLive(d,t||' ');el.appendChild(d)}}
 function labels(endName,red){
   lines($('#itl'),[[`WORLD ${String(world.seed%10000).padStart(4,'0')}`,'b'],['AGE 4.5 BILLION YEARS'],[`PEOPLE ${world.people} BILLION`],[`CITIES LIT ${world.cities.toLocaleString('en')}`,'cities']]);
-  lines($('#itr'),[['THE LAST NIGHT','b'],[`SEA ${Math.round((1-world.land)*100)}%`],[`MOONS ${world.moons}`],[world.ring?'RINGED':'NO RINGS'],[' '],['HOW IT ENDS','b'],[endName||'UNKNOWN',red?'red':'']]);
+  lines($('#itr'),[['THE LAST NIGHT','b'],[`SEA ${Math.round((1-world.land)*100)}%`],[`MOONS ${world.moons}`],[world.ring?'RINGED':'NO RINGS'],[' '],['HOW IT ENDS','b q'],[endName||'UNKNOWN',red?'red':'']]);
 }
 /* the city count ticks down now and then: lights are already going out */
 setInterval(()=>{if(!on||phase!=='idle'||!world)return;world.cities-=1+Math.floor(Math.random()*3);const el=$('#itl .cities');if(el){setLive(el,`CITIES LIT ${world.cities.toLocaleString('en')}`)}},2600);
@@ -247,7 +247,7 @@ async function start(e){
   mode=e??world.end;phase='leaving';
   labels(ENDS[mode],true);decode($('#itr .red'),500);
   ['#ititle','#isub','#ipress','#itl'].forEach(s=>scatter($(s)));
-  $$('#itr .lv:not(.red)').forEach(el=>scatter(el,300));
+  $$('#itr .lv:not(.red):not(.q)').forEach(el=>scatter(el,300));
   $('#ipress').style.animation='none';
   await wait(RM?0:350);
   if(RM){phase='rem';clear();scene(0);snap(true);toRemains();remT=3;textGo=false;return}
