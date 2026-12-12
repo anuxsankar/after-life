@@ -894,7 +894,7 @@ body[data-scr=result] #move:has(.pair:not(.picked)) .row.act{display:none}
 #reward .rwbox{position:relative;z-index:1}
 #reward.intro .rwbox{opacity:0;transform:scale(.9) translateY(14px)}
 #reward.on.shown .rwbox{opacity:1;transform:none;transition:opacity .45s,transform .5s cubic-bezier(.2,1.4,.4,1)}
-.bcard .bhist{padding:0 14px 12px}.bcard .bhist .real{margin:0}
+.bhist{margin:-4px 0 12px}.bhist .real{margin:0}
 /* round preview: hover a round on the boss card */
 .bcard .mv li[data-r]{cursor:default;border-radius:3px}
 .bcard .mv li[data-r]:hover,.bcard .mv li[data-r]:focus-visible{background:color-mix(in srgb,var(--a) 12%,transparent);outline:none}

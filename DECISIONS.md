@@ -120,7 +120,7 @@ Anu's calls, newest last. Add a dated line whenever Anu decides something.
 - The Journey tab is now a timeline (Anu): oldest at the top, grouped by age; each stop shows its year, an outcome dot (era colour = worked, grey = nothing changed, red = went wrong) and "X years later" between stops; skipped moments are faint; where you can jump next (on Where next) and the next dangers close it.
 - Fight screen shows which round it is: "Round 3 of 6" with one pip per round (done, now, to come; brace and heal turns marked), flashing as each round starts (Anu couldn't tell the round).
 - Boss reward opens with its own animation: the beaten boss bursts into sparks and a ring of light, then the two cards rise into view; click or any key skips (Anu).
-- Boss cards have "The real history" fold, like moments, for the events that shaped humanity (Anu).
+- Boss screens have "The real history" fold under the boss headline, like moments (Anu; first put on the card, moved under the headline to keep the card short).
 - More than 6 rounds? Not now: in the sim (300 runs, 1,553 fights) only 7% of fights reach round 6 with both sides standing; most end in rounds 2-4.
 - Hover (or focus) a round on the boss card: the cards it would hit light up red with the damage and the health left ("−7 · 2/9 left", or "Out"); brace and heal rounds label the boss instead. Works on the fight screen (current health) and the boss screen before the fight (Anu).
 - Fix: the Oracle dock tab showed two eyes.
