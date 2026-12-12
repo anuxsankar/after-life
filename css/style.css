@@ -927,3 +927,4 @@ body[data-scr=result] #move:has(.pair:not(.picked)) .row.act{display:none}
 .bcard .mvall summary::before{content:'▸ '}.bcard .mvall[open] summary::before{content:'▾ '}
 .bcard .mvall .mv{border-top:0;padding:4px 0 0}
 .rpips li[data-r]{cursor:default}
+.blog p.rd2,.blog p.rd{display:block}.blog p.rd2{color:var(--dim);font-size:14px}
