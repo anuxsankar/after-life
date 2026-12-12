@@ -102,7 +102,7 @@ function journeyBox(opts){const av=avail();const odx=new Set((opts||[]).map(e=>e
  h+=`<div class="band past">▸ ${S.branch?'Further ahead':'The future'} · ? ? ?</div><p class="key">${["small","turn","calamity","filter"].map(w=>`<span>${WI(w)}${WT[w][1]}</span>`).join("")}</p>`;
  return box('journey','Your journey',`${esc(byId[S.cur||'origin'].era)} · ${S.path.length} stop${S.path.length>1?'s':''}`,h)}
 $('#side').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&!b.disabled&&S.scr==='trail'){e.stopPropagation();jump(b.dataset.go)}if(e.target.id==='allCards'){e.stopPropagation();openParty()}},true);
-function refresh(opts){document.body.dataset.scr=S.scr||'';const run=!!S.strat&&!['start','strat','book'].includes(S.scr);document.body.classList.toggle('onstart',!run);
+function refresh(opts){const scrWas=document.body.dataset.scr;document.body.dataset.scr=S.scr||'';if(scrWas!==document.body.dataset.scr&&typeof measure==='function')measure();const run=!!S.strat&&!['start','strat','book'].includes(S.scr);document.body.classList.toggle('onstart',!run);
  LASTOPTS=S.scr==='trail'?(opts||LASTOPTS):null;$('#sDanger').innerHTML=run?dangerBox():'';$('#sOracle').innerHTML=run&&S.oracleOffer?oracleBox():'';$('#sRun').innerHTML=run?runStrip():'';renderDock();
  renderTimeline(opts);renderStats();if(isFloat()&&!FLOATBUSY){FLOATBUSY=true;try{const k=sheetEl.dataset.k;if(k&&k!=='party')openDock(k,true);else if(k==='party'&&S.scr!=='boss')openParty(true)}finally{FLOATBUSY=false}}drawDanger(performance.now()/1000);saveRun()}
 
@@ -122,3 +122,8 @@ function oracleArt(t){const W=30,H=9,g=Array.from({length:H},()=>Array(W).fill('
  if(!blink){const px=Math.round(Math.sin(t*.9)*2.4);const p='(@)';for(let i=0;i<3;i++)g[cy][cx-1+px+i]=p[i]}
  return g.map(r=>r.join('')).join('\n')}
 setInterval(()=>{const t=RM?1:performance.now()/1000;document.querySelectorAll('[data-oart]').forEach(el=>el.textContent=oracleArt(t))},RM?2000:120);
+
+/* ---------- attention: the text to read next decodes like the title (one pattern across screens) ---------- */
+function attn(el,dur=800){if(!el||RM||!window.decodeText)return;const t=el.textContent;if(!t.trim())return;window.decodeText(el,t,dur)}
+/* after that, the cards waiting to be picked wobble once to say "you're next" */
+function nudgeCards(delay=900){if(RM)return;setTimeout(()=>{document.querySelectorAll('.pair .flip[data-pick]:not(.open)').forEach((f,i)=>{f.classList.remove('nudge');void f.offsetWidth;f.style.animationDelay=(i*.12)+'s';f.classList.add('nudge')})},delay)}

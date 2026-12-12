@@ -33,6 +33,12 @@ Anu's calls, newest last. Add a dated line whenever Anu decides something.
 - **Focus removed** (Anu). It never made sense to Anu and showed even before humans existed. Stats now move only through choices.
 - Card pick is blind (Anu): no rarity glow before the flip. You tap one of two face-down cards to take it, then see the one you passed on.
 
+## Dec 12, 2026: v0.20 playtest, round 4
+- **Pattern (Anu)**: the title's decode animation marks the text to read next on a screen: "It worked" / "Nothing changed" / "It went wrong", fight results, "Where next?", "You found two cards". Then the cards to pick wobble once to show they are the next action. Helper: attn(el) and nudgeCards() in js/08-ui.js.
+- Card flip: both faces swap exactly edge-on (ease-in-out, swap at half time), so nothing vanishes mid-turn.
+- Health icon is a smaller plus, to sit with the others.
+- Bug: after a fight the art was measured while hidden (30 columns); it now re-measures whenever the screen changes.
+
 ## Dec 12, 2026: v0.20 playtest, round 3
 - Cards grow to fit long names; attack and defence always show; "Weak spot" sits under the card, not over the art.
 - Rock paper scissors: detailed side-on hands that face each other (Fate's are drawn mirrored, no flip transform, so nothing spins).
