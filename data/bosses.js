@@ -3,7 +3,7 @@
 const BOSS={
 toba:{hp:24,weak:'life',shrug:'tech',fatal:1,mv:[['Ash cloud','all',3],['Long winter','front',7],['Hunger','back',5]]},
 plague:{hp:34,weak:'health',shrug:'peace',fatal:0,mv:[['Fleas on the ships','front',6],['Empty cities','all',4],['Fear and blame','strong',6]]},
-arkhipov:{hp:38,weak:'peace',shrug:'tech',fatal:1,mv:[['Depth charges','all',3],['Out of air','front',7],['The vote to fire','strong',8]]},
+arkhipov:{hp:33,weak:'peace',shrug:'tech',fatal:1,mv:[['Depth charges','all',3],['Out of air','front',7],['The vote to fire','strong',8]]},
 petrov:{hp:26,weak:'peace',shrug:'tech',fatal:1,mv:[['Five dots on the screen','front',6],['Ten minutes to decide','all',4],['Orders are orders','strong',8]]},
 lastday:{hp:30,weak:'trust',shrug:'peace',fatal:1,mv:[['The prophet speaks','front',6],['Mass panic','all',4],['The final order','back',7]]},
 heat:{hp:38,weak:'life',shrug:'wealth',fatal:1,mv:[['Killer summer','all',5],['Failed harvest','front',8],['Millions on the move','back',6]]},

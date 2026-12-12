@@ -130,10 +130,10 @@ Object.assign(OUT,{
 /* ---------- the new fights: health, moves (each hits for that much), weakness ---------- */
 Object.assign(BOSS,{
  swarmbreak:{hp:42,weak:'wisdom',shrug:'tech',fatal:1,mv:[['Crash chain','all',5],['Falling wreckage','front',9],['Lost mirrors','strong',8]]},
- boil:{hp:46,weak:'life',shrug:'wealth',fatal:1,easier:{fp:'Kept the sun young',hp:-14,why:'You kept the sun young'},mv:[['Steaming seas','all',5],['Endless summer','front',9],['Nowhere cool','back',8]]},
- dimming:{hp:44,weak:'fair',shrug:'tech',fatal:1,mv:[['Grey skies','all',5],['Failed harvests','front',9],['They need it more','strong',9]]},
+ boil:{hp:38,weak:'life',shrug:'wealth',fatal:1,easier:{fp:'Kept the sun young',hp:-14,why:'You kept the sun young'},mv:[['Steaming seas','all',5],['Endless summer','front',9],['Nowhere cool','back',8]]},
+ dimming:{hp:40,weak:'fair',shrug:'tech',fatal:1,mv:[['Grey skies','all',5],['Failed harvests','front',9],['They need it more','strong',9]]},
  mirror:{hp:44,weak:'peace',shrug:'tech',fatal:1,mv:[['Four minutes of light','front',9],['Mirror answers mirror','all',6],['Old grudges','back',8]]},
- seen:{hp:46,weak:'peace',shrug:'reach',fatal:1,mv:[['A ship out of the dark','front',9],['Panic on every world','all',6],['It does not answer','strong',9]]}
+ seen:{hp:42,weak:'peace',shrug:'reach',fatal:1,mv:[['A ship out of the dark','front',9],['Panic on every world','all',6],['It does not answer','strong',9]]}
 });
 
 /* ---------- the Danger ahead box: where it happens and what it cost (or could cost) ---------- */
