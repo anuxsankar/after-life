@@ -401,7 +401,7 @@ function resetMine(){flow++;sel=-1;textGo=true;warpT=0;['#chooser','#iui'].forEa
 IN.addEventListener('click',e=>{if(!on)return;if(ENDONLY){ENDONLY.skip=1;return}const b=e.target.closest('button');
   if(typing){skipNow=true;return}
   if(b){
-    if(b.dataset.w!=null){sel=+b.dataset.w;const pos=[...$('#wrow').children].indexOf(b);const sl=$('#wrow').scrollLeft;document.body.classList.add('picked');renderRow();$('#wrow').scrollLeft=sl;const cc=$('#wrow').children[pos];if(cc)cc.scrollIntoView({behavior:RM?'auto':'smooth',inline:'nearest',block:'nearest'});arrows();renderDetail();return}
+    if(b.dataset.w!=null){sel=+b.dataset.w;const pos=[...$('#wrow').children].indexOf(b);const sl=$('#wrow').scrollLeft;document.body.classList.add('picked');renderRow();$('#wrow').scrollLeft=sl;const cc=$('#wrow').children[pos];if(cc){cc.scrollIntoView({behavior:RM?'auto':'smooth',inline:'nearest',block:'nearest'});cc.focus({preventScroll:true})}arrows();renderDetail();return}
     if(b.id==='igo'){go();return}
     if(b.id==='imenu'){openMenu();return}
     if(b.id==='iseeall'){openReport();return}
@@ -412,7 +412,12 @@ IN.addEventListener('click',e=>{if(!on)return;if(ENDONLY){ENDONLY.skip=1;return}
 addEventListener('keydown',e=>{if(!on||e.metaKey||e.ctrlKey||e.altKey)return;if(ENDONLY){if(e.key===' '||e.key==='Enter'||e.key==='Escape'){ENDONLY.skip=1;e.preventDefault()}return}if(!$('#menu').hidden||!$('#sheet').hidden)return;
   if(typing&&(e.key===' '||e.key==='Enter')){skipNow=true;e.preventDefault();return}
   if(phase==='idle'){if(resumeOffer||e.target.closest('button'))return;e.preventDefault();start();return}
-  if($('#chooser').classList.contains('on')){if(e.key==='ArrowRight'){$('#wrow').scrollBy({left:STEP,behavior:'smooth'});e.preventDefault()}else if(e.key==='ArrowLeft'){$('#wrow').scrollBy({left:-STEP,behavior:'smooth'});e.preventDefault()}}});
+  if($('#chooser').classList.contains('on')){const row=$('#wrow'),cards=[...row.children],a=document.activeElement;
+   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const d=e.key==='ArrowRight'?1:-1;let i=cards.indexOf(a);
+    if(i<0){const R=row.getBoundingClientRect();const vis=cards.filter(c=>{const r=c.getBoundingClientRect();return r.left>=R.left-2&&r.right<=R.right+2});const on=vis.find(c=>c.classList.contains('on'));(on||vis[0]||cards[0]).focus({preventScroll:true});return}
+    const n=cards[i+d];if(n){n.focus({preventScroll:true});n.scrollIntoView({behavior:RM?'auto':'smooth',inline:'nearest',block:'nearest'})}return}
+   if((e.key===' '||e.key==='Enter')&&a&&a.classList&&a.classList.contains('way')&&a.classList.contains('on')){e.preventDefault();$('#igo')?.click();return}
+   if((e.key===' '||e.key==='Enter')&&!(a&&a.closest&&a.closest('button'))){e.preventDefault();if($('#igo'))$('#igo').click();else{const R=row.getBoundingClientRect();const v=cards.find(c=>{const r=c.getBoundingClientRect();return r.left>=R.left-2});v&&v.focus({preventScroll:true})}}}});
 
 /* ---------- shown and hidden by the game ---------- */
 function showIntro(ret,offer){on=true;IN.hidden=false;document.body.classList.add('introOn');returning=!!ret;resumeOffer=offer||null;resetMine();

@@ -10,9 +10,14 @@ function runRecord(){const m=milestone();const e=S.deathAt?byId[S.deathAt]:null;
 function finish(){if(S._fin)return S._fin;const before=bestEver();const had=endingsFound();const rec=runRecord();ATLAS.push(rec);saveAtlas();clearRun();
  const unl=rec.early?[]:STRATS.filter(s=>s.need&&before<s.need&&rec.m>=s.need);const gift=rec.galaxy&&rec.br&&!had.includes(rec.br)?{n:BR[rec.br].gift,t:BR[rec.br].gt}:null;
  S._fin={m:rec.m,rec,best:rec.early?before:Math.max(before,rec.m),newBest:!rec.early&&rec.m>before,unl,gift};return S._fin}
-function renderDeath(){scrollTo(0,0);S.scr='death';const R=finish();setScene('void');bar(byId[S.deathAt].y,'Humanity has ended');refresh();panel.innerHTML='';setMove('');
+/* ending a run midway: no planet breakup; the screen glitches apart (torn slices, colour split, flicker), then "Humanity is over" (Anu) */
+function glitchOut(ms=1100){return new Promise(res=>{if(RM)return res();const g=document.createElement('div');g.id='glitch';document.body.appendChild(g);document.body.classList.add('glitching');
+ const CH='▓▒░█<>/\\|_-=+*#%01';const t0=performance.now();(function f(){const t=(performance.now()-t0)/ms;if(t>=1){g.remove();document.body.classList.remove('glitching');return res()}
+  let h='';const n=4+Math.floor(t*14);for(let i=0;i<n;i++){const top=Math.random()*100,hh=1+Math.random()*(3+t*9),w=20+Math.random()*80;let tx='';for(let j=0;j<Math.floor(w*1.4);j++)tx+=Math.random()<.5?CH[Math.floor(Math.random()*CH.length)]:' ';h+=`<i style="top:${top}%;height:${hh}%;left:${Math.random()*(100-w)}%;width:${w}%;--o:${(Math.random()*24-12).toFixed(1)}px">${tx}</i>`}
+  g.innerHTML=h;g.style.setProperty('--dark',Math.max(0,(t-.55)/.45).toFixed(2));$('#main')&&($('#main').style.transform=Math.random()<.5?`translate(${(Math.random()*16-8).toFixed(0)}px,${(Math.random()*6-3).toFixed(0)}px) skewX(${(Math.random()*6-3).toFixed(1)}deg)`:'');setTimeout(f,55+Math.random()*45)})()}).then(()=>{$('#main')&&($('#main').style.transform='')})}
+function renderDeath(){if((S.earlyEnd||S.outEnergy)&&!S._glitched&&!RM){S._glitched=1;S.scr='death';return glitchOut().then(renderDeath)}scrollTo(0,0);S.scr='death';const R=finish();setScene('void');bar(byId[S.deathAt].y,'Humanity has ended');refresh();panel.innerHTML='';setMove('');
  const e=byId[S.deathAt];const m=endMode(e);const go=()=>showFinale('death',finaleHtml(R,'Humanity is over',fmtY(e.y),S.cause+' It watches humanity end, earlier than it hoped. It will try again.'));
- if(RM||!window.playWorldEnd){setTimeout(go,RM?0:1400);return}setTimeout(async()=>{await playWorldEnd(m,'HUMANITY HAS ENDED',`${fmtY(e.y)}. ${firstSentence(S.cause||'')}`);go()},700)}
+ if(S.earlyEnd||S.outEnergy){setTimeout(go,RM?0:250);return}if(RM||!window.playWorldEnd){setTimeout(go,RM?0:1400);return}setTimeout(async()=>{await playWorldEnd(m,'HUMANITY HAS ENDED',`${fmtY(e.y)}. ${firstSentence(S.cause||'')}`);go()},700)}
 /* which of the four world endings fits how this run ended */
 function endMode(e){const t=((e&&e.id)||'')+' '+(S.cause||'').toLowerCase();if(/asteroid|rock|impact|comet/.test(t))return 0;if(/heat|boil|sun|burn|fire|warm/.test(t))return 1;if(/war|bomb|nuclear|arkhipov|petrov|lastday|mirror|dark|lights|peace/.test(t))return 2;return 3}
 function renderEnd(){scrollTo(0,0);S.scr='end';if(!S.branch)S.branch=pickBranchAuto();const R=finish();const b=BR[S.branch];setScene('void');bar(null,'');refresh();panel.innerHTML='';setMove('');
@@ -34,6 +39,6 @@ async function endThisRun(kind){const out=kind==='energy';if(!S.strat||!S.cur||[
   const li=document.createElement('li');li.className=ok?'':'bad';li.innerHTML=`<span>${esc(fmtY(e.y))}</span> <b>${esc(e.n)}</b> ${ok?(d?esc(d):'got through'):'humanity did not get through'}`;log.appendChild(li);li.scrollIntoView({block:'nearest'});
   if(!ok){S.endedBy=S.endedBy||'skip';await wait(replayFast?200:900);return renderDeath()}
   await wait(replayFast?40:e.w==='filter'||isBoss(e)?700:260)}
- if(!S.branch)S.branch=pickBranchAuto();const fin=byId[FINAL[S.branch]];S.cur=fin.id;S.skip.push(fin.id);S.ended=true;S.galaxy=false;S.endedBy=out?'ran out':'early';turn(out?'You ran out of energy and history played out without you':'You ended the run and let history play out',1);renderEnd()}
+ if(!S.branch)S.branch=pickBranchAuto();const fin=byId[FINAL[S.branch]];S.cur=fin.id;S.skip.push(fin.id);S.ended=true;S.galaxy=false;S.endedBy=out?'ran out':'early';turn(out?'You ran out of energy and history played out without you':'You ended the run and let history play out',1);await glitchOut();renderEnd()}
 document.addEventListener('click',()=>{if(S&&S.scr==='replay')replayFast=true});
 addEventListener('keydown',e=>{if(S&&S.scr==='replay'&&(e.key===' '||e.key==='Enter')){e.preventDefault();replayFast=true}});
