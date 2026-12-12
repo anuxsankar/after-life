@@ -3,7 +3,7 @@
 const pre=$('#scene');let COLS=72,ROWS=17,G,C,cw=7.8;
 /* scenes fill the full width of their column. Moments use a short scene, so the choice stays on the first screen. */
 const SHORT_SCENES=['event','result','trail','oracle','duel'];
-function measure(){const sp=document.createElement('span');sp.textContent='M'.repeat(20);pre.appendChild(sp);cw=sp.getBoundingClientRect().width/20||7.8;sp.remove();COLS=clamp(Math.floor((pre.clientWidth-4)/cw),30,260);const short=S&&SHORT_SCENES.includes(S.scr);ROWS=short?(innerWidth<600?8:10):(innerWidth<600?12:15);pre.classList.toggle('short',!!short)}
+function measure(){const sp=document.createElement('span');sp.textContent='M'.repeat(20);pre.appendChild(sp);cw=sp.getBoundingClientRect().width/20||7.8;sp.remove();COLS=clamp(Math.floor((pre.clientWidth-4)/cw),30,260);const short=S&&SHORT_SCENES.includes(S.scr);ROWS=short?(S.scr==='result'||S.scr==='trail'?(innerWidth<600?6:7):innerWidth<600?8:10):(innerWidth<600?12:15);pre.classList.toggle('short',!!short)}
 const clear=()=>{G=Array.from({length:ROWS},()=>Array(COLS).fill(' '));C=Array.from({length:ROWS},()=>Array(COLS).fill(0))};
 function pt(x,y,ch,c=0){x=Math.round(x);y=Math.round(y);if(x>=0&&x<COLS&&y>=0&&y<ROWS){G[y][x]=ch;C[y][x]=c}}
 function tx(x,y,s,c=0){for(let i=0;i<s.length;i++)if(s[i]!==' ')pt(x+i,y,s[i],c)}

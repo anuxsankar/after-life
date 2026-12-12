@@ -9,7 +9,7 @@ const fresh=()=>({scr:'start',strat:null,drift:100,st:{life:5,peace:5,tech:5,fai
 let ATLAS=[];
 try{ATLAS=JSON.parse(localStorage.getItem('timegame.atlas.v2')||'[]')}catch(e){ATLAS=[]}
 const saveAtlas=()=>{try{localStorage.setItem('timegame.atlas.v2',JSON.stringify(ATLAS.slice(-40)))}catch(e){}};
-const bestEver=()=>ATLAS.reduce((m,a)=>Math.max(m,a.m),0);
+const bestEver=()=>ATLAS.reduce((m,a)=>a.early?m:Math.max(m,a.m),0);
 const endingsFound=()=>[...new Set(ATLAS.filter(a=>a.br&&(a.best||a.m>=10&&a.best!==false)).map(a=>a.br))];
 const gifts=()=>endingsFound();
 const strat=()=>STRATS.find(s=>s.id===S.strat)||STRATS[0];

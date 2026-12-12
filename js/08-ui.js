@@ -84,7 +84,7 @@ function journeyBox(opts){const av=avail();const odx=new Set((opts||[]).map(e=>e
  h+=`<div class="band past">▸ ${S.branch?'Further ahead':'The future'} · ? ? ?</div><p class="key">o small moment · O big moment · # disaster you can only soften · X could end humanity</p>`;
  return box('journey','Your journey',`${esc(byId[S.cur||'origin'].era)} · ${S.path.length} stop${S.path.length>1?'s':''}`,h)}
 $('#side').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&!b.disabled&&S.scr==='trail'){e.stopPropagation();jump(b.dataset.go)}if(e.target.id==='allCards'){e.stopPropagation();openCards()}},true);
-function refresh(opts){const run=!!S.strat&&!['start','strat','book'].includes(S.scr);document.body.classList.toggle('onstart',!run);
+function refresh(opts){document.body.dataset.scr=S.scr||'';const run=!!S.strat&&!['start','strat','book'].includes(S.scr);document.body.classList.toggle('onstart',!run);
  $('#sDanger').innerHTML=run?dangerBox():'';$('#sOracle').innerHTML=run&&typeof oracleBox==='function'?oracleBox():'';$('#sCards').innerHTML=run?cardsBox():'';$('#sNow').innerHTML=run?nowBox():'';$('#sLadder').innerHTML=run?ladderBox():'';$('#sJourney').innerHTML=run?journeyBox(opts):'';
  renderTimeline(opts);renderStats();drawDanger(performance.now()/1000);saveRun()}
 

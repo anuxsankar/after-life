@@ -1,0 +1,49 @@
+/* After Life: the Menu, the report of past runs, your cards, and the book of secret truths */
+const menuEl=$('#menu'),menuPane=$('#menuPane'),sheetEl=$('#sheet'),sheetIn=$('#sheetIn');
+const inRun=()=>!!(S&&S.strat&&S.cur&&!['death','end','replay','start'].includes(S.scr));
+const ago=ts=>{if(!ts)return '';const m=Math.round((Date.now()-ts)/60000);if(m<2)return 'Just now';if(m<60)return m+' minutes ago';const h=Math.round(m/60);if(h<24)return h+' hour'+(h>1?'s':'')+' ago';const d=Math.round(h/24);return d===1?'Yesterday':d<7?d+' days ago':d<14?'Last week':new Date(ts).toLocaleDateString()};
+const mbars=(v,n=10)=>Array.from({length:n},(_,i)=>`<i class="${i<v?'on':''}"></i>`).join('');
+let confirmEnd=false;
+function howHtml(){const b=bestEver();const LN=ladderNames();return `<ol class="steps">
+ <li><pre>  o\n /|\\</pre><span><b>You start at the first life</b>, about 4 billion years ago, and move forward through history.</span></li>
+ <li><pre> ? ?</pre><span><b>Each moment, make a choice.</b> Every choice shows its chance of working. The things you look after make chances better.</span></li>
+ <li><pre> >>></pre><span><b>Jump ahead to skip moments.</b> Jumps cost energy. Moments you skip still happen, without your help. You cannot jump past a moment that could end humanity: you have to face it.</span></li>
+ <li><pre> [#]</pre><span><b>Collect a card at each stop.</b> When a moment could end humanity, you pick up to three cards to fight it.</span></li>
+ <li><pre>  0</pre><span><b>Keep your five things above zero.</b> If one reaches zero, humanity ends and the run is over.</span></li></ol>
+ <div class="mladder">${LADDER.map((l,i)=>`<i class="${i<b?'best':''}" title="${i+1}. ${esc(LN[i])}"></i>`).join('')}</div><div class="ladfoot"><span>First life</span><span>The galaxy</span></div>
+ <p class="small">Your score is how many of these 10 steps humanity reaches.${b?` Your best is ${b}: ${esc(LN[b-1])}.`:''}</p>`}
+function openMenu(){closePop();confirmEnd=false;renderMenu();menuEl.hidden=false;setTimeout(()=>menuPane.querySelector('button')?.focus(),20)}
+function closeMenu(){menuEl.hidden=true}
+function renderMenu(){const run=inRun();const o=lvlOpen();const LN=ladderNames();const last=ATLAS[ATLAS.length-1];
+ const runBox=run?`<div><h3>This run</h3><p>${esc(strat().n)} · ${esc(fmtY(curY()))} · ${esc(byId[S.cur].era)}</p><div class="mrow"><button class="btn ghost" id="mCards">Your cards (${(S.cards||[]).length})</button>${confirmEnd?'':`<button class="btn ghost" id="mEnd">End this run</button>`}</div>${confirmEnd?`<div class="confirm"><p><b>End this run?</b> History plays on without you, fast, until humanity ends or reaches the far future. You cannot undo this. The run is saved with the steps humanity reaches, but it does not count towards your best or unlock anything.</p><div class="mrow"><button class="btn danger" id="mEndYes">Yes, end this run</button><button class="btn ghost" id="mEndNo">Keep playing</button></div></div>`:''}</div>`:'';
+ const vis=PREFS.visions.map(id=>VISIONS.find(v=>v.id===id)).filter(Boolean);
+ menuPane.innerHTML=`<button class="x" id="menuX">Close</button>${runBox}
+ <div><h3>How a run works</h3>${howHtml()}</div>
+ <div><h3>Your past runs</h3><p>${ATLAS.length?`${ATLAS.length} run${ATLAS.length>1?'s':''}. Furthest: ${esc(LN[bestEver()-1]||'nothing yet')}, ${bestEver()} of 10.${last?` Last: ${esc(last.sn||last.strat||'')}, ${last.m} of 10.`:''}`:'None yet. After your first run, a report of how it went appears here.'}</p>${ATLAS.length?'<button class="lk" id="mReport">Open the report</button>':''}</div>
+ <div><h3>Book of secret truths</h3><p>${BOOK.length} of ${TRUTHS.length} found. Odd true stories you uncover as you play.</p>${BOOK.length?'<button class="lk" id="mBook">Open the book</button>':''}</div>
+ <div><h3>Visions seen</h3><p>${vis.length?vis.map(v=>esc(v.n)).join(' · '):'None yet. The Oracle shows visions of what only your timeline can reach.'}</p></div>
+ <div><h3>Today’s timeline</h3><label class="chk"><input type="checkbox" id="mDaily" ${PREFS.daily?'checked':''} ${run?'disabled':''}> Everyone gets the same luck today, so you can compare with friends.</label>${run?'<p class="small">Changes apply to your next run.</p>':''}</div>
+ <div><h3>Difficulty</h3>${o?`<div class="lvls">${LEVELS.slice(0,o+1).map((l,i)=>`<button class="lvb${(PREFS.lvl||0)===i?' on':''}" data-lvl="${i}" ${run?'disabled':''} title="${esc(l.t)}">${esc(l.n)}</button>`).join('')}</div><p class="small">${esc(LEVELS[PREFS.lvl||0].t)}</p>`:'<p>Harder levels unlock when humanity reaches step 9.</p>'}</div>
+ <div><h3>Text</h3><label class="chk"><input type="checkbox" id="mFast" ${PREFS.fast?'checked':''}> Show story text instantly, without typing.</label></div>`}
+menuEl.addEventListener('click',e=>{if(e.target===menuEl){closeMenu();return}const t=e.target.closest('button,input');if(!t)return;const id=t.id;
+ if(id==='menuX')closeMenu();else if(id==='mCards'){closeMenu();openCards()}else if(id==='mEnd'){confirmEnd=true;renderMenu();$('#mEndYes').focus()}else if(id==='mEndNo'){confirmEnd=false;renderMenu()}else if(id==='mEndYes'){closeMenu();endThisRun()}
+ else if(id==='mReport'){closeMenu();openReport()}else if(id==='mBook'){closeMenu();renderBook()}
+ else if(id==='mDaily'){PREFS.daily=t.checked;savePrefs()}else if(id==='mFast'){PREFS.fast=t.checked;savePrefs()}
+ else if(t.dataset.lvl!=null){PREFS.lvl=+t.dataset.lvl;savePrefs();renderMenu()}});
+$('#menuBtn').addEventListener('click',openMenu);
+
+/* ---------- full pages: the report, your cards, the book ---------- */
+function openSheet(html,label){closePop();sheetIn.innerHTML=`<button class="btn ghost back" id="sheetBack">Back</button>${html}`;sheetEl.setAttribute('aria-label',label);sheetEl.hidden=false;sheetEl.scrollTop=0;$('#sheetBack').focus()}
+function closeSheet(){sheetEl.hidden=true}
+sheetEl.addEventListener('click',e=>{if(e.target.id==='sheetBack')closeSheet()});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!sheetEl.hidden){closeSheet();e.preventDefault()}else if(!menuEl.hidden){closeMenu();e.preventDefault()}});
+function openReport(){const LN=ladderNames();const runs=ATLAS.slice().reverse();const best=bestEver();
+ const byWay={};ATLAS.forEach(a=>{const k=a.sn||a.strat||'?';byWay[k]=Math.max(byWay[k]||0,a.m)});const topWay=Object.entries(byWay).sort((a,b)=>b[1]-a[1])[0];
+ const tot=[[ATLAS.length,'Runs played'],[best+' of 10','Furthest humanity got'],[endingsFound().length+' of 4','Best endings found'],[topWay?topWay[0]:'None','Way that went furthest']];
+ const rows=runs.map(r=>{const st=(r.st||[]).map(([k,v])=>`<div class="${v>0?'':'z'}"><span>${esc(SN[k]||k)}</span><span class="m">${mbars(v)}</span><span>${v}</span></div>`).join('');
+  return `<div class="rrow"><div class="meta"><b>${r.m} of 10</b>${esc(ago(r.when))}<br>${esc(r.sn||r.strat||'')}${r.jumps!=null?`<br>${r.jumps} jump${r.jumps===1?'':'s'} · ${r.energy} energy left`:''}${r.early?'<br>Ended early':''}${r.day?'<br>Today’s timeline':''}${r.lvl?'<br>'+esc(LEVELS[r.lvl].n):''}</div>
+  <div class="story"><b>Reached ${esc(LN[r.m-1]||'nothing')}.</b> ${r.year?(r.bad?`Ended in ${esc(r.year)}. `:''):''}${r.cause?`<span class="${r.bad?'red2':''}">${esc(r.cause)}.</span> `:''}${esc(r.how||r.end||'')}${r.turns&&r.turns.length?`<ul>${r.turns.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}${r.fp&&r.fp.length?`<p class="small">Different in this world: ${r.fp.slice(0,4).map(f=>esc(fpPlain(f))).join(' ')}</p>`:''}</div>
+  <div class="mini">${st||'<span class="small">No details saved for this older run.</span>'}</div></div>`}).join('');
+ openSheet(`<h1>Your past runs</h1><p class="lede">Every time humanity ended, and what led there. Newest first.</p><div class="totals">${tot.map(([b,s])=>`<div><b>${esc(String(b))}</b><span>${s}</span></div>`).join('')}</div>${rows||'<p>No runs yet.</p>'}`,'Your past runs')}
+function openCards(){const C=S&&S.cards||[];openSheet(`<h1>Your cards</h1><p class="lede">${C.length?`${C.length} card${C.length>1?'s':''}. When a moment could end humanity, you pick up to three to fight it. A card that fights is used up, unless it says “never used up”.`:'No cards yet. You collect one at each stop.'}</p><div class="cgrid">${C.map(c=>bigCard(c)).join('')}</div><dl class="jobs">${Object.entries(JOBS).map(([k,j])=>`<dt>${esc(j.n)}</dt><dd>${esc(j.t||'')}</dd>`).join('')}</dl>`,'Your cards')}
+function renderBook(){openSheet(`<h1>The book of secret truths</h1><p class="lede">It fills up across all your runs. ${BOOK.length} of ${TRUTHS.length} truths found.</p><ol class="booklist">${TRUTHS.map(([id,t,hint])=>BOOK.includes(id)?`<li><span>${esc(t)}</span></li>`:`<li class="unk"><span>? ? ?</span><small>Hint: ${esc(hint)}</small></li>`).join('')}</ol>`,'The book of secret truths')}
