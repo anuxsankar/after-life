@@ -124,3 +124,4 @@ Anu's calls, newest last. Add a dated line whenever Anu decides something.
 - More than 6 rounds? Not now: in the sim (300 runs, 1,553 fights) only 7% of fights reach round 6 with both sides standing; most end in rounds 2-4.
 - Hover (or focus) a round on the boss card: the cards it would hit light up red with the damage and the health left ("−7 · 2/9 left", or "Out"); brace and heal rounds label the boss instead. Works on the fight screen (current health) and the boss screen before the fight (Anu).
 - Fix: the Oracle dock tab showed two eyes.
+- Tab shortcuts toggle (Anu): P, O, Y, J, B open their tab and the same key closes it; M opens and closes the Menu; another letter switches tabs.

@@ -15,10 +15,12 @@ addEventListener('pointerdown',()=>{kb=false},true);
 addEventListener('keydown',e=>{if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.target.closest&&e.target.closest('input,textarea'))return;
  if(/^Arrow|^ $|^Enter$/.test(e.key))kb=true;
  if((e.key===' '||e.key==='Enter')&&typeof typingNow==='function'&&typingNow)return; // Space skips typing first
- const list=acts();if(!list)return;
  const k=e.key;
- if(/^[a-z]$/i.test(k)&&!$('#oracleov')&&!$('#reward')&&S&&S.strat){const m={p:'party',o:'oracle',y:'world',j:'journey',b:'book'}[k.toLowerCase()];
-  if(m&&document.querySelector(`[data-dock="${m}"]`)){e.preventDefault();openDock(m);return}if(k.toLowerCase()==='m'&&$('#menuBtn')){e.preventDefault();$('#menuBtn').click();return}}
+ // letters open a tab; the same letter again (or Esc) closes it
+ if(/^[a-z]$/i.test(k)&&!$('#oracleov')&&!$('#reward')&&S&&S.strat&&!document.body.classList.contains('introOn')){const kk=k.toLowerCase(),m={p:'party',o:'oracle',y:'world',j:'journey',b:'book'}[kk];const sh=$('#sheet');
+  if(kk==='m'){e.preventDefault();if(!$('#menu').hidden)closeMenu();else{if(!sh.hidden)closeSheet();$('#menuBtn')?.click()}return}
+  if(m&&document.querySelector(`[data-dock="${m}"]`)){e.preventDefault();if(!$('#menu').hidden)closeMenu();if(!sh.hidden&&sh.dataset.k===m){closeSheet();return}openDock(m);return}}
+ const list=acts();if(!list)return;
  if(!list.length)return;const a=document.activeElement,i=list.indexOf(a);
  if(/^Arrow(Up|Down|Left|Right)$/.test(k)){e.preventDefault();const d=k==='ArrowDown'||k==='ArrowRight'?1:-1;mark(i<0?list[d>0?0:list.length-1]:list[(i+d+list.length)%list.length]);return}
  if(k===' '||k==='Enter'){if(performance.now()<guardT){e.preventDefault();return}
