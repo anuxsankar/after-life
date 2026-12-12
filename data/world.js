@@ -22,9 +22,9 @@ const LADDER=[
  {n:'Industry',y:1769},
  {n:'The atomic age survived',y:1984},
  {n:'The present',y:2026},
- {n:'A home off Earth',y:2161},
- {n:'Other stars',y:2701},
- {n:'Influence across the galaxy',y:Infinity}
+ {n:'Powering the whole planet',y:Infinity,type:'Type I'},
+ {n:'Harnessing the whole sun',y:Infinity,type:'Type II'},
+ {n:'Across the galaxy',y:Infinity,type:'Type III'}
 ];
 const ERAS=['Early life','First humans','First farms','Ancient world','Middle Ages','Industrial age','Cold War and after','The Present','Near future','AI age','Space age','Beyond humans','Far future'];
 const WT={small:['o','Small moment'],turn:['O','Big moment'],calamity:['#','Disaster you can only soften'],filter:['X','Could end humanity']};

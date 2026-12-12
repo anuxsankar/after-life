@@ -1,3 +1,1 @@
-/* After Life: rules */
-/* ---------- maths ---------- */
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* After Life: rules. (clamp lives in 01-core.js) */

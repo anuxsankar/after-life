@@ -28,9 +28,9 @@ const TRUTHS=[
 ['upload','A copy of you is not you. The machines learned this late.','Survive the Church of the Machine.',()=>did('upload')],
 ['consp','In some worlds the wildest rumours turn out true. In ours, they mostly don’t.','See a conspiracy come true.',()=>conspNow().length>0],
 ['fate','Fate is not random. It answers your last move.','Beat Fate.',()=>!!S.beatFate],
-['proxima','Proxima Bel is the closest world, and the angriest sun.','Reach Proxima Bel.',()=>has('Dest: Proxima Bel')&&S.ended],
-['trappist','On Trappist Eve, it is always evening.','Reach Trappist Eve.',()=>has('Dest: Trappist Eve')&&S.ended],
-['kepler','Kepler’s Cousin made humans short, strong and far from home.','Reach Kepler’s Cousin.',()=>has('Dest: Kepler’s Cousin')&&S.ended],
+['proxima','Proxima Centauri b is the closest world, and the angriest sun.','Reach Proxima Centauri b.',()=>has('Dest: Proxima Centauri b')&&S.ended],
+['trappist','On TRAPPIST-1e, it is always evening.','Reach TRAPPIST-1e.',()=>has('Dest: TRAPPIST-1e')&&S.ended],
+['kepler','Kepler-452b made humans short, strong and far from home.','Reach Kepler-452b.',()=>has('Dest: Kepler-452b')&&S.ended],
 ['e_stars','The galaxy can be crossed. It takes a million years and a lot of patience.','Find the stars ending.',()=>S.ended&&S.galaxy&&S.branch==='stars'],
 ['e_garden','Some futures end in grass. Those are the good ones.','Find the green Earth ending.',()=>S.ended&&S.galaxy&&S.branch==='garden'],
 ['e_machines','Minds smarter than ours can still be kind, if we teach them first.','Find the world of minds ending.',()=>S.ended&&S.galaxy&&S.branch==='machines'],
@@ -45,13 +45,13 @@ const TRUTHS=[
 const ORACLE=[' .-""-. ','/  __  \\','| (()) |','\\  ‾‾  /',' `-..-` '];
 const FORMNAME={cells:'two cells',fish:'a fish',mammal:'a small mammal',ape:'an ape',cave:'a cave person',farmer:'a farmer',worker:'a factory worker',modern:'a person in 2026',cyber:'part machine',light:'a being of light'};
 /* ---------- 2026 facts ---------- */
-const FACTS=[['Internet','tech',['never invented','never invented','only in a few rich cities','slow and patchy','in almost every pocket','everywhere, with AI helpers','AI runs most offices','machines do most jobs','machines do most jobs','machines smarter than us','machines smarter than us']],
+const FACTS=[['Internet','tech',['never invented','never invented','only in a few rich cities','slow and patchy','in almost every pocket','fast, and everywhere','everywhere, even on the Moon','in almost everything people own','in almost everything people own','wired into people’s heads','wired into people’s heads']],
 ['Wars going on','peace',['war everywhere','over 120','about 90','about 75','about 60','about 30','about 10','2 or 3','none','none','none for a century']],
 ['People alive','people',['a few million','1 billion','3 billion','6 billion','8 billion','9 billion','10 billion','11 billion','12 billion','13 billion','14 billion']],
 ['Wild animals since 1970','life',['almost all gone','down 95%','down 90%','down 85%','down 73%','down 50%','down 25%','about the same','up 20%','up 50%','doubled']],
 ['Richest 1% own','fair',['almost everything','80% of it all','70% of it all','55% of it all','nearly half','a third','a quarter','a fifth','a tenth','a tenth','about 1%']],
 ['Life expectancy','health',['30 years','40 years','50 years','63 years','73 years','80 years','88 years','95 years','105 years','115 years','130 years']],
-['Humans who walked on the Moon','reach',['nobody','nobody','nobody','2, in one visit','12, last in 1972','a crew lives there','a small Moon town','Moon towns and a Mars base','towns on Mars','towns on Mars','towns across the solar system']],
+['People on the Moon','reach',['nobody, ever','nobody, ever','nobody, ever','2 visited, once','12 visited, last in 1972','a crew lives there','a small town','a town, plus a base on Mars','towns, plus towns on Mars','towns, plus towns on Mars','towns across the solar system']],
 ['People who trust their government','trust',['almost nobody','1 in 10','2 in 10','3 in 10','about 4 in 10','half','6 in 10','7 in 10','8 in 10','9 in 10','nearly everyone']],
 ['Global warming so far','life',['+3.5°C','+3°C','+2.4°C','+1.8°C','+1.3°C','+1.1°C','+0.9°C','+0.7°C','+0.5°C','+0.3°C','+0.2°C']],
 ['Average income','wealth',['$200 a year','$1,000 a year','$3,000 a year','$7,000 a year','about $13,000 a year','$20,000 a year','$30,000 a year','$45,000 a year','$60,000 a year','$80,000 a year','$100,000 a year']]];
