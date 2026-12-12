@@ -166,7 +166,7 @@ function runEnd(t,u){
     if(u<3){scene(t,o,Math.max(0,(u-1.2)/1.6));return}
     if(!parts.length){planet(t,o);snap(false)}
     const v=u-3;
-    for(const p of parts){const a=v-p.h*1.2;p.vx=Math.sin(p.h*30)*.2;p.vy=.5+p.h;if(a<0){P(p.ox,p.oy,p.c,'d');continue}const yy=p.oy+a*a*9;if(yy>H)continue;P(p.ox+Math.sin(p.h*30)*a,yy,'.',a<.6?'g':'d')}
+    /* no sunlight: the dark side spreads until the planet is just darkness (Anu: no powdering) */for(const p of parts){p.vx=0;p.vy=0;const a=v-p.h*1.1;if(a<0){P(p.ox,p.oy,p.c,'d');continue}if(a<.3)P(p.ox,p.oy,'.','d')}
     return}
   /* it comes apart along a pattern this world was born with */
   if(!parts.length){scene(t);snap(true);for(const p of parts)p.td=.2+pattern(p)*2.6}

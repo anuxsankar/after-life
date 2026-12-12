@@ -110,3 +110,4 @@ Anu's calls, newest last. Add a dated line whenever Anu decides something.
 - Cards found after a roll: once the result has been read (about 1 second), the screen scrolls so both cards are fully in view, for mouse and keyboard players. "Where next?" appears only after you take a card, so it never covers them, and the highlight moves to it (Space, Space: take a card, move on) (Anu).
 - End screen personality label "What kind of god were you?" renamed to "How you played" (Anu: felt pretentious).
 - Title destruction: the "HOW IT ENDS" label stays above the red answer (only the other corner labels scatter), so the answer keeps its question (Anu).
+- "The lights go out" ending: the Earth no longer crumbles and falls like powder; with the sun gone it just darkens, speck by speck, into the void, then the stars (Anu).
