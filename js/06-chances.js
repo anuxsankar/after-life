@@ -8,7 +8,7 @@ const avail=()=>EV.filter(e=>(!e.br||e.br===S.branch)&&(!e.req||e.req(S)));
 const curY=()=>S&&S.cur?byId[S.cur].y:-4e9;
 
 /* ---------- the survival ladder ---------- */
-function milestone(){let m=0;LADDER.slice(0,7).forEach((l,i)=>{if(curY()>=l.y&&!(S.deathAt&&byId[S.deathAt].y===l.y&&i>0))m=i+1});if(S.branch&&m>=7){BR[S.branch].ms.forEach((id,i)=>{if((S.done.includes(id)||S.skip.includes(id))&&S.deathAt!==id)m=Math.max(m,8+i)})}if(S.ended)m=Math.max(m,9);if(S.galaxy&&S.ended)m=10;return Math.min(m,10)}
+function milestone(){if(S.mFrozen!=null)return S.mFrozen;let m=0;LADDER.slice(0,7).forEach((l,i)=>{if(curY()>=l.y&&!(S.deathAt&&byId[S.deathAt].y===l.y&&i>0))m=i+1});if(S.branch&&m>=7){BR[S.branch].ms.forEach((id,i)=>{if((S.done.includes(id)||S.skip.includes(id))&&S.deathAt!==id)m=Math.max(m,8+i)})}if(S.ended)m=Math.max(m,9);if(S.galaxy&&S.ended)m=10;return Math.min(m,10)}
 const ladderNames=()=>LADDER.map(l=>l.n);
 const ladderType=i=>LADDER[i]&&LADDER[i].type?LADDER[i].type:'';
 

@@ -41,6 +41,11 @@ Anu's calls, newest last. Add a dated line whenever Anu decides something.
 - Every moment and boss screen decodes its title the first time you see it (Anu: event screens like The Great Dying get the same decode).
 - The two face-down cards now tease the reveal by turning left and right in 3D (twice), instead of a flat wobble. Revealed cards are no longer cut off at the bottom on short screens and phones.
 - Fights show the turn order each round: your cards hit in place order (front, middle, back), helpers heal, then the disaster hits back if still standing (Anu could not tell who hits next).
+- When nothing changes, the result now says what actually happened: the real history for real moments, or a written "left alone" outcome (LEFT in data/history.js) for made-up and future ones. Never just "as history remembers".
+- Running out of energy ends the run, like a stat at 0 (Anu). Your score is frozen at the step you reached; history then plays out only so you can see what happens, and the end screen says "Your run is over", never an ending you won.
+- Oracle vision options have a small icon on the left as a visual anchor.
+- Guard, Striker and Helper cards look different: Guard has a double frame with Defence lit, Striker a solid frame with Attack lit, Helper a dashed frame; each shows its job as an icon chip. Your other cards are grouped by job.
+- Dice roll to result is no longer a hard cut: the top of the screen stays put and the outcome, changes and Where next fade in one after another.
 - Bug: after a fight the art was measured while hidden (30 columns); it now re-measures whenever the screen changes.
 
 ## Dec 12, 2026: v0.20 playtest, round 3

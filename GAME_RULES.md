@@ -8,7 +8,7 @@ Where each rule lives in code is shown in brackets, e.g. [js/06-chances.js].
 
 - The world has already ended. You are a nameless something at the end of time. You go back to the first life (3.8 billion years ago) and steer history forward.
 - The game opens on the title screen: a seeded Earth (different every visit) is destroyed one of four ways (a rock from space, the sun grows, the lights go out, it comes apart), the remains clear to a starry void, the story types in, and you choose how to play on the same screen [js/22-intro.js].
-- A run ends when any of your 5 tracked stats hits 0, when you lose a fight that could end humanity, when a choice goes wrong at a moment that could end humanity, when you reach your future's final moment, or when you run out of energy and history plays out without you.
+- A run ends when any of your 5 tracked stats hits 0, when you lose a fight that could end humanity, when a choice goes wrong at a moment that could end humanity, when you reach your future's final moment, or when you run out of energy. Running out of energy is game over like a stat at 0: your score is the step you reached, and history then plays out only so you can see what happens.
 - **End this run** (Menu, asks to confirm): history plays on without you, fast and skippable, to wherever it ends. The run is saved with the steps reached but does not count towards your best and unlocks nothing [js/17-endings.js].
 - Score = the furthest step on the survival ladder (0 to 10). Steps 8 to 10 are the same for every future: Powering the whole planet (Type I), Harnessing the whole sun (Type II), Across the galaxy (Type III), named after the Kardashev scale.
 - A refresh resumes the run exactly where it was (a roll in progress finishes with the same number). The title screen offers Continue run / Start over [js/23-boot.js].
@@ -67,7 +67,7 @@ Each strategy's "up" subjects get +10%, "down" subjects −5%. In the game these
 - You cannot jump past 2026 before your future is decided (it is decided at 2026, see 11).
 - Skipped moments still happen: disasters hit in full; a skipped moment that could end humanity (not a boss) is survived with the skip chance shown on the option.
 - When you arrive, there is a 1 in 6 chance (+8% per pushback level) of a small random ±1 change.
-- Out of energy: history runs to the end without you.
+- Out of energy: the run is over at the step you reached. History then runs on without you just to show what happens; it does not change your score.
 
 ## 6. (removed) Focus
 

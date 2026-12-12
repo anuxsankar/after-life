@@ -3,7 +3,7 @@ function runRecord(){const m=milestone();const e=S.deathAt?byId[S.deathAt]:null;
  const how=e?S.cause:S.endText||(b?(S.galaxy?ENDTXT[S.branch][0]:ENDTXT[S.branch][1]):'Humanity lasted to the end of time.');
  const cause=S.endedBy==='stat'&&S.zeroStat?`${SN[S.zeroStat]} hit zero`:S.endedBy==='fight'?'Lost the fight':S.endedBy==='filter'?'A choice went wrong':S.endedBy==='skip'?'Skipped, and it went wrong':S.endedBy==='early'?'You ended the run':S.endedBy==='ran out'?'Ran out of energy':e?'Humanity ended':(S.galaxy?'The best ending':'An ending');
  const turns=(S.turns||[]).map((t,i)=>({...t,i})).sort((a,c)=>c.w-a.w||c.i-a.i).slice(0,5).sort((a,c)=>a.i-c.i).map(t=>t.t);
- const cz=S.earlyEnd&&S.endedBy!=='early'?'You ended the run, then: '+cause.charAt(0).toLowerCase()+cause.slice(1):cause;
+ const cz=S.earlyEnd&&S.endedBy!=='early'?'You ended the run, then: '+cause.charAt(0).toLowerCase()+cause.slice(1):S.outEnergy&&S.endedBy!=='ran out'?'Ran out of energy, then: '+cause.charAt(0).toLowerCase()+cause.slice(1):cause;
  return{m,strat:S.strat,sn:strat().n,endY:e?e.y:null,year:e?fmtY(e.y):(b?'Far future':''),ev:e?e.n:null,how,cause:cz,endedBy:S.endedBy||null,bad:!!e,
   st:TR().map(k=>[k,S.st[k]]),turns,jumps:S.jumps||0,energy:Math.max(0,S.drift|0),stops:S.path.length,br:S.branch||null,best:!!(S.galaxy&&S.bestEnd!==false),galaxy:!!S.galaxy,
   end:e?`${fmtY(e.y)}. ${S.cause}`:b?(S.galaxy?b.end:b.quiet):'Humanity lasted to the end of time.',fp:S.fp.slice(),early:!!S.earlyEnd,lvl:S.lvl||0,day:S.dayKey||null,when:Date.now()}}
@@ -18,20 +18,22 @@ function endMode(e){const t=((e&&e.id)||'')+' '+(S.cause||'').toLowerCase();if(/
 function renderEnd(){scrollTo(0,0);S.scr='end';if(!S.branch)S.branch=pickBranchAuto();const R=finish();const b=BR[S.branch];setScene('void');bar(null,'');refresh();panel.innerHTML='';setMove('');
  const dst=S.branch==='stars'&&(S.fp.find(f=>f.startsWith('Dest: '))||'').slice(6);
  const story=S.endText||ENDTXT[S.branch][S.galaxy?0:1];
+ const over=S.endedBy==='ran out'||S.endedBy==='early';
+ if(over)return showFinale(S.branch+'-q',finaleHtml(R,'Your run is over',S.endedBy==='ran out'?`You ran out of energy at step ${R.m} of 10`:`You ended the run at step ${R.m} of 10`,'Without you, history went on like this: '+b.quiet+' This part does not count towards your score.'));
  showFinale(S.branch+(S.galaxy?'':'-q'),finaleHtml(R,S.galaxy?'The best ending':'An ending',S.galaxy?b.end:b.quiet,story+(dst?` It all began on ${dst}.`:'')))}
 
 /* ---------- End this run: history plays on without you, fast, to wherever it ends ---------- */
 let replayFast=false;
-async function endThisRun(){if(!S.strat||!S.cur||['death','end','replay'].includes(S.scr))return;closeMenu();closePop();S.scr='replay';S.endedBy=null;S.earlyEnd=true;replayFast=RM;
+async function endThisRun(kind){const out=kind==='energy';if(!S.strat||!S.cur||['death','end','replay'].includes(S.scr))return;closeMenu();closePop();S.mFrozen=milestone();S.scr='replay';S.endedBy=null;if(out)S.outEnergy=true;else S.earlyEnd=true;replayFast=RM;
  const rest=avail().filter(e=>e.y>curY()&&!S.done.includes(e.id)&&!S.skip.includes(e.id)&&!e.final);
  setMove('');$('#zMove').hidden=true;const from=curY();
- panel.innerHTML=`<div class="zin"><h1>History plays on without you</h1><p class="why">Nothing you do now changes it. Click or press Space to go faster.</p><ol class="replay" id="rlog"></ol></div>`;
+ panel.innerHTML=`<div class="zin"><h1>${out?'Out of energy. Your run is over.':'History plays on without you'}</h1><p class="why">${out?`You reached step ${S.mFrozen} of 10. What follows is only so you can see what happens; it doesn't change your score.`:'Nothing you do now changes it.'} Click or press Space to go faster.</p><ol class="replay" id="rlog"></ol></div>`;
  const log=$('#rlog');for(const e of rest){if(S.scr!=='replay')return;const before={...S.st};S.log=[];
   const ok=await resolvePassed([e]);S.cur=e.id;bar(e.y,e.era);setScene(e.sc,e.v);renderStats();
   const d=Object.keys(before).filter(k=>tracked(k)&&S.st[k]!==before[k]).map(k=>`${SN[k]} ${S.st[k]>before[k]?'+':'−'}${Math.abs(S.st[k]-before[k])}`).join(', ');
   const li=document.createElement('li');li.className=ok?'':'bad';li.innerHTML=`<span>${esc(fmtY(e.y))}</span> <b>${esc(e.n)}</b> ${ok?(d?esc(d):'got through'):'humanity did not get through'}`;log.appendChild(li);li.scrollIntoView({block:'nearest'});
   if(!ok){S.endedBy=S.endedBy||'skip';await wait(replayFast?200:900);return renderDeath()}
   await wait(replayFast?40:e.w==='filter'||isBoss(e)?700:260)}
- if(!S.branch)S.branch=pickBranchAuto();const fin=byId[FINAL[S.branch]];S.cur=fin.id;S.skip.push(fin.id);S.ended=true;S.galaxy=false;S.endedBy='early';turn('You ended the run and let history play out',1);renderEnd()}
+ if(!S.branch)S.branch=pickBranchAuto();const fin=byId[FINAL[S.branch]];S.cur=fin.id;S.skip.push(fin.id);S.ended=true;S.galaxy=false;S.endedBy=out?'ran out':'early';turn(out?'You ran out of energy and history played out without you':'You ended the run and let history play out',1);renderEnd()}
 document.addEventListener('click',()=>{if(S&&S.scr==='replay')replayFast=true});
 addEventListener('keydown',e=>{if(S&&S.scr==='replay'&&(e.key===' '||e.key==='Enter')){e.preventDefault();replayFast=true}});

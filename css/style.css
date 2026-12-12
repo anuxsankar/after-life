@@ -662,3 +662,25 @@ body[data-scr=rolling] .die{font-size:26px}
 @media(max-width:600px){.pair .flip,.pair .pcard{height:276px}}
 .torder{list-style:none;margin:.5em 0 .6em;padding:0;display:flex;flex-wrap:wrap;gap:.35em 1.2em;font-size:13px;color:var(--dim)}
 .torder li{display:flex;align-items:baseline;gap:.45em}.torder li b{font:12px "Departure Mono",monospace;color:var(--a);border:1px solid color-mix(in srgb,var(--a) 50%,transparent);border-radius:3px;padding:0 .35em}
+/* Oracle visions: a small icon on the left as an anchor */
+.box .vis,.rawbox .vis{position:relative;padding-left:40px}
+.vis .vic{position:absolute;left:10px;top:9px;width:20px;height:20px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--a) 35%,transparent);border-radius:3px;color:var(--a);font-style:normal}
+.vis .vic .ic{margin:0;width:12px;height:12px}
+.vis:hover .vic{border-color:var(--a)}
+/* card jobs look different: Guard = double frame + Defence lit, Striker = solid frame + Attack lit, Helper = dashed frame */
+.pcard .jb{display:inline-flex;align-items:center;gap:.35em;color:var(--ink);border:1px solid #3a3a3a;border-radius:3px;padding:0 .4em;margin-top:.15em}
+.pcard .jb .ic{margin:0;width:.85em;height:.85em}
+.pcard.j-guard{border-style:double;border-width:4px}
+.pcard.j-helper{border-style:dashed}
+.pcard.j-striker .pad span:first-child b,.pcard.j-guard .pad span+span b{color:var(--sc)}
+.pcard.j-striker .pad span:first-child{background:color-mix(in srgb,var(--sc) 8%,transparent)}
+.pcard.j-guard .pad span+span{background:color-mix(in srgb,var(--sc) 8%,transparent)}
+.pcard.j-guard .jb{border-style:double;border-width:3px}.pcard.j-helper .jb{border-style:dashed}
+/* dice roll -> result: the top stays put, the outcome unfolds below it */
+@keyframes rin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.fromroll .result{animation:rin .35s ease-out both}
+.fromroll .story{animation:rin .45s ease-out .35s both}
+.fromroll .chg{animation:rin .45s ease-out .7s both}
+.fromroll details.real{animation:rin .45s ease-out .9s both}
+#zMove.fromroll{animation:rin .5s ease-out 1.05s both}
+@media(prefers-reduced-motion:reduce){.fromroll *,#zMove.fromroll{animation:none!important}}
