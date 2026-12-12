@@ -45,7 +45,7 @@ function finaleHtml(R,kicker,title,story){const nwB=bookCheck();const [code,pn,p
  ${nwB.length?`<div class="gift">${nwB.length} new secret truth${nwB.length>1?'s':''} written in the book: ${nwB.map(id=>esc(TRUTHS.find(t=>t[0]===id)[1])).join(' ')}</div>`:''}
  ${tp}
  ${diff.length?`<div class="led"><h3>What made this world different</h3><ul>${diff.map(f=>`<li>${esc(fpPlain(f))}</li>`).join('')}</ul></div>`:''}
- <div class="pers">What kind of god were you?<b>${esc(pn)}</b>${esc(pl)}<span class="code">${code}</span></div>
+ <div class="pers">How you played<b>${esc(pn)}</b>${esc(pl)}<span class="code">${code}</span></div>
  ${credits?`<ul class="credits"><li>The last moments you touched</li>${credits}</ul>`:''}
  ${S.dayKey?`<div class="gift">Today’s timeline, ${S.dayKey}. Everyone playing ${esc(strat().n)} today got the same luck. <button class="btn ghost" id="share">Copy my result</button></div><div class="board" id="board">${boardHtml(R.m)}</div>`:''}
  <div class="acts"><button class="btn big" id="again">Return to the end of time</button><button class="btn ghost" id="finReport">See all your runs</button></div>`}
