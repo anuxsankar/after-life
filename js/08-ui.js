@@ -147,3 +147,38 @@ setInterval(drawOracleArt,RM?2000:120);
 function attn(el,dur=800){if(!el||RM||!window.decodeText)return;const t=el.textContent;if(!t.trim())return;window.decodeText(el,t,dur)}
 /* after that, the cards waiting to be picked wobble once to say "you're next" */
 function nudgeCards(delay=900){if(RM)return;setTimeout(()=>{document.querySelectorAll('.pair .flip[data-pick]:not(.open)').forEach((f,i)=>{f.classList.remove('nudge');void f.offsetWidth;f.style.animationDelay=(i*.12)+'s';f.classList.add('nudge')})},delay)}
+
+/* ---------- big moments in an overlay: one system (Oracle visions, boss reward) ----------
+   1. a scene animation fills the screen (its motif: ripples for the Oracle, a burst of light for a reward)
+   2. it settles into an animated anchor art in the middle, which rises to the top and keeps moving there
+   3. the content (heading + choices) appears under the anchor.  Click or any key skips to 3. */
+const MOTIF={
+ ripples(x,t,c){const {cols,rows,cw,chh,cx,cy,shown,col}=c;const CH=' .·:-=+*≈#',R=Math.max(cols,rows*2),front=t*R*.55;
+  const ax=cx+Math.sin(t*.7)*cols*.1,ay=cy+Math.cos(t*.5)*rows*.06,bx=cx-Math.sin(t*.6)*cols*.1,by=cy-Math.cos(t*.8)*rows*.06;x.font='13px "Departure Mono",monospace';x.fillStyle=col;
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const dd=Math.hypot(i-cx,(j-cy)*2);if(dd>front||dd<14)continue;const d1=Math.hypot(i-ax,(j-ay)*2),d2=Math.hypot(i-bx,(j-by)*2);let v=(Math.sin(d1*.42-t*3.2)+Math.sin(d2*.42-t*3.2))/2;
+   const edge=Math.max(0,1-(front-dd)/3);v=v*.5+.5;v=v*v;v=Math.min(1,v*(1.15-Math.min(1,dd/(R*.7)))*1.3+edge*.35);const k=Math.floor(v*(CH.length-1));if(k<2)continue;x.globalAlpha=(shown?.14:.7)*(.35+v*.65);x.fillText(CH[k],i*cw,j*chh)}},
+ burst(x,t,c){const {W,H,ax,ay,shown,col,P}=c;const R=Math.hypot(W,H)/2;x.font='14px "Departure Mono",monospace';x.textAlign='center';x.textBaseline='middle';
+  if(t<.3){x.globalAlpha=1-t/.3;x.fillStyle=col;x.beginPath();x.arc(W/2,H/2,8+t*220,0,6.283);x.fill()}
+  for(const p of P){const r=R*p.v*(1-Math.exp(-t*2.6));const life=(t*.5+p.v)%1.4;const fade=t<1.6?Math.max(0,1-t/1.6):.0;const drift=shown?Math.max(0,.5-life)*.5:0;const a=Math.max(fade,drift);if(a<=0)continue;
+   x.globalAlpha=a*(shown?.5:1);x.fillStyle=p.w?'#e8e6df':col;const rr=shown&&t>1.6?(life*R*.35):r;x.fillText(p.c,(shown&&t>1.6?ax:W/2)+Math.cos(p.a)*rr,(shown&&t>1.6?ay:H/2)+Math.sin(p.a)*rr*.6)}
+  if(t<1.2){x.globalAlpha=Math.max(0,.6-t/2);x.strokeStyle=col;x.lineWidth=2;x.beginPath();x.ellipse(W/2,H/2,t*R*1.2,t*R*.84,0,0,6.283);x.stroke()}
+  x.textAlign='start';x.textBaseline='top'}};
+function overlayMoment(d,o){const show=()=>{if(d.classList.contains('shown'))return;d.classList.add('shown');setTimeout(()=>{attn(d.querySelector('.rwh'),800);o.done&&o.done()},150)};
+ d.classList.add('moment');if(RM){d.classList.add('shown','still');setTimeout(()=>o.done&&o.done(),0);return}d.classList.add('intro');
+ const cv=document.createElement('canvas');cv.className='mcanvas';d.prepend(cv);const x=cv.getContext('2d');const col=getComputedStyle(document.body).getPropertyValue('--a').trim()||'#7fe0d4';
+ let W,H,cw=8,chh=16,cols,rows,ew=10,eh=18;const size=()=>{const r=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;x.setTransform(r,0,0,r,0,0);x.font='13px "Departure Mono",monospace';cw=Math.ceil(x.measureText('M').width)||8;cols=Math.ceil(W/cw);rows=Math.ceil(H/chh);x.font='16px "Departure Mono",monospace';ew=x.measureText('M').width||10};size();addEventListener('resize',size);
+ const P=Array.from({length:160},(_,i)=>({a:Math.random()*6.283,v:.25+Math.random()*.9,c:'*+·.×'[i%5],w:Math.random()<.25}));
+ const t0=performance.now();let skipped=false,off=0;const skip=()=>{skipped=true};d.addEventListener('pointerdown',skip,{once:true});addEventListener('keydown',skip,{once:true});
+ const ease=u=>u<=0?0:u>=1?1:1-Math.pow(1-u,3);const T=o.at||{appear:0,rise:1.35,show:1.75};
+ (function f(now){if(!d.isConnected){removeEventListener('resize',size);removeEventListener('keydown',skip);return}let t=Math.max(0,(now-t0)/1000)+off;if(skipped&&t<T.show+.45){off+=T.show+.45-t;t=T.show+.45}
+  const rise=ease((t-T.rise)/.6),eyY=H/2+((o.top||78)-H/2)*rise;if(t>=T.show)show();const shown=d.classList.contains('shown');
+  x.clearRect(0,0,W,H);x.textBaseline='top';const art=o.art(t).split('\n'),aw=art[0].length*ew,ah=art.length*eh,ex=W/2-aw/2,ey=eyY-ah/2;
+  MOTIF[o.motif](x,t,{W,H,cols,rows,cw,chh,cx:cols/2,cy:eyY/chh,ax:W/2,ay:eyY,shown,col,P});
+  if(t>=T.appear){x.font='16px "Departure Mono",monospace';x.fillStyle=col;x.globalAlpha=Math.min(1,(t-T.appear)*3);art.forEach((r,k)=>x.fillText(r,ex,ey+k*eh))}
+  x.globalAlpha=1;requestAnimationFrame(f)})(t0)}
+/* the reward's anchor: two cards held up, light pouring from behind them, a shine sweeping across */
+function rewardArt(t){const W=30,H=9,g=Array.from({length:H},()=>Array(W).fill(' '));const cx=15;
+ for(let i=0;i<14;i++){const a=-Math.PI*(.08+.84*i/13)+Math.sin(t*1.3+i)*.04,r=10+Math.sin(t*2.4+i*1.7)*1.6;const x=Math.round(cx+Math.cos(a)*r*1.25),y=Math.round(6+Math.sin(a)*r*.5);if(x>=0&&x<W&&y>=0&&y<H&&(i+Math.floor(t*4))%4)g[y][x]=Math.abs(Math.cos(a))>.75?'-':Math.abs(Math.cos(a))<.3?'|':Math.cos(a)>0?'/':'\\'}
+ const card=[' .-----. ',' |  *  | ',' | ??? | ',' |  *  | ',' `-----` '];const sh=Math.floor((t*7)%16)-3;
+ [[cx-9,2],[cx+0,3]].forEach(([ox,oy],n)=>card.forEach((r,k)=>{for(let i=0;i<r.length;i++){const ch=r[i];if(ch===' ')continue;let c=ch;if(ch==='*'||ch==='?'){const lit=Math.abs(i+n*4-sh)<1.5;c=lit?'#':ch}g[oy+k]&&(g[oy+k][ox+i]=c)}}));
+ return g.map(r=>r.join('')).join('\n')}

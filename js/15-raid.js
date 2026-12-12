@@ -178,22 +178,10 @@ function givePrize(p){if(p==='coin'){S.coins=Math.min(3,(S.coins||0)+1);return '
 
 /* boss reward: its own overlay, so it never gets lost under the fight log */
 function openReward(name){if($('#reward')||!S.found)return;const d=document.createElement('div');d.id='reward';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
- d.innerHTML=`<div class="rwbox"><p class="eyebrow">You beat ${esc(name)}</p><h2 class="rwh">Your reward</h2>${revealHtml()}<div class="row act rwact" hidden><button class="btn big" id="rwDone">Take it and continue</button></div></div>`;document.body.appendChild(d);
+ d.innerHTML=`<div class="rwbox"><h2 class="rwh">Your reward for beating ${esc(name)}</h2>${revealHtml()}<div class="row act rwact" hidden><button class="btn big" id="rwDone">Take it and continue</button></div></div>`;document.body.appendChild(d);
  d.addEventListener('click',ev=>{const fl=ev.target.closest('.flip[data-pick]');if(fl&&S.foundKept==null){keepCard(+fl.dataset.pick);rewardPicked();return}if(ev.target.closest('#rwDone'))closeReward()});
  d.addEventListener('keydown',ev=>{if(ev.target.dataset&&ev.target.dataset.pick!=null&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();ev.stopPropagation();if(S.foundKept==null){keepCard(+ev.target.dataset.pick);rewardPicked()}}});
- requestAnimationFrame(()=>d.classList.add('on'));rewardBurst(d,()=>{attn(d.querySelector('.rwh'),800);nudgeCards(900)})}
-/* reward opening: the beaten boss bursts into sparks of light, a ring spreads, then the two cards rise into view. Click or any key skips. */
-function rewardBurst(d,done){const show=()=>{if(d.classList.contains('shown'))return;d.classList.add('shown');done&&setTimeout(done,150)};if(RM){show();return}d.classList.add('intro');
- const cv=document.createElement('canvas');cv.className='rburst';d.prepend(cv);const x=cv.getContext('2d');const col=getComputedStyle(document.body).getPropertyValue('--a').trim()||'#7fe0d4';
- let W,H;const size=()=>{const r=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;x.setTransform(r,0,0,r,0,0)};size();addEventListener('resize',size);
- const P=Array.from({length:180},(_,i)=>{const a=Math.random()*6.283,v=.25+Math.random()*.9;return{a,v,c:'*+·.×'[i%5],w:Math.random()<.25}});
- const t0=performance.now();let skipped=false;const skip=()=>{skipped=true};d.addEventListener('pointerdown',skip,{once:true});addEventListener('keydown',skip,{once:true});
- (function f(now){if(!d.isConnected){removeEventListener("resize",size);removeEventListener("keydown",skip);return}let t=Math.max(0,(now-t0)/1000);if(skipped&&t<1.3)t=1.3;
-  x.clearRect(0,0,W,H);const cx=W/2,cy=H/2,R=Math.hypot(W,H)/2;x.textAlign='center';x.textBaseline='middle';
-  if(t<.25){x.globalAlpha=1-t/.25;x.fillStyle=col;x.beginPath();x.arc(cx,cy,10+t*160,0,6.283);x.fill()}
-  x.font='14px "Departure Mono",monospace';for(const p of P){const r=R*p.v*(1-Math.exp(-t*2.6));const fade=Math.max(0,1-t/1.6);if(fade<=0)continue;x.globalAlpha=fade*(d.classList.contains('shown')?.5:1);x.fillStyle=p.w?'#e8e6df':col;x.fillText(p.c,cx+Math.cos(p.a)*r,cy+Math.sin(p.a)*r*.7)}
-  const rr=t*R*1.2;if(t<1.2){x.globalAlpha=Math.max(0,.6-t/2);x.strokeStyle=col;x.lineWidth=2;x.beginPath();x.ellipse(cx,cy,rr,rr*.7,0,0,6.283);x.stroke()}
-  x.globalAlpha=1;if(t>=.75)show();if(t<2.2)requestAnimationFrame(f);else cv.remove()})(t0)}
+ requestAnimationFrame(()=>d.classList.add('on'));overlayMoment(d,{motif:'burst',art:rewardArt,top:92,at:{appear:.3,rise:1.2,show:1.6},done:()=>nudgeCards(900)})}
 function rewardPicked(){const d=$('#reward');if(!d)return;setTimeout(()=>{const a=d.querySelector('.rwact');if(a){a.hidden=false;$('#rwDone').focus()}},RM?0:1300)}
 function closeReward(){const d=$('#reward');if(!d)return;const c=S.found&&S.found[S.foundKept];d.classList.remove('on');setTimeout(()=>d.remove(),RM?0:250);const l=$('#rwline');if(l&&c)l.innerHTML=`${I('cards')}<span><b>Your reward:</b> ${esc(c.n)} joined your cards.</span>`;refresh();const nb=$('#toTrail')||$('#finish');if(nb)nb.focus({preventScroll:true})}
 

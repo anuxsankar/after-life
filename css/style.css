@@ -909,3 +909,16 @@ body[data-scr=result] #move:has(.pair:not(.picked)) .row.act{display:none}
 .bcard.pv{box-shadow:0 0 0 2px var(--a)}
 .pvtag span{white-space:nowrap}
 .pvtag.boss b{color:var(--a);display:flex}
+/* big moments in an overlay (one system): scene animation -> anchor art at the top -> content under it */
+.moment canvas.mcanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.moment{place-items:start center!important;padding:160px 16px 20px!important}
+.moment.still{padding-top:24px!important}
+.moment>div{position:relative;z-index:1}
+.moment.intro>div{opacity:0;transform:scale(.96) translateY(10px)}
+.moment.on.shown>div{opacity:1;transform:none;transition:opacity .45s,transform .45s}
+.moment.intro{background:rgba(0,0,0,.9)!important}
+.moment.shown{background:rgba(0,0,0,.9)!important}
+#reward.moment .rwbox{background:none;border:0;box-shadow:none;max-width:640px}
+#reward.moment .rwh{font-size:24px}
+#reward.moment{padding-top:178px!important}
+.moment.intro,.moment.shown{background:rgba(0,0,0,.94)!important}
