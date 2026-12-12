@@ -208,7 +208,7 @@ function previewRound(r){clearPreview();const F=FIGHT;const e=F?F.e:byId[S.cur];
  let units;if(F)units=F.cs.map((x,i)=>({el:document.querySelectorAll('#frow .fslot')[i],hp:x.hp,max:x.max,atk:x.atk,alive:x.hp>0}));
  else{const P=formCards();units=P.map((c,i)=>{const full=c||FILLER;return{el:document.querySelector(`.slot3[data-slot="${i}"]`),hp:fDef(full),max:fDef(full),atk:fAtk(full),alive:true}})}
  const alive=units.filter(u=>u.alive&&u.el);if(!alive.length)return;const bc=document.querySelector('.bcard');
- if(m[1]==='guard'||m[1]==='heal'){if(bc){bc.classList.add('pv');const t=document.createElement('div');t.className='pvtag boss';t.textContent=m[1]==='guard'?'Braces: your next hits do half':`Heals ${m[2]}`;bc.appendChild(t)}return}
+ if(m[1]==='guard'||m[1]==='heal'){if(bc){bc.classList.add('pv');const t=document.createElement('div');t.className='pvtag boss';t.innerHTML=m[1]==='guard'?`<b>${I('shield')}</b><span>Braces: your next hits do half</span>`:`<b>+${m[2]}</b><span>It heals</span>`;bc.appendChild(t)}return}
  const tg=m[1]==='all'?alive:m[1]==='back'?[alive[alive.length-1]]:m[1]==='strong'?[alive.slice().sort((a,b)=>b.atk-a.atk)[0]]:[alive[0]];
  tg.forEach(u=>{u.el.classList.add('pv');const left=Math.max(0,u.hp-m[2]);const t=document.createElement('div');t.className='pvtag'+(left<=0?' out':'');t.innerHTML=`<b>−${m[2]}</b><span>${left<=0?'Out':left+'/'+u.max+' left'}</span>`;(u.el.querySelector('.pcard')||u.el).appendChild(t)})}
 function clearPreview(){document.querySelectorAll('.pv').forEach(x=>x.classList.remove('pv'));document.querySelectorAll('.pvtag').forEach(x=>x.remove())}

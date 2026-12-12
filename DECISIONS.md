@@ -125,3 +125,4 @@ Anu's calls, newest last. Add a dated line whenever Anu decides something.
 - Hover (or focus) a round on the boss card: the cards it would hit light up red with the damage and the health left ("−7 · 2/9 left", or "Out"); brace and heal rounds label the boss instead. Works on the fight screen (current health) and the boss screen before the fight (Anu).
 - Fix: the Oracle dock tab showed two eyes.
 - Tab shortcuts toggle (Anu): P, O, Y, J, B open their tab and the same key closes it; M opens and closes the Menu; another letter switches tabs.
+- Fix: the round preview label for heal and brace rounds stretched into a long broken box; it is now a small tag over the boss art ("+8 / It heals").

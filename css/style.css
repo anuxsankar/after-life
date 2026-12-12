@@ -905,6 +905,7 @@ body[data-scr=result] #move:has(.pair:not(.picked)) .row.act{display:none}
 .pvtag b{font-size:26px;font-weight:400;color:#ff4b3a;line-height:1}
 .pvtag span{font-size:11px;color:var(--ink,#e8e6df)}
 .pvtag.out span{color:#ff4b3a}
-.pvtag.boss{top:30%;border-color:var(--a);font-size:12px;color:var(--ink,#e8e6df);white-space:nowrap}
+.pvtag.boss{top:110px;bottom:auto;transform:translateX(-50%);width:max-content;max-width:90%;border-color:var(--a);font-size:13px;color:var(--ink,#e8e6df);white-space:nowrap;padding:8px 12px}
 .bcard.pv{box-shadow:0 0 0 2px var(--a)}
 .pvtag span{white-space:nowrap}
+.pvtag.boss b{color:var(--a);display:flex}
