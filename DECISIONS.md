@@ -38,6 +38,7 @@ Anu's calls, newest last. Add a dated line whenever Anu decides something.
 - Card flip: both faces swap exactly edge-on (ease-in-out, swap at half time), so nothing vanishes mid-turn.
 - Health icon is a smaller plus, to sit with the others.
 - The Oracle window and box show your coins as a small chip at the top right ("2/3"; hover explains). Anu: vertical space is precious.
+- Every moment and boss screen decodes its title the first time you see it (Anu: event screens like The Great Dying get the same decode).
 - Bug: after a fight the art was measured while hidden (30 columns); it now re-measures whenever the screen changes.
 
 ## Dec 12, 2026: v0.20 playtest, round 3
