@@ -827,3 +827,5 @@ body.glitching #bar{animation:glflick .12s steps(2) infinite}
 @media(prefers-reduced-motion:reduce){.oraclebox.offer .oglow{animation:none}}
 /* cards found after a roll: the way on appears only once you've taken one, so it never covers the cards (no silent auto-pick) */
 body[data-scr=result] #move:has(.pair:not(.picked)) .row.act{display:none}
+/* the Oracle's eye marks choices and jumps that lead to your vision */
+.ch .fx .leads,.tr .nw{display:inline-flex;align-items:center;gap:.4em}
