@@ -13,12 +13,17 @@ function flush(){let h='';for(let y=0;y<ROWS;y++){let rc=-1;for(let x=0;x<COLS;x
 function stars(t,n,top,bot,seed=3){for(let i=0;i<n;i++){const x=Math.floor(hr(i,1,seed)*COLS),y=top+Math.floor(hr(i,2,seed)*(bot-top));const f=Math.sin(t*1.5+i)*.5+.5;pt(x,y,f>.85?'*':f>.4?'.':'\u00b7',f>.85?6:5)}}
 function waves(y0,y1,t,sp,c=3,dense=1){for(let y=y0;y<y1;y++)for(let x=0;x<COLS;x++){const v=Math.sin(x*.32+t*sp+y*1.7)+Math.sin(x*.11-t*sp*.6+y);if(v>1.3*dense)pt(x,y,'~',c);else if(v>.7*dense)pt(x,y,'-',5)}}
 function ground(y,ch,c=5){for(let x=0;x<COLS;x++)pt(x,y,ch,c)}
-function rise(n,x0,x1,yb,t,spd,chars,c,seed=5){for(let i=0;i<n;i++){const h=(t*spd+hr(i,3,seed)*yb)%yb;const x=x0+hr(i,4,seed)*(x1-x0)+Math.sin(t+i)*1.5;pt(x,yb-h,chars[i%chars.length],c)}}
+function rise(n,x0,x1,yb,t,spd,chars,c,seed=5,dr=0){for(let i=0;i<n;i++){const h=(t*spd+hr(i,3,seed)*yb)%yb;const x=x0+hr(i,4,seed)*(x1-x0)+Math.sin(t+i)*1.5+dr*h*(.8+hr(i,6,seed)*1.4);pt(x,yb-h,chars[i%chars.length],c)}}
 function mountain(cx,top,base,c=5){for(let y=top;y<=base;y++){const w=(y-top)*1.6+1;for(let x=-w;x<=w;x++){const ch=x<=-w+.9?'/':x>=w-.9?'\\':hr(cx+x|0,y,9)>.8?'^':' ';pt(cx+x,y,ch,c)}}}
 const W=()=>COLS,H=()=>ROWS;
 const SC={
  void(t){stars(0,0,0,0);const cx=COLS/2,cy=ROWS/2,mr=Math.min(COLS/2,ROWS);for(let i=0;i<110;i++){const r=Math.pow(hr(i,2,7),.7)*mr,a=hr(i,1,7)*6.283+t*.03*(1.4-r/mr);const f=Math.sin(t*.8+i*2.1)*.5+.5;pt(cx+Math.cos(a)*r*2,cy+Math.sin(a)*r*.9,f>.92?'*':f>.5?'.':'\u00b7',f>.92?6:5)}const p=Math.sin(t*.7);pt(cx,cy,p>.3?'O':p>-.3?'o':'\u00b7',2);if(p>.3){pt(cx-1,cy,'(',2);pt(cx+1,cy,')',2)}},
- vents(t){waves(0,2,t,1.2,3);for(let y=2;y<ROWS-3;y++)for(let x=0;x<COLS;x++)if(hr(x,y,2)>.985)pt(x,y,'.',5);const vs=[.18,.5,.8];vs.forEach((v,i)=>{const x=Math.floor(COLS*v),hgt=3+i%2*2;for(let k=0;k<hgt;k++)tx(x-1,ROWS-3-k,k===hgt-1?'/^\\':'|#|',5);rise(9,x-2,x+3,ROWS-3-hgt,t+i*3,2.2,['o','\u00b0','.','~'],i===1?2:5,i+11)});ground(ROWS-2,'=',5);ground(ROWS-1,'#',5);rise(10,0,COLS,ROWS-3,t,.7,['o','\u00b7'],1,21)},
+ vents(t){waves(0,2,t,1.2,3);for(let y=2;y<ROWS-3;y++)for(let x=0;x<COLS;x++)if(hr(x,y,2)>.985)pt(x,y,'.',5);
+  /* black smokers: wide, craggy mounds on the sea floor with smoke drifting off sideways (Anu: tall pillars read wrong) */
+  const M=[['   ,_  _,   ','  /:.\\/.:\\  ',' /.:.::.:.\\_','/:.:.:.:.:.:\\'],['     ,_ _,      ','   _/:.V.:\\_    ','  /.:.:.:.:.\\_  ',' /:.:.:.:.:.:.:\\','/.:.:.:.:.:.:.:.\\'],['  _,_   ',' /.:.\\_ ','/:.:.:.\\']];
+  const vs=[.18,.5,.8];vs.forEach((v,i)=>{const m=M[i],w=m[0].length,x0=Math.floor(COLS*v-w/2),top=ROWS-2-m.length;m.forEach((r,k)=>tx(x0,top+k,r,5));
+   const cx=x0+Math.floor(w/2),dr=i%2?.9:-.9;rise(i===1?16:11,cx-1,cx+2,top,t+i*3,1.1,['~','(',')','`','~','.'],i===1?2:5,i+11,dr)});
+  ground(ROWS-2,'=',5);ground(ROWS-1,'#',5);rise(10,0,COLS,ROWS-3,t,.7,['o','·'],1,21)},
  ocean(t){const sx=COLS-9;sp(sx,0,['\\ | /','- O -','/ | \\'],6);waves(4,ROWS-3,t,1,3);for(let x=2;x<COLS;x+=7)tx(x,ROWS-3,'(@)',1);ground(ROWS-2,'%',1);ground(ROWS-1,'#',5);rise(14,0,COLS,ROWS-3,t,1.3,['o','\u00b0'],1,4)},
  ice(t){for(let i=0;i<60;i++){const x=(hr(i,1,6)*COLS+Math.sin(t+i)*2)%COLS,y=(t*2+hr(i,2,6)*ROWS)%(ROWS-5);pt(x,y,i%3?'.':'*',6)}for(let y=ROWS-5;y<ROWS;y++)for(let x=0;x<COLS;x++)pt(x,y,hr(x,y,4)>.9?'#':y===ROWS-5?'_':'=',y===ROWS-5?6:5);const vx=Math.floor(COLS*.75);mountain(vx,ROWS-8,ROWS-5,5);rise(6,vx-1,vx+2,ROWS-8,t,2,['^','*'],2,8)},
  reef(t){waves(0,2,t,1,3);for(let x=1;x<COLS;x+=4){const h=2+Math.floor(hr(x,0,5)*4);for(let k=0;k<h;k++)pt(x+(Math.sin(t*1.5+x+k*.6)>0?1:0),ROWS-2-k,k%2?')':'(',1)}ground(ROWS-1,'_',5);const fish=[['><(((\u00b0>',1,.9,4],['{ooooo}',4,.5,7],['(=|=)',6,.35,ROWS-3],['<\u00b0)))><',3,-.7,9],['>=>',1,1.4,11]];fish.forEach(([s,c,v,y],i)=>{const span=COLS+s.length;let x=((t*v*6+i*17)%span+span)%span-s.length;tx(x,y,s,c)})},

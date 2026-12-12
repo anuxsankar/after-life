@@ -97,3 +97,4 @@ Anu's calls, newest last. Add a dated line whenever Anu decides something.
 - Boss reward overlay: cards centred with even spacing, both cards the same height.
 - Taller number strip under the die. Boss cards get a slow light sweep to mark them as special; other cards get a faint light that follows the pointer (Anu).
 - Empty places in a fight are filled by "Villagers": a real card with its own animated crowd art (plainer, dashed frame, "Not your card"), and the battle log says villagers joined the fight (Anu).
+- First life scene redrawn: the vents are wide craggy mounds on the sea floor with smoke drifting off sideways, instead of tall pillars with round bubbles (Anu: the old art read as phallic).
