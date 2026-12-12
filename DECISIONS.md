@@ -112,3 +112,4 @@ Anu's calls, newest last. Add a dated line whenever Anu decides something.
 - Title destruction: the "HOW IT ENDS" label stays above the red answer (only the other corner labels scatter), so the answer keeps its question (Anu).
 - "The lights go out" ending: the Earth no longer crumbles and falls like powder; with the sun gone it just darkens, speck by speck, into the void, then the stars (Anu).
 - Choices and jumps that lead to your vision are marked with the Oracle eye icon instead of ◉ (Anu).
+- Fix: sidebar boxes jumped up and down on every re-render because the Danger ahead and Oracle art filled in a tick later; the art now draws the moment a box is rendered (Anu).

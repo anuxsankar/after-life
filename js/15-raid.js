@@ -38,7 +38,8 @@ document.addEventListener('pointerout',e=>{const c=e.target.closest&&e.target.cl
 /* ---------- boss art: every [data-boss] and Danger ahead picture animates; bosses glitch on hover ---------- */
 let baT=0;const baGl=new WeakMap();
 function drawDanger(){}
-setInterval(()=>{baT++;const calm=!RM&&stageT()<2.8;document.querySelectorAll('[data-boss],[data-dart]').forEach(el=>{const id=baId(el.dataset.boss||el.dataset.dart);if(!id)return;if(el.dataset.dart){if(calm){if(!el.classList.contains('calm')){el.classList.add('calm');el.innerHTML=baRender(id,0,false)}return}if(el.classList.contains('calm')){el.classList.remove('calm');el._kick=1;el.classList.add('erupt');setTimeout(()=>el.classList.remove('erupt'),900)}}let g=baGl.get(el)||0;if(el._kick&&!RM){el._kick=0;g=5}else if(g>0)g--;else if(!RM&&Math.random()<.01)g=3;baGl.set(el,g);el.classList.toggle('glitch',g>0);el.innerHTML=baRender(id,RM?40:baT,g>0)})},RM?2000:110);
+function drawBossArt(){baT++;const calm=!RM&&stageT()<2.8;document.querySelectorAll('[data-boss],[data-dart]').forEach(el=>{const id=baId(el.dataset.boss||el.dataset.dart);if(!id)return;if(el.dataset.dart){if(calm){if(!el.classList.contains('calm')){el.classList.add('calm');el.innerHTML=baRender(id,0,false)}return}if(el.classList.contains('calm')){el.classList.remove('calm');el._kick=1;el.classList.add('erupt');setTimeout(()=>el.classList.remove('erupt'),900)}}let g=baGl.get(el)||0;if(el._kick&&!RM){el._kick=0;g=5}else if(g>0)g--;else if(!RM&&Math.random()<.01)g=3;baGl.set(el,g);el.classList.toggle('glitch',g>0);el.innerHTML=baRender(id,RM?40:baT,g>0)})}
+setInterval(drawBossArt,RM?2000:110);
 document.addEventListener('pointerover',e=>{const b=e.target.closest&&e.target.closest('.bcard,.box.danger');if(b){const p=b.querySelector('[data-boss],[data-dart]');if(p)p._kick=1}});
 
 /* ---------- the fight itself ---------- */

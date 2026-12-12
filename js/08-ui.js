@@ -125,7 +125,10 @@ function oracleArt(t,shut){const W=30,H=9,g=Array.from({length:H},()=>Array(W).f
  return g.map(r=>r.join('')).join('\n')}
 /* first moment of a run: the Oracle's eye stays shut, then opens (STAGE set when you arrive from the warp) */
 const stageT=()=>window.__stage?(performance.now()-window.__stage)/1000:99;
-setInterval(()=>{const t=RM?1:performance.now()/1000;const st=stageT();const shut=RM?0:st<1.6?2:st<2.0?1:0;document.querySelectorAll('[data-oart]').forEach(el=>el.textContent=oracleArt(t,shut))},RM?2000:120);
+function drawOracleArt(){const t=RM?1:performance.now()/1000;const st=stageT();const shut=RM?0:st<1.6?2:st<2.0?1:0;document.querySelectorAll('[data-oart]').forEach(el=>el.textContent=oracleArt(t,shut))}
+setInterval(drawOracleArt,RM?2000:120);
+/* fill art the moment a box is re-rendered, so boxes never render empty and jump when the art arrives */
+{let q=0;const fill=()=>{if(q)return;q=1;queueMicrotask(()=>{q=0;drawOracleArt();window.drawBossArt&&drawBossArt()})};new MutationObserver(ms=>{if(ms.some(m=>[...m.addedNodes].some(n=>n.nodeType===1&&(n.matches('[data-oart],[data-dart],[data-boss]')||n.querySelector('[data-oart],[data-dart],[data-boss]')))))fill()}).observe(document.body,{childList:true,subtree:true})}
 
 /* ---------- attention: the text to read next decodes like the title (one pattern across screens) ---------- */
 function attn(el,dur=800){if(!el||RM||!window.decodeText)return;const t=el.textContent;if(!t.trim())return;window.decodeText(el,t,dur)}
