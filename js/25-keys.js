@@ -3,7 +3,7 @@
    After a new screen appears, a keyboard player's highlight lands on its first action, with a short guard so a
    held or double-tapped Space can't pick something unseen. Letters open the dock: P party, O Oracle, Y 2026, J journey, B book, M menu. */
 (()=>{let kb=false,guardT=0;
-const ACT='.ch,.tr,[data-stance],.rps,[data-stake],[data-pick],.btn';
+const ACT='.ch,.tr,[data-stance],.rps,[data-stake],[data-pick],.btn,#frow .fslot';
 const vis=el=>el.offsetParent!==null&&!el.disabled&&el.getAttribute('aria-disabled')!=='true'&&!el.closest('[hidden],.picked');
 function scope(){const o=$('#oracleov');if(o)return o.classList.contains('shown')?[o]:[];const r=$('#reward');if(r)return [r];
  if(document.body.classList.contains('introOn')||!$('#menu').hidden||(!$('#sheet').hidden&&!$('#sheet').classList.contains('float')))return null;return [$('#panel'),$('#move')].filter(Boolean)}
@@ -23,11 +23,11 @@ addEventListener('keydown',e=>{if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.al
  if(/^Arrow(Up|Down|Left|Right)$/.test(k)){e.preventDefault();const d=k==='ArrowDown'||k==='ArrowRight'?1:-1;mark(i<0?list[d>0?0:list.length-1]:list[(i+d+list.length)%list.length]);return}
  if(k===' '||k==='Enter'){if(performance.now()<guardT){e.preventDefault();return}
   if(i>=0){if(a.dataset.pick!=null||!/^(BUTTON|A)$/.test(a.tagName)){e.preventDefault();a.click()}return} // buttons click themselves
-  e.preventDefault();const big=list.filter(el=>el.matches('.btn.big'));const pick=list.filter(el=>!el.matches('.btn'));
+  e.preventDefault();const big=list.filter(el=>el.matches('.btn.big'));const pick=list.filter(el=>!el.matches('.btn,.fslot'));
   if(big.length&&!pick.length)big[0].click();else mark(list[0])}},false);
 // a new screen: put a keyboard player's highlight on its first action
 let pend=0;const settle=()=>{cancelAnimationFrame(pend);pend=requestAnimationFrame(()=>{if(!kb)return;const list=acts();if(!list||!list.length)return;const a=document.activeElement;if(list.includes(a))return;
- const first=list.find(el=>!el.matches('.btn:not(.big)'))||list[0];guardT=performance.now()+350;mark(first)})};
+ const first=list.find(el=>!el.matches('.btn:not(.big),.fslot'))||list[0];guardT=performance.now()+350;mark(first)})};
 // cards found after a roll: once the result has been read, bring both cards fully into view (no Page Down needed)
 let pickT=0;const showPick=()=>{clearTimeout(pickT);if(!$('#move .pair:not(.picked)'))return;pickT=setTimeout(()=>{const r=$('#move .reveal');if(!r||$('#move .pair.picked'))return;const b=r.getBoundingClientRect();const over=b.bottom+16-innerHeight;if(over>0)scrollBy({top:over,behavior:RM?'auto':'smooth'})},RM?0:1100)};
 ['#panel','#move'].forEach(q=>{const z=$(q);z&&new MutationObserver(()=>{settle();showPick()}).observe(z,{childList:true})});

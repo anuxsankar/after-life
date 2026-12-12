@@ -113,3 +113,8 @@ Anu's calls, newest last. Add a dated line whenever Anu decides something.
 - "The lights go out" ending: the Earth no longer crumbles and falls like powder; with the sun gone it just darkens, speck by speck, into the void, then the stars (Anu).
 - Choices and jumps that lead to your vision are marked with the Oracle eye icon instead of ◉ (Anu).
 - Fix: sidebar boxes jumped up and down on every re-render because the Danger ahead and Oracle art filled in a tick later; the art now draws the moment a box is rendered (Anu).
+- Boss fights go on until one side falls, at most 6 rounds (Anu picked this on the decision card). Each boss gets a "braces" turn (no hit, your next hits do half, shown with a shield on its card) and a "heals" turn, plus its biggest attack again. Boss health multiplier 1.55 -> 2.1, so win rates stay close to before (sim, 400 runs: average ladder 7.40, same as before). Late bosses change weak spot from round 4 (was round 3).
+- When the boss shrugs off a hit it resists, or is braced, a shield flares on its card with "Shrugs it off / only X damage" (Anu).
+- Between rounds you can tap two of your cards to swap their places (Anu asked to change the order mid-fight). The three cards you brought stay the same.
+- Your party is locked while a fight is on (Anu found the Party tab could change cards mid-fight); the tab shows the fighting order and points to swapping places on the fight screen.
+- The Journey tab is now a timeline (Anu): oldest at the top, grouped by age; each stop shows its year, an outcome dot (era colour = worked, grey = nothing changed, red = went wrong) and "X years later" between stops; skipped moments are faint; where you can jump next (on Where next) and the next dangers close it.

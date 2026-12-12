@@ -829,3 +829,52 @@ body.glitching #bar{animation:glflick .12s steps(2) infinite}
 body[data-scr=result] #move:has(.pair:not(.picked)) .row.act{display:none}
 /* the Oracle's eye marks choices and jumps that lead to your vision */
 .ch .fx .leads,.tr .nw{display:inline-flex;align-items:center;gap:.4em}
+/* boss shrugs off a hit it resists */
+.bcard{position:relative}
+.bcard.shrug{animation:shrug .5s ease-out}
+@keyframes shrug{0%{box-shadow:inset 0 0 0 2px var(--a),0 0 24px color-mix(in srgb,var(--a) 50%,transparent)}100%{box-shadow:inset 0 0 0 0 transparent,0 0 0 transparent}}
+.bcard .shld{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);z-index:6;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;animation:shld 1.3s ease-out forwards;text-align:center}
+.bcard .shld pre{margin:0;font:16px/1.05 var(--mono);color:var(--a);text-shadow:0 0 10px var(--a)}
+.bcard .shld b{font:13px var(--mono);font-weight:400;color:var(--ink,#e8e6df);background:rgba(7,7,7,.85);padding:1px 6px}
+.bcard .shld span{font:11px var(--mono);color:var(--dim);background:rgba(7,7,7,.85);padding:0 6px}
+@keyframes shld{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}30%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+/* fights until one side falls: notes, brace/heal turns, swapping places */
+.bcard .mvn{margin:6px 14px 10px;font-size:11px;color:var(--faint);font-family:var(--mono)}
+.bcard .mv li.mv-guard b,.bcard .mv li.mv-heal b{color:var(--dim)}
+.stance .brc{display:flex;gap:.5em;align-items:center;color:var(--a);margin:4px 0 0}
+.stance .swp{display:flex;gap:.5em;align-items:center}
+#frow .fslot{cursor:pointer}
+#frow .fslot.sel{outline:2px dashed var(--a);outline-offset:4px;border-radius:6px}
+#frow .fslot.swapped{animation:swapin .35s ease-out}
+@keyframes swapin{from{transform:translateY(-8px);opacity:.4}}
+.bcard.bheal{animation:bheal .7s ease-out}
+@keyframes bheal{0%{box-shadow:inset 0 0 0 2px #ff4b3a,0 0 22px rgba(255,75,58,.45)}100%{box-shadow:none}}
+/* party locked during a fight */
+#partyWrap .lockrow{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+#partyWrap .lockrow .sl{display:block;font:11px var(--mono);color:var(--faint);margin-bottom:4px}
+/* Journey tab: a timeline */
+.jtl{list-style:none;margin:8px 0 0;padding:0 0 0 4px;position:relative}
+.jtl::before{content:'';position:absolute;left:9px;top:6px;bottom:6px;border-left:1px solid var(--line2)}
+.jtl li{position:relative;padding-left:28px}
+.jtl .jera{margin:14px 0 6px;font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--a)}
+.jtl .jera:first-child{margin-top:0}
+.jtl .jera span{background:var(--bg,#070707);padding-right:6px}
+.jtl .jera.ahead{color:#ff4b3a}.jtl .jera.end,.jtl .jera.now{color:var(--faint)}
+.jtl .jgap{font:11px var(--mono);color:var(--faint);padding:2px 0 2px 28px}
+.jtl .jgap span::before{content:'↓ '}
+.jtl .jst{display:grid;grid-template-columns:minmax(0,1fr);gap:1px;padding-top:6px;padding-bottom:6px}
+.jtl .jst .dot{position:absolute;left:4px;top:10px;width:11px;height:11px;border-radius:50%;background:var(--bg,#070707);border:2px solid var(--a)}
+.jtl .jst .dot.g{background:var(--a)}
+.jtl .jst .dot.f{background:var(--line2);border-color:var(--dim)}
+.jtl .jst .dot.x{background:#ff4b3a;border-color:#ff4b3a}
+.jtl .jst.cur .dot{box-shadow:0 0 0 4px color-mix(in srgb,var(--a) 30%,transparent);animation:jpulse 1.8s ease-in-out infinite}
+@keyframes jpulse{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--a) 10%,transparent)}}
+.jtl .jst.skip{opacity:.5}.jtl .jst.skip .dot{border-style:dashed;border-color:var(--dim)}
+.jtl .jst.ahead .dot{border-color:#ff4b3a;border-style:dashed}
+.jtl .jst.opt .dot{border-color:var(--dim)}
+.jtl .jy{font:11px var(--mono);color:var(--faint)}
+.jtl .jst b,.jtl .jst .lnk{display:flex;align-items:center;gap:.45em;font:14px var(--mono);font-weight:400;color:var(--ink,#e8e6df)}
+.jtl .jo{font-size:12px;color:var(--dim)}.jtl .jo.g{color:var(--a)}.jtl .jo.x{color:#ff4b3a}
+.jtl .jst.cur b{color:var(--a)}
+@media(prefers-reduced-motion:reduce){.jtl .jst.cur .dot{animation:none}}
+#partyWrap .lockrow .sl b{margin-right:.4em}

@@ -96,7 +96,7 @@ Each strategy's "up" subjects get +10%, "down" subjects −5%. In the game these
 - Each boss shows its health, its 3 moves in order and what it is weak to (double damage) or shrugs off (half damage). Weak and shrug stats map to your tracked stats.
 - Moves: front card, every card, back card, or strongest card, for a set damage.
 - You pick up to 3 finds and their order with arrows. Empty places are filled by Ordinary people (attack 3, defence 5). The screen shows a forecast of the result.
-- Turn order each round: your front card strikes first, then the others in order, then the boss uses its next move. 3 rounds.
+- Turn order each round: your front card strikes first, then the others in order, then the boss uses its next move. A fight goes on until one side falls, at most 6 rounds (more than 6: if the boss has 25% health or less left it counts as close, otherwise a loss). Every boss has 6 moves: its 3 attacks, then one "braces" turn (no hit; your hits next round do half) and one "heals" turn (no hit; heals 15% of its health), and its biggest attack again. Late bosses change their weak spot from round 4. Between rounds you can tap two of your cards to swap their places (the three cards stay the same). Boss health = data hp x 2.1 (was x1.55 with 3 rounds; tuned so the sim's average ladder stays 7.4).
 - Win = boss at 0. You get the effect of the event choice that best matches your party's stats.
 - Just lost = boss under 25% health: you survive. Weak stat −2 and one other −1. (Black Death: its losses, softened.)
 - Lost = humanity ends. (Black Death: its losses twice over.)
