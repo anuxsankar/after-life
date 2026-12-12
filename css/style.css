@@ -651,3 +651,6 @@ body[data-scr=rolling] .die{font-size:26px}
 @media(prefers-reduced-motion:reduce){.flip.nudge{animation:none}}
 /* decoded headings in the game use the title's glitch letters */
 #panel .lv span.gl,#fend .lv span.gl,#move .lv span.gl{color:var(--a);opacity:.8}
+.coinsrow{display:flex;gap:10px;align-items:center;margin:6px 0 10px;padding:8px 10px;border:1px solid var(--line2);border-radius:4px;background:#0f0e0a;font-size:13px}
+.coinsrow .cc{display:flex;gap:4px}.coinsrow .cc i{color:#3d3a2c}.coinsrow .cc i.on{color:#ffd166}.coinsrow .cc .ic{width:16px;height:16px;margin:0}
+.coinsrow b{display:block;font:12px var(--mono);font-weight:400;color:#ffd166}.coinsrow small{display:block;color:var(--dim)}
