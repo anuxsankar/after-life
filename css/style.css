@@ -660,3 +660,5 @@ body[data-scr=rolling] .die{font-size:26px}
 .box .bh .t .cchip{margin-left:8px}
 @media(max-height:820px){.pair .flip,.pair .pcard{height:284px}}
 @media(max-width:600px){.pair .flip,.pair .pcard{height:276px}}
+.torder{list-style:none;margin:.5em 0 .6em;padding:0;display:flex;flex-wrap:wrap;gap:.35em 1.2em;font-size:13px;color:var(--dim)}
+.torder li{display:flex;align-items:baseline;gap:.45em}.torder li b{font:12px "Departure Mono",monospace;color:var(--a);border:1px solid color-mix(in srgb,var(--a) 50%,transparent);border-radius:3px;padding:0 .35em}
