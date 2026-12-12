@@ -48,17 +48,17 @@ const multOf=(F,c)=>{const wk=F.r>=2&&F.B.wk2?F.B.wk2:F.B.wk;return c.k&&c.k===w
 /* play one round with a stance; returns lines for the battle log */
 function fightRound(F,stance){const B=F.B,L=[];const up=()=>F.cs.filter(x=>x.hp>0);L.push({t:'Round '+(F.r+1)+': '+STANCES[stance].n,cls:'rd'});
  const helpers=up().filter(x=>x.job==='helper');const sharp=helpers.length;
- for(const x of up()){if(F.hp<=0)break;let base=x.atk;if(x.job==='guard')base=Math.ceil(base*.6);if(x.job==='helper')base=Math.ceil(base*.5);if(x.job==='striker')base+=sharp;let m=multOf(F,x.c);let k=stance==='attack'?(x.job==='striker'?1.5:1):.8;const d=Math.max(1,Math.ceil(base*m*k));F.hp=Math.max(0,F.hp-d);L.push({t:pick(ATKL[x.c.kind]||ATKL.custom).replace('{n}',x.c.n).replace('{d}',d)+(m>1?' A weak spot: double damage.':m<1?' It barely notices: half damage.':''),cls:m>1?'good':''})}
+ for(const x of up()){if(F.hp<=0)break;let base=x.atk;if(x.job==='guard')base=Math.ceil(base*.6);if(x.job==='helper')base=Math.ceil(base*.5);if(x.job==='striker')base+=sharp;let m=multOf(F,x.c);let k=stance==='attack'?(x.job==='striker'?1.5:1):.8;const d=Math.max(1,Math.ceil(base*m*k));F.hp=Math.max(0,F.hp-d);L.push({t:pick(ATKL[x.c.kind]||ATKL.custom).replace('{n}',x.c.n).replace('{d}',d)+(m>1?' A weak spot: double damage.':m<1?' It barely notices: half damage.':''),cls:m>1?'good':'',who:F.cs.indexOf(x),dmg:d,mult:m})}
  if(F.hp<=0){L.push({t:`${B.name} breaks. Humanity holds.`,cls:'good'});F.over=true;F.res='win';F.r++;return L}
  /* helpers patch up */
- const heal=stance==='patch'?2:1;for(const h of helpers){const t=up().filter(x=>x.hp<x.max).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];if(t){const v=Math.min(t.max-t.hp,(2+Math.floor(h.atk/2))*heal);if(v>0){t.hp+=v;L.push({t:`${h.c.n}: patches up ${t.c.n}, +${v}.`,cls:''})}}}
+ const heal=stance==='patch'?2:1;for(const h of helpers){const t=up().filter(x=>x.hp<x.max).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];if(t){const v=Math.min(t.max-t.hp,(2+Math.floor(h.atk/2))*heal);if(v>0){t.hp+=v;L.push({t:`${h.c.n}: patches up ${t.c.n}, +${v}.`,cls:'',who:F.cs.indexOf(h),heal:F.cs.indexOf(t),v})}}}
  if(stance==='patch')up().forEach(x=>{if(x.hp<x.max)x.hp++});
  /* the disaster moves */
  const [mn,how,n]=B.mv[F.r];const alive=up();let tg=how==='all'?alive:how==='back'?[alive[alive.length-1]]:how==='strong'?[alive.slice().sort((a,b)=>b.atk-a.atk)[0]]:[alive[0]];
  const guard=alive.find(x=>x.job==='guard');let dmg=n;let note='';
  if(stance==='hold'){if(how!=='all'&&guard){tg=[guard];dmg=Math.ceil(n/2);note=` ${guard.c.n} steps in front and takes it.`}else if(how==='all'){dmg=Math.ceil(n*(guard?.6:.8))}else dmg=Math.ceil(n*.8)}
  const ko=[];tg.forEach(x=>{x.hp=Math.max(0,x.hp-dmg);if(x.hp<=0){ko.push(x.c.n);if(!F.firstKO)F.firstKO=x.c}});
- L.push({t:`${mn}: ${how==='all'?'every card takes':tg[0].c.n+' takes'} ${dmg}.${note}${ko.length?' Out: '+ko.join(', ')+'.':''}`,cls:'bad'});
+ L.push({t:`${mn}: ${how==='all'?'every card takes':tg[0].c.n+' takes'} ${dmg}.${note}${ko.length?' Out: '+ko.join(', ')+'.':''}`,cls:'bad',hit:tg.map(x=>F.cs.indexOf(x)),dmg});
  F.r++;
  if(F.r===2&&B.wk2&&B.wk2!==B.wk)L.push({t:`${B.name} changes. In the last round it is weak to ${SN[B.wk2]}, not ${SN[B.wk]}.`,cls:'rd2'});
  if(!up().length){L.push({t:'Nobody is left standing.',cls:'bad'});F.over=true}
@@ -120,7 +120,13 @@ function stanceWhy(F,st){const mv=F.B.mv[F.r];if(st==='hold')return `A big hit (
 function stanceAsk(){const F=FIGHT;const mv=F.B.mv[F.r];const alive=F.cs.filter(x=>x.hp>0);const hasG=alive.some(x=>x.job==='guard'),hasH=alive.some(x=>x.job==='helper');const best=autoStance(F.B,F.r,F.cs);
  const tg=mv[1]==='all'?'every card':mv[1]==='back'?alive[alive.length-1].c.n:mv[1]==='strong'?alive.slice().sort((a,b)=>b.atk-a.atk)[0].c.n:alive[0].c.n;
  $('#stance').innerHTML=`<div class="stance"><p class="nxt"><span class="eyebrow">Round ${F.r+1} of 3 · what it does next</span><span><b>${esc(mv[0])}</b>: hits <b>${esc(tg)}</b> for ${mv[2]}.</span></p><p class="muted small">How should your cards play this round?</p><div class="stb">${Object.entries(STANCES).map(([k,s],i)=>`<button class="tr${k===best?' best':''}" data-stance="${k}"><span class="d">${I(s.ic)}</span><span><b class="tn">${s.n}${k===best?'<em>Good now</em>':''}</b><span class="y">${s.t}${k==='hold'&&!hasG?' You have no guard, so it only softens hits a little.':''}${k==='patch'&&!hasH?' You have no helper, so cards only get 1 back.':''}</span>${k===best?`<span class="y why2">${stanceWhy(F,k)}</span>`:''}</span></button>`).join('')}</div></div>`;$('#stance').scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'})}
-async function playRound(st){const F=FIGHT;if(!F||F.busy||F.over)return;F.busy=true;$('#stance').innerHTML='';const lg=$('#blog');const L=fightRound(F,st);for(const l of L){if(l.cls==='rd'){const p=document.createElement('p');p.className='rd';p.textContent=l.t;lg.appendChild(p);await wait(250);continue}await typeLine(lg,l.t,l.cls,'R'+Math.min(3,F.r||1));
+/* the fight made visible: the card that acts steps out and strikes, numbers fly */
+function popNum(el,txt,cls){if(!el)return;const r=el.getBoundingClientRect();const n=document.createElement('div');n.className='fnum '+cls;n.textContent=txt;n.style.left=(r.left+r.width/2)+'px';n.style.top=(r.top+r.height*.35)+'px';document.body.appendChild(n);setTimeout(()=>n.remove(),1100)}
+async function showMove(l){const slots=[...document.querySelectorAll('#frow .fslot')];const boss=document.querySelector('#bcol .bcard');
+ if(l.who!=null&&l.dmg!=null){const c=slots[l.who];if(!c)return;c.classList.remove('strike');void c.offsetWidth;c.classList.add('strike');await wait(260);if(boss){boss.classList.remove('hit','hurt');void boss.offsetWidth;boss.classList.add('hurt')}popNum(boss,'−'+l.dmg+(l.mult>1?' ×2':l.mult<1?' ×½':''),l.mult>1?'big':'');await wait(320);c.classList.remove('strike');return}
+ if(l.heal!=null){const c=slots[l.who],t=slots[l.heal];if(c){c.classList.remove('cast');void c.offsetWidth;c.classList.add('cast')}await wait(250);popNum(t,'+'+l.v,'heal');await wait(250);return}
+ if(l.hit){if(boss){boss.classList.remove('lunge');void boss.offsetWidth;boss.classList.add('lunge')}await wait(240);l.hit.forEach(i=>{const t=slots[i];if(!t)return;t.classList.remove('struck');void t.offsetWidth;t.classList.add('struck');popNum(t,'−'+l.dmg,'bad')});await wait(380)}}
+async function playRound(st){const F=FIGHT;if(!F||F.busy||F.over)return;F.busy=true;$('#stance').innerHTML='';const lg=$('#blog');const L=fightRound(F,st);for(const l of L){if(l.cls==='rd'){const p=document.createElement('p');p.className='rd';p.textContent=l.t;lg.appendChild(p);await wait(250);continue}if(!RM)await showMove(l);await typeLine(lg,l.t,l.cls,'R'+Math.min(3,F.r||1));
   $('#bhpn').textContent=F.hp;const bb=document.querySelector('.bbar i');if(bb)bb.style.width=(100*F.hp/F.max)+'%';updFight();
   if(l.cls==='bad'&&!RM){const bc=$('#frow');bc.classList.remove('hit');void bc.offsetWidth;bc.classList.add('hit')}
   if(l.cls==='good'&&!RM){const bc=document.querySelector('.bcard');bc.classList.remove('hit');void bc.offsetWidth;bc.classList.add('hit')}await wait(260)}

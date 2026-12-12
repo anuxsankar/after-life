@@ -33,6 +33,11 @@ Anu's calls, newest last. Add a dated line whenever Anu decides something.
 - **Focus removed** (Anu). It never made sense to Anu and showed even before humans existed. Stats now move only through choices.
 - Card pick is blind (Anu): no rarity glow before the flip. You tap one of two face-down cards to take it, then see the one you passed on.
 
+## Dec 12, 2026: v0.20 playtest, round 3
+- Cards grow to fit long names; attack and defence always show; "Weak spot" sits under the card, not over the art.
+- Rock paper scissors: detailed side-on hands that face each other (Fate's are drawn mirrored, no flip transform, so nothing spins).
+- Fights are visible: the acting card jumps out and strikes, damage numbers fly off the boss (gold for a weak spot), helpers glow and show +health, the boss lunges and hit cards shake.
+
 ## Dec 12, 2026: v0.20 playtest, round 2
 - Dock tools (Party, Oracle, 2026, Journey, Book) open as a **floating window** over the game (draggable by its title bar, play continues underneath), not a new page.
 - Way cards **loop forever**. The 3D cylinder was dropped later the same day (Anu: broken); the row is flat again with a small lift on hover.

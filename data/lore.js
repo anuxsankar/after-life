@@ -1,7 +1,10 @@
 /* After Life data: Cults, conspiracies, secret truths, 2026 facts, personalities and other flavour.
    Plain content. Edit freely; game logic lives in js/. All numbers are placeholders. */
 /* ---------- Challenge Fate: rock, paper, scissors ---------- */
-const HAND={rock:['  ______  ',' (_(_(_ \\ ',' (_____) |',' (____)  |','  \\_____/ '],paper:['  _ _ _   ',' | | | |  ',' | | | |_ ',' |      / ','  \\____/  '],scissors:['  \\\\  //  ','   \\\\//   ','  (____)  ','  (___) | ','   \\___/  ']};
+const HAND={rock:['    _______      ',"---'   ____)     ",'      (_____)    ','      (_____)    ','      (____)     ','---.__(___)      '],paper:['     _______     ',"---'    ____)____",'           ______)','          _______)','         _______) ','---.__________)  '],scissors:['    _______      ',"---'   ____)____ ",'          ______)','       __________)','      (____)     ','---.__(___)      ']};
+/* Fate's hands face the other way */
+const MIRC={'(':')',')':'(','/':'\\','\\':'/',"'":"'",'`':"'",'<':'>','>':'<'};
+const HANDF=Object.fromEntries(Object.entries(HAND).map(([k,rows])=>{const w=Math.max(...rows.map(r=>r.length));return [k,rows.map(r=>[...r.padEnd(w)].reverse().map(c=>MIRC[c]||c).join(''))]}));
 const HOW={rock:'Rock smashes scissors',paper:'Paper wraps rock',scissors:'Scissors cut paper'};
 const BEATS={rock:'scissors',paper:'rock',scissors:'paper'};
 const BEATEN={rock:'paper',paper:'scissors',scissors:'rock'};
