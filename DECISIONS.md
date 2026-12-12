@@ -126,3 +126,4 @@ Anu's calls, newest last. Add a dated line whenever Anu decides something.
 - Fix: the Oracle dock tab showed two eyes.
 - Tab shortcuts toggle (Anu): P, O, Y, J, B open their tab and the same key closes it; M opens and closes the Menu; another letter switches tabs.
 - Fix: the round preview label for heal and brace rounds stretched into a long broken box; it is now a small tag over the boss art ("+8 / It heals").
+- Every run ending (a stat at zero, a lost fight, ending midway, out of energy) now plays the glitch, then "Humanity is over". The planet breakup plays only on the title screen (Anu: it played for a Fairness ending for no reason). This replaces the round 2 call to reuse playWorldEnd() on death.
