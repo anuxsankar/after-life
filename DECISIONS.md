@@ -96,3 +96,4 @@ Anu's calls, newest last. Add a dated line whenever Anu decides something.
 - First moment of a run: the Oracle's eye stays shut, then opens after about 1.6 seconds, then the Danger ahead art (Toba) erupts at about 2.8 seconds.
 - Boss reward overlay: cards centred with even spacing, both cards the same height.
 - Taller number strip under the die. Boss cards get a slow light sweep to mark them as special; other cards get a faint light that follows the pointer (Anu).
+- Empty places in a fight are filled by "Villagers": a real card with its own animated crowd art (plainer, dashed frame, "Not your card"), and the battle log says villagers joined the fight (Anu).

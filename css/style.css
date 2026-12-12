@@ -734,3 +734,6 @@ body[data-scr=rolling] .die{font-size:26px}
 .pcard.tilt::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:3;border-radius:inherit;background:radial-gradient(circle at var(--gx,50%) var(--gy,0%),rgba(255,255,255,.09),transparent 55%);opacity:0;transition:opacity .25s}
 .pcard.tilt.on::before{opacity:1}
 @media(prefers-reduced-motion:reduce){.bcard::after{animation:none;opacity:0}}
+/* villagers who fill an empty place: a real card, but plainer than yours */
+.pcard.filler{--sc:#6d6a63;border-style:dashed}
+.pcard.filler .pk{background:#2a2925;color:var(--ink)}
