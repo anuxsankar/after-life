@@ -28,7 +28,9 @@ addEventListener('keydown',e=>{if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.al
 // a new screen: put a keyboard player's highlight on its first action
 let pend=0;const settle=()=>{cancelAnimationFrame(pend);pend=requestAnimationFrame(()=>{if(!kb)return;const list=acts();if(!list||!list.length)return;const a=document.activeElement;if(list.includes(a))return;
  const first=list.find(el=>!el.matches('.btn:not(.big)'))||list[0];guardT=performance.now()+350;mark(first)})};
-['#panel','#move'].forEach(q=>{const z=$(q);z&&new MutationObserver(settle).observe(z,{childList:true})});
+// cards found after a roll: once the result has been read, bring both cards fully into view (no Page Down needed)
+let pickT=0;const showPick=()=>{clearTimeout(pickT);if(!$('#move .pair:not(.picked)'))return;pickT=setTimeout(()=>{const r=$('#move .reveal');if(!r||$('#move .pair.picked'))return;const b=r.getBoundingClientRect();const over=b.bottom+16-innerHeight;if(over>0)scrollBy({top:over,behavior:RM?'auto':'smooth'})},RM?0:1100)};
+['#panel','#move'].forEach(q=>{const z=$(q);z&&new MutationObserver(()=>{settle();showPick()}).observe(z,{childList:true})});
 new MutationObserver(ms=>{if(ms.some(m=>[...m.addedNodes].some(n=>n.id==='reward'||n.id==='oracleov')))settle()}).observe(document.body,{childList:true});
 // the Oracle overlay becomes usable once its visions are shown
 new MutationObserver(()=>{const o=$('#oracleov');if(o&&o.classList.contains('shown')&&!o._kb){o._kb=1;settle()}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});

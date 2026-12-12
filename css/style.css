@@ -775,7 +775,7 @@ body[data-scr=rolling] .die{font-size:26px}
 #oracleov.intro .obox{opacity:0;transform:scale(.96)}
 #oracleov.on.shown .obox{opacity:1;transform:none;transition:opacity .45s,transform .45s}
 #oracleov.intro{background:rgba(0,0,0,.9)}
-#oracleov.shown{background:rgba(0,0,0,.72)}
+#oracleov.shown{background:rgba(0,0,0,.9)}
 /* keyboard play: the highlighted action, and the first-run key hint */
 #panel :focus-visible,#move :focus-visible,#reward :focus-visible,#oracleov :focus-visible{outline:2px solid var(--a);outline-offset:3px}
 .flip[data-pick]:focus-visible{outline:2px solid var(--a);outline-offset:4px;border-radius:6px}
@@ -796,3 +796,34 @@ body.glitching #bar{animation:glflick .12s steps(2) infinite}
 @keyframes mIn{from{transform:translateX(-24px);opacity:0}}
 @keyframes mInR{from{transform:translateX(24px);opacity:0}}
 @media(prefers-reduced-motion:reduce){#menu .pane{animation:none!important}}
+/* Oracle overlay v2: eye at the top (drawn on the ripple canvas), visions laid out to read top to bottom */
+#oracleov{place-items:start center;padding:160px 16px 20px}
+#oracleov.still{padding-top:24px}
+#oracleov .obox{background:none;border:0;box-shadow:none;max-width:1000px;padding:0}
+#oracleov .rwh{font-size:24px;margin:0 0 .2em}
+#oracleov .osub{margin:0;color:var(--dim);font-size:15px}
+#oracleov .ovis{gap:18px;margin:16px 0 8px}
+#oracleov .ovc{background:var(--bg,#070707);border:1px solid var(--line2);border-radius:6px;padding:14px 18px;gap:10px}
+#oracleov .ovc:hover,#oracleov .ovc:focus-within{border-color:var(--a)}
+#oracleov .ovn{font-size:18px;gap:.6em}
+#oracleov .ovq{font-size:16px;color:var(--ink,#e8e6df);font-style:italic;margin:-4px 0 0}
+#oracleov .onl{display:flex;align-items:center;gap:.5em;font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+#oracleov .onow{display:flex;flex-direction:column;gap:3px;border-left:2px solid var(--a);padding:4px 0 4px 12px}
+#oracleov .onk{color:var(--dim);font-size:14px}
+#oracleov .onow b{font:20px/1.2 var(--mono);color:var(--a);font-weight:400}
+#oracleov .onow small{color:var(--faint);font-size:13px}
+#oracleov .owin{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+#oracleov .owin .pcard.md{font-size:10.5px}
+#oracleov .owt{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--dim)}
+#oracleov .owt b{font:17px var(--mono);color:var(--ink,#e8e6df);font-weight:400}
+#oracleov .ocoin{display:flex;align-items:center;gap:.5em}
+#oracleov .odiff{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:4px;font-size:13px}
+#oracleov .ochip{font:11px var(--mono);border:1px solid var(--line2);border-radius:3px;padding:2px 6px;color:var(--ink,#e8e6df)}
+#oracleov .oclue{color:var(--faint)}
+#oracleov .ovc .btn.big{align-self:stretch;margin-top:auto;justify-content:center}
+.oraclebox.offer .oglow{animation:oglow 2.4s ease-in-out infinite}
+@keyframes oglow{50%{box-shadow:0 0 14px color-mix(in srgb,var(--a) 45%,transparent)}}
+@media(max-width:700px){#oracleov{padding-top:150px}#oracleov .owin{grid-template-columns:1fr;justify-items:center}}
+@media(prefers-reduced-motion:reduce){.oraclebox.offer .oglow{animation:none}}
+/* cards found after a roll: the way on appears only once you've taken one, so it never covers the cards (no silent auto-pick) */
+body[data-scr=result] #move:has(.pair:not(.picked)) .row.act{display:none}
