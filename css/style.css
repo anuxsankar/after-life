@@ -830,7 +830,6 @@ body[data-scr=result] #move:has(.pair:not(.picked)) .row.act{display:none}
 /* the Oracle's eye marks choices and jumps that lead to your vision */
 .ch .fx .leads,.tr .nw{display:inline-flex;align-items:center;gap:.4em}
 /* boss shrugs off a hit it resists */
-.bcard{position:relative}
 .bcard.shrug{animation:shrug .5s ease-out}
 @keyframes shrug{0%{box-shadow:inset 0 0 0 2px var(--a),0 0 24px color-mix(in srgb,var(--a) 50%,transparent)}100%{box-shadow:inset 0 0 0 0 transparent,0 0 0 transparent}}
 .bcard .shld{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);z-index:6;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;animation:shld 1.3s ease-out forwards;text-align:center}
@@ -922,3 +921,9 @@ body[data-scr=result] #move:has(.pair:not(.picked)) .row.act{display:none}
 #reward.moment .rwh{font-size:24px}
 #reward.moment{padding-top:178px!important}
 .moment.intro,.moment.shown{background:rgba(0,0,0,.94)!important}
+/* boss card stays short: next two rounds, the rest folded */
+.bcard .mvall{border-top:1px solid #2a2a2a;padding:6px 12px 8px}
+.bcard .mvall summary{cursor:pointer;font:11px var(--mono);color:var(--faint);list-style:none}
+.bcard .mvall summary::before{content:'▸ '}.bcard .mvall[open] summary::before{content:'▾ '}
+.bcard .mvall .mv{border-top:0;padding:4px 0 0}
+.rpips li[data-r]{cursor:default}
