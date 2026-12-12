@@ -48,6 +48,7 @@ Anu's calls, newest last. Add a dated line whenever Anu decides something.
 - Dice roll to result is no longer a hard cut: the top of the screen stays put and the outcome, changes and Where next fade in one after another.
 - Cards size to their content everywhere (the job chip no longer pushes Attack and Defence off the bottom of a card).
 - Beating a boss gives a reward: pick one of two strong cards (both Rare or better, one Epic or better). Other fight results give the usual two cards, like every stop (Anu: defeating a boss came with no reward).
+- The boss reward opens as its own overlay ("You beat X · Your reward") right after the win, instead of sitting under the fight log (Anu: it felt unimportant). Pick a card (tap, or keys 1/2), then "Take it and continue".
 - Bug: after a fight the art was measured while hidden (30 columns); it now re-measures whenever the screen changes.
 
 ## Dec 12, 2026: v0.20 playtest, round 3

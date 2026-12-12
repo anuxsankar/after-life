@@ -690,3 +690,14 @@ body[data-scr=rolling] .die{font-size:26px}
 .flip .pcard,.pair .flip .pcard{height:auto!important;min-height:256px}
 @media(min-height:821px){.flip .pcard,.pair .flip .pcard{min-height:310px}}
 @media(max-width:600px){.flip .pcard,.pair .flip .pcard{min-height:250px}}
+/* boss reward overlay */
+#reward{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(0,0,0,.78);opacity:0;transition:opacity .25s;padding:16px;overflow:auto}
+#reward.on{opacity:1}
+#reward .rwbox{background:var(--bg,#070707);border:1px solid var(--a);border-radius:6px;padding:22px 26px;max-width:560px;width:100%;text-align:center;box-shadow:0 0 40px color-mix(in srgb,var(--a) 25%,transparent);transform:translateY(10px) scale(.98);transition:transform .3s}
+#reward.on .rwbox{transform:none}
+#reward .rwh{font:28px "Departure Mono",monospace;color:var(--a);margin:.1em 0 .4em;letter-spacing:.04em}
+#reward .reveal .rv-l{display:none}
+#reward .pair{justify-content:center}
+#reward .rwact{justify-content:center;margin-top:12px}
+.rwline{display:flex;gap:.5em;align-items:center;color:var(--ink);margin:.6em 0}
+#reward .rwact[hidden]{display:none}
