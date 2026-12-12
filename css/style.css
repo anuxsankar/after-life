@@ -896,3 +896,15 @@ body[data-scr=result] #move:has(.pair:not(.picked)) .row.act{display:none}
 #reward.intro .rwbox{opacity:0;transform:scale(.9) translateY(14px)}
 #reward.on.shown .rwbox{opacity:1;transform:none;transition:opacity .45s,transform .5s cubic-bezier(.2,1.4,.4,1)}
 .bcard .bhist{padding:0 14px 12px}.bcard .bhist .real{margin:0}
+/* round preview: hover a round on the boss card */
+.bcard .mv li[data-r]{cursor:default;border-radius:3px}
+.bcard .mv li[data-r]:hover,.bcard .mv li[data-r]:focus-visible{background:color-mix(in srgb,var(--a) 12%,transparent);outline:none}
+.fslot,.slot3,.fslot .pcard,.slot3 .pcard{position:relative}
+.fslot.pv .pcard,.slot3.pv .pcard{box-shadow:0 0 0 2px #ff4b3a,0 0 18px rgba(255,75,58,.35)}
+.pvtag{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:7;display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(7,7,7,.92);border:1px solid #ff4b3a;border-radius:4px;padding:6px 10px;pointer-events:none;font-family:var(--mono)}
+.pvtag b{font-size:26px;font-weight:400;color:#ff4b3a;line-height:1}
+.pvtag span{font-size:11px;color:var(--ink,#e8e6df)}
+.pvtag.out span{color:#ff4b3a}
+.pvtag.boss{top:30%;border-color:var(--a);font-size:12px;color:var(--ink,#e8e6df);white-space:nowrap}
+.bcard.pv{box-shadow:0 0 0 2px var(--a)}
+.pvtag span{white-space:nowrap}
