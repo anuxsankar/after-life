@@ -88,3 +88,12 @@ Anu's calls, newest last. Add a dated line whenever Anu decides something.
 - **Raid** rework (Guard / Striker / Helper, stance per round), prize fights, choices with a price, earlier choices coming back: built as proposed in the gameplay study.
 - **End this run** (Menu, confirm): fast hands-off replay; score is the steps reached. Claude's call: such runs don't count towards best or unlocks, so ending early is never a shortcut.
 - Balance (Claude, from the sim): Arkhipov 38→33, boil 46→38, dimming 44→40, We can be seen 46→42; Greedy's fairness loss half→a third of wins; Watcher starts Wisdom 6.
+
+## Dec 12 (after the v0.20 release): playtest round 7
+- Way cards show as many whole cards as fit (up to 6), plus part of the next card on each side, so it is clear there are more. Uses the room on large screens. On phones one card sits in the middle with its neighbours peeking, and the picked card's details scroll below it instead of overlapping the Menu.
+- Every game card is the same height everywhere (Anu: cards in a row must match). The name always gets the same two-line box; long names get a smaller font instead of a taller card. Guard's double frame is drawn inside the card so it no longer adds height.
+- The die keeps the same size from roll to result, so the screen no longer jumps.
+- First moment of a run: the Oracle's eye stays shut, then opens after about 1.6 seconds, then the Danger ahead art (Toba) erupts at about 2.8 seconds.
+- Boss reward overlay: cards centred with even spacing, both cards the same height.
+- Taller number strip under the die. Boss cards get a slow light sweep to mark them as special; other cards get a faint light that follows the pointer (Anu).
+- Empty places in a fight are filled by "Villagers": a real card with its own animated crowd art (plainer, dashed frame, "Not your card"), and the battle log says villagers joined the fight (Anu).
