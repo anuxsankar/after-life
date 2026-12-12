@@ -33,6 +33,17 @@ Anu's calls, newest last. Add a dated line whenever Anu decides something.
 - **Focus removed** (Anu). It never made sense to Anu and showed even before humans existed. Stats now move only through choices.
 - Card pick is blind (Anu): no rarity glow before the flip. You tap one of two face-down cards to take it, then see the one you passed on.
 
+## Dec 12, 2026: v0.20 playtest fixes (Anu played the preview)
+- **Prize fights removed** (Anu: bad choice and complexity; one came right before Toba).
+- **Your party**: the player fills all 3 places, any time (dock, Danger ahead, boss screen), by drag and drop or tap. Only the first fight of a run suggests an order. Cards have one shape (5:7) at three sizes; every card and the boss card tilts in 3D on hover; no sheen.
+- **Fight choices renamed** Attack / Protect / Heal, with the fitting one marked "Good now" and why.
+- **Right side**: only Danger ahead (art and key facts even when folded, party status) and a small "how far" strip. Everything else moved to a **dock** at the bottom right: Party, Oracle, 2026, Journey, Book (a dot when something new is inside). A running Oracle offer still shows on the right while it waits for an answer.
+- **Header**: years always carry a unit (1450 CE); the year opens "The world in ..." (stats, ladder step, what is different) on hover or tap; stat details open on hover again; stat changes pulse with a filled +N; energy and Menu are the same height; timeline has more room and no floating "not decided yet".
+- **Moment**: art tall again (14 rows), dice bigger with the die art back, the real history has a book icon, Because of you / While you were away sit below the choices, the whole coin flip is the button, moment kinds use pixel icons with words (no o/O/#/X). New truths, new moments and fading visions are small notices at the top right, not boxes.
+- **Way cards** curve like a cylinder (edges turn away), no hover sheen; Start has a warp-line animation; the warp year sits at the exact centre.
+- **Rock paper scissors**: drawn hands, Fate's hand cycles shapes before you pick, the winning hand lunges and the line says why (Paper wraps rock).
+- Five-eyed animals mark redrawn as a creature with five eyes on stalks, only in the early seas.
+
 ## Dec 11-12, 2026 (built into v0.20)
 - **Build style** (Anu, Dec 12): no small play-test rounds for the redesign. Everything designed Dec 11-12 is built together as one release, v0.20, because the changes affect each other.
 - **UI rules** (Anu, Dec 12) apply to every screen: main action visible at 1366x768; labelled zones ("This moment", "Your move", "Looking ahead", "Your run"); side boxes fold and remember; one-line sticky header; 10 pixel icons beside their words; every number taps open an explanation; gains and costs on separate lines; history folded ("The real history · 1 min read"); anything permanent asks first; refresh resumes the run.

@@ -3,7 +3,7 @@
 const pre=$('#scene');let COLS=72,ROWS=17,G,C,cw=7.8;
 /* scenes fill the full width of their column. Moments use a short scene, so the choice stays on the first screen. */
 const SHORT_SCENES=['event','result','trail','oracle','duel'];
-function measure(){const sp=document.createElement('span');sp.textContent='M'.repeat(20);pre.appendChild(sp);cw=sp.getBoundingClientRect().width/20||7.8;sp.remove();COLS=clamp(Math.floor((pre.clientWidth-4)/cw),30,260);const short=S&&SHORT_SCENES.includes(S.scr);ROWS=short?(S.scr==='result'||S.scr==='trail'?(innerWidth<600?6:7):innerWidth<600?8:10):(innerWidth<600?12:15);pre.classList.toggle('short',!!short)}
+function measure(){const sp=document.createElement('span');sp.textContent='M'.repeat(20);pre.appendChild(sp);cw=sp.getBoundingClientRect().width/20||7.8;sp.remove();COLS=clamp(Math.floor((pre.clientWidth-4)/cw),30,260);const short=S&&SHORT_SCENES.includes(S.scr);ROWS=short?(innerWidth<600?9:14):(innerWidth<600?12:16);pre.classList.toggle('short',!!short)}
 const clear=()=>{G=Array.from({length:ROWS},()=>Array(COLS).fill(' '));C=Array.from({length:ROWS},()=>Array(COLS).fill(0))};
 function pt(x,y,ch,c=0){x=Math.round(x);y=Math.round(y);if(x>=0&&x<COLS&&y>=0&&y<ROWS){G[y][x]=ch;C[y][x]=c}}
 function tx(x,y,s,c=0){for(let i=0;i<s.length;i++)if(s[i]!==' ')pt(x+i,y,s[i],c)}
@@ -53,7 +53,8 @@ if(L.tech>=6&&y0>-1e4)for(let i=0;i<6;i++){const x=Math.floor(hr(i,2,19)*COLS);i
 if(L.tech>=8&&y0>1800)for(let x=0;x<COLS;x+=2)pt(x,0,(x+tf)%8?'-':'=',1);
 if(L.peace>=7&&y0>-1e4){const x=Math.floor((t*5)%(COLS+6))-3;pt(x,3,'~',6);pt(x+1,3,'v',6)}
 if(S.fp.includes('Dinosaurs survived')&&y0>-6.6e7){const x=Math.floor((t*3)%(COLS+8))-6;['  __ ','_/o )','  ||'].forEach((r,k)=>{for(let i=0;i<r.length;i++)if(r[i]!==' ')pt(x+i,R-3+k,r[i],1)})}
-if(S.fp.includes('Five-eyed animals')){const x=Math.floor(COLS-((t*2)%(COLS+6)));['ooooo','(___)'].forEach((r,k)=>{for(let i=0;i<r.length;i++)pt(x+i,R-2+k,r[i],4)})}
+/* five-eyed swimmers: only in the early seas, a creature with five eyes on stalks */
+if(S.fp.includes('Five-eyed animals')&&y0<-2.5e8){const x=Math.floor(COLS-((t*2)%(COLS+10)));['o o o o o',' \\|||/ ','=<(___)> '].forEach((r,k)=>{for(let i=0;i<r.length;i++)if(r[i]!==' ')pt(x+i,R-3+k,r[i],4)})}
 if((S.fp.includes('Neanderthals survived')||S.fp.includes('Denisovans survived'))&&y0>-1e5){const x=Math.floor(COLS*.85);['O','|\\','/\\'].forEach((r,k)=>{for(let i=0;i<r.length;i++)pt(x+i,R-3+k,r[i],6)})}
 if(S.scars)for(let i=0;i<S.scars;i++)pt(2+i*2,R,'x',2)}
 /* after a roll the scene shows how it went: more life and light when it worked, red cracks and fading when it went wrong */

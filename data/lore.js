@@ -1,7 +1,8 @@
 /* After Life data: Cults, conspiracies, secret truths, 2026 facts, personalities and other flavour.
    Plain content. Edit freely; game logic lives in js/. All numbers are placeholders. */
 /* ---------- Challenge Fate: rock, paper, scissors ---------- */
-const HAND={rock:['  ____  ',' /    \\ ','|      |',' \\____/ '],paper:[' ______ ','|      |','|      |','|______|'],scissors:[' \\    / ','  \\  /  ','  /  \\  ',' O    O ']};
+const HAND={rock:['  ______  ',' (_(_(_ \\ ',' (_____) |',' (____)  |','  \\_____/ '],paper:['  _ _ _   ',' | | | |  ',' | | | |_ ',' |      / ','  \\____/  '],scissors:['  \\\\  //  ','   \\\\//   ','  (____)  ','  (___) | ','   \\___/  ']};
+const HOW={rock:'Rock smashes scissors',paper:'Paper wraps rock',scissors:'Scissors cut paper'};
 const BEATS={rock:'scissors',paper:'rock',scissors:'paper'};
 const BEATEN={rock:'paper',paper:'scissors',scissors:'rock'};
 /* ---------- cults ---------- */

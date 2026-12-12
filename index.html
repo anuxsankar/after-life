@@ -37,7 +37,7 @@
 
 <header id="bar">
   <div id="barT">
-    <div class="when"><span id="yr">The end of time</span><span id="era"></span><button id="clk" class="clk tapx" hidden></button></div>
+    <div class="when"><button id="yr" class="yr tapx" data-tap="world" aria-label="The world at this time. Tap for details.">The end of time</button><span id="era"></span><button id="clk" class="clk tapx" hidden></button></div>
     <div id="hstats" aria-label="Your five things"></div>
     <div class="right"><span id="res"></span><button id="menuBtn" class="menubtn" aria-haspopup="dialog">Menu</button></div>
   </div>
@@ -51,11 +51,12 @@
   </section>
   <aside id="side" aria-label="Looking ahead and your run">
     <h2 class="zl">Looking ahead</h2>
-    <div id="sDanger"></div><div id="sOracle"></div><div id="sCards"></div>
+    <div id="sDanger"></div><div id="sOracle"></div>
     <h2 class="zl">Your run</h2>
-    <div id="sNow"></div><div id="sLadder"></div><div id="sJourney"></div>
+    <div id="sRun"></div>
   </aside>
 </main>
+<nav id="dock" aria-label="Your tools" hidden></nav>
 <div id="pop" role="dialog" hidden></div>
 <div id="menu" role="dialog" aria-label="Menu" hidden><div class="pane" id="menuPane"></div></div>
 <div id="sheet" role="dialog" hidden><div class="wrap" id="sheetIn"></div></div>

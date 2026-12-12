@@ -57,6 +57,7 @@ No build step. It runs as static files (GitHub Pages, or open index.html locally
 ## v0.20 (Dec 12, 2026): the full redesign
 Built in one go from the Dec 11-12 designs: new title screen and end of time (ported from mocks in the project files: start-page/mock-v3, end-of-time/mock-v13), way cards and warp, new moment layout with zones and folding side boxes, tap-to-explain everywhere, bosses as gates with Danger ahead, raid rework with stances, prize fights, choices with a price, Because of you, the real history folds, Oracle visions and coin rerolls, future power steps 8-10 decided by your choices, the Menu (How a run works, past runs report, cards, book, settings, End this run), refresh resume.
 Testing: a click-through bot (Playwright) played full runs with every way to play with no console errors; refresh/resume, End this run, finale and report checked; phone checked at iPhone 13 size. Sim baseline in GAME_RULES.md section 13.
+Playtest fixes (Dec 12, same branch): see DECISIONS.md "v0.20 playtest fixes". New pieces: dock + toast() in js/08-ui.js, party board with drag and drop and openParty() in js/15-raid.js, cylinder row cyl() in js/22-intro.js.
 Known gaps: new future bosses swarmbreak/dimming reuse older art via BA_ALIAS; typing personality is light; prize fights untested by the sim.
 
 ## Earlier state (Dec 9, 2026; playtest fixes Dec 10 above)

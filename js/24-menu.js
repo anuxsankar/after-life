@@ -26,7 +26,7 @@ function renderMenu(){const run=inRun();const o=lvlOpen();const LN=ladderNames()
  <div><h3>Difficulty</h3>${o?`<div class="lvls">${LEVELS.slice(0,o+1).map((l,i)=>`<button class="lvb${(PREFS.lvl||0)===i?' on':''}" data-lvl="${i}" ${run?'disabled':''} title="${esc(l.t)}">${esc(l.n)}</button>`).join('')}</div><p class="small">${esc(LEVELS[PREFS.lvl||0].t)}</p>`:'<p>Harder levels unlock when humanity reaches step 9.</p>'}</div>
  <div><h3>Text</h3><label class="chk"><input type="checkbox" id="mFast" ${PREFS.fast?'checked':''}> Show story text instantly, without typing.</label></div>`}
 menuEl.addEventListener('click',e=>{if(e.target===menuEl){closeMenu();return}const t=e.target.closest('button,input');if(!t)return;const id=t.id;
- if(id==='menuX')closeMenu();else if(id==='mCards'){closeMenu();openCards()}else if(id==='mEnd'){confirmEnd=true;renderMenu();$('#mEndYes').focus()}else if(id==='mEndNo'){confirmEnd=false;renderMenu()}else if(id==='mEndYes'){closeMenu();endThisRun()}
+ if(id==='menuX')closeMenu();else if(id==='mCards'){closeMenu();openParty()}else if(id==='mEnd'){confirmEnd=true;renderMenu();$('#mEndYes').focus()}else if(id==='mEndNo'){confirmEnd=false;renderMenu()}else if(id==='mEndYes'){closeMenu();endThisRun()}
  else if(id==='mReport'){closeMenu();openReport()}else if(id==='mBook'){closeMenu();renderBook()}
  else if(id==='mDaily'){PREFS.daily=t.checked;savePrefs()}else if(id==='mFast'){PREFS.fast=t.checked;savePrefs()}
  else if(t.dataset.lvl!=null){PREFS.lvl=+t.dataset.lvl;savePrefs();renderMenu()}});

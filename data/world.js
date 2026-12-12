@@ -27,7 +27,7 @@ const LADDER=[
  {n:'Across the galaxy',y:Infinity,type:'Type III'}
 ];
 const ERAS=['Early life','First humans','First farms','Ancient world','Middle Ages','Industrial age','Cold War and after','The Present','Near future','AI age','Space age','Beyond humans','Far future'];
-const WT={small:['o','Small moment'],turn:['O','Big moment'],calamity:['#','Disaster you can only soften'],filter:['X','Could end humanity']};
+const WT={small:['dot','Small moment'],turn:['big','Big moment'],calamity:['storm','Disaster: you can only soften it'],filter:['danger','Could end humanity']};
 const ASIDES=['It has seen this before. It does not remember where.','It has made this choice before.','It counts something. The count is wrong.','The moment holds still a little too long.','It is not sure it was here first.','It notices rain that should not have fallen yet.','It leaves no footprints. Something else does.','Something shifts when it arrives.'];
 const REL={life:['health','people','wisdom','peace'],health:['life','people','wealth'],people:['life','health','wealth'],peace:['unity','trust','wisdom'],unity:['peace','trust','fair'],trust:['unity','fair','peace'],fair:['trust','unity','peace'],tech:['wealth','wisdom','reach'],wealth:['tech','people','fair'],reach:['tech','wealth','people'],wisdom:['peace','tech','life']};
 const FV={life:'caring for nature',peace:'keeping the peace',tech:'inventing',fair:'sharing fairly',reach:'exploring',wealth:'getting rich',people:'raising families',trust:'building trust',health:'healing the sick',unity:'pulling together',wisdom:'learning'};

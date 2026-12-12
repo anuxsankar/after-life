@@ -12,7 +12,7 @@ function resumeRun(r){S=Object.assign(fresh(),r.S);S.flipping=false;if(S.daily&&
  if(s==='rolling'&&S.pending){S.scr='event';bet(S.pending.i,S.pending.roll);return}
  if(s==='result'&&S.last){renderResult();return}
  if(s==='trail'||s==='jumping'){S.scr='trail';renderTrail();return}
- if((s==='boss'||s==='fighting'||s==='prize')&&(isBoss(e)||S.prize)){S.scr=S.prize?'prize':'boss';renderBoss();return}
+ if((s==='boss'||s==='fighting'||s==='prize')&&isBoss(e)){S.prize=null;S.scr='boss';renderBoss();return}
  if(s==='duel'){renderTrail();return}
  S.scr='event';renderEvent()}
 function boot(){S=fresh();if(!RM)requestAnimationFrame(frame);const r=loadRun();showIntro(ATLAS.length>0,r)}
