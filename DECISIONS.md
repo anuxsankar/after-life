@@ -32,3 +32,17 @@ Anu's calls, newest last. Add a dated line whenever Anu decides something.
 - Title screen: "AFTER LIFE" and its line get their own band above the scene art (the art clashed behind them).
 - **Focus removed** (Anu). It never made sense to Anu and showed even before humans existed. Stats now move only through choices.
 - Card pick is blind (Anu): no rarity glow before the flip. You tap one of two face-down cards to take it, then see the one you passed on.
+
+## Dec 11-12, 2026 (built into v0.20)
+- **Build style** (Anu, Dec 12): no small play-test rounds for the redesign. Everything designed Dec 11-12 is built together as one release, v0.20, because the changes affect each other.
+- **UI rules** (Anu, Dec 12) apply to every screen: main action visible at 1366x768; labelled zones ("This moment", "Your move", "Looking ahead", "Your run"); side boxes fold and remember; one-line sticky header; 10 pixel icons beside their words; every number taps open an explanation; gains and costs on separate lines; history folded ("The real history · 1 min read"); anything permanent asks first; refresh resumes the run.
+- **Terms**: "card" (not find), "round", "way to play" (not strategy) in player-facing text.
+- **Title screen** locked as mock v3 (seeded Earth close-up, four endings, text decodes and scatters). After the destruction everything clears to a dark void with twinkling stars; no slow motion. **End of time** = mock v13: story over the void, then way cards in a row of 5 with reveal on pick (no auto-select), details band, Start = fast star-streak warp with years rolling back.
+- **Copy**: "Nothing survived. Except you." / returning: "It ended again. You are still here." / "Go back to the first life and give humanity another chance."
+- **Bosses as gates**: you must fight them; no skipping, no auto-fights when jumping.
+- **Choices decide the future**: no future menu at 2026; the strongest "Heading towards" pull wins. Steps 8-10 are the same for every future (Type I, II, III; real Kardashev words are fine).
+- **Real words** are fine for universal and scientific things (Dyson swarm, Kardashev, real star names: Proxima Centauri b, TRAPPIST-1e, Kepler-452b).
+- **Oracle**: visions (outcomes only your timeline reaches) pay a coin; coins buy a reroll ("a lovely mechanic", Anu). Energy bets removed.
+- **Raid** rework (Guard / Striker / Helper, stance per round), prize fights, choices with a price, earlier choices coming back: built as proposed in the gameplay study.
+- **End this run** (Menu, confirm): fast hands-off replay; score is the steps reached. Claude's call: such runs don't count towards best or unlocks, so ending early is never a shortcut.
+- Balance (Claude, from the sim): Arkhipov 38→33, boil 46→38, dimming 44→40, We can be seen 46→42; Greedy's fairness loss half→a third of wins; Watcher starts Wisdom 6.

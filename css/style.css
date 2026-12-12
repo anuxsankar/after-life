@@ -399,7 +399,7 @@ ol.replay li{padding:4px 0;border-top:1px solid var(--line);color:var(--dim)}ol.
 footer{max-width:1680px;margin:0 auto;padding:10px max(14px,2vw) 20px;color:var(--faint);font-size:12px;border-top:1px solid var(--line)}
 @media(max-width:1100px){#hstats .st{min-width:70px}#hstats .st .sn{display:none}}
 @media(max-width:860px){#main{grid-template-columns:minmax(0,1fr)}#stage{border-right:0}#side{border-top:1px solid var(--line);padding:8px max(14px,2vw)}.rrow{grid-template-columns:1fr}.totals{grid-template-columns:1fr 1fr}}
-@media(max-width:640px){#barT{flex-wrap:wrap;gap:4px 10px}#barT .when{order:1}#barT .right{order:2}#hstats{order:3;flex-basis:100%;gap:3px}#hstats .st{min-width:0;padding:2px}#hstats .st .l .ic{display:none}#res .energy .el,.clk .cl{display:none}#tl{display:none}.ch{grid-template-columns:minmax(0,1fr) 72px;padding:10px}.ch .sub,.ch .fx,.ch .bd{margin-left:0}.ch .odds .p{font-size:22px}.ch .odds small{display:none}#panel{padding:10px 12px}.story{font-size:16px}}
+@media(max-width:640px){#barT{flex-wrap:wrap;gap:4px 10px}#barT .when{order:1}#barT .right{order:2}#hstats{order:3;flex-basis:100%;gap:3px}#hstats .st{min-width:0;padding:2px}#res .energy .el,.clk .cl{display:none}#tl{display:none}.ch{grid-template-columns:minmax(0,1fr) 72px;padding:10px}.ch .sub,.ch .fx,.ch .bd{margin-left:0}.ch .odds .p{font-size:22px}.ch .odds small{display:none}#panel{padding:10px 12px}.story{font-size:16px}}
 @media(prefers-reduced-motion:reduce){#scene.tear,.clk.tick,#tl .cu{animation:none}}
 /* the Oracle */
 .box .vis{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line2);border-radius:3px;padding:8px 10px;margin:6px 0;cursor:pointer;color:var(--ink);font:13px/1.4 var(--sans)}
@@ -434,3 +434,4 @@ body[data-scr=result] .dice{grid-template-columns:minmax(0,1fr)}
 body[data-scr=result] #move .row.act,body[data-scr=trail] #move .row.act{position:sticky;bottom:0;z-index:4;margin:0;padding:14px 0 10px;background:linear-gradient(transparent,var(--bg) 35%)}
 @media(max-height:820px){.pair .flip,.pair .pcard{width:180px;height:256px}.pair .pcard .part{font-size:16px}}
 #sheet :focus-visible,#menu :focus-visible{outline-color:#e8e6df}
+@media(max-width:640px){#hstats .st .l{gap:3px}#hstats .st .l b{font-size:13px}}

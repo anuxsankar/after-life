@@ -3,7 +3,7 @@
 Read this first if you are a new Claude chat (or a new person) picking up the game.
 
 ## What it is
-A text-based browser roguelike about consequences. The world has already ended. You are a nameless something at the end of time. You go back to the first life on Earth and steer history forward, one moment at a time, with dice, energy for time jumps, collected finds and boss fights. Your score is how far humanity gets on a 10-step survival ladder, from "Life survives the early Earth" to "Influence across the galaxy".
+A text-based browser roguelike about consequences. The world has already ended. You are a nameless something at the end of time. You go back to the first life on Earth and steer history forward, one moment at a time, with dice, energy for time jumps, collected finds and boss fights. Your score is how far humanity gets on a 10-step survival ladder, from "Life survives the early Earth" to "Across the galaxy".
 
 - Play: https://anuxsankar.github.io/after-life/
 - Repo: github.com/anuxsankar/after-life
@@ -16,29 +16,35 @@ A text-based browser roguelike about consequences. The world has already ended. 
 
 ## Files
 ```
-index.html        page shell: header, stage, sidebar, title screen, finale overlay
-css/style.css     all styles (Night Signal look; era accent colour in --a)
+index.html        page shell: intro (title + end of time), header, zones, sidebar, menu, sheet, finale
+css/style.css     game styles (Night Signal look; era accent colour in --a)
+css/intro.css     title screen, end of time, way cards
 data/             plain content, no logic. Edit these to add or change content.
   world.js        stats, strategies, survival ladder, eras, era colours, difficulty levels
   events.js       every moment: text, choices, chances, effects, outcome text, coin flips, moral choices
   futures.js      the 4 futures, endings and gifts
   finds.js        collectible cards by era, lucky charms, card art, battle-log lines
-  bosses.js       boss health, moves, weaknesses, boss art
+  bosses.js       boss health, moves, weaknesses
+  future.js       v0.20 future moments (steps 8-10 routes), their bosses, DANGER facts for every boss
+  bossart.js      animated 38x16 boss art (BOSSART, baRender, BA_ALIAS)
+  history.js      the real history behind each real moment (HIST)
+  oracle.js       Oracle visions and prize fights
   lore.js         cults, conspiracies, secret truths, 2026 facts, personalities
 js/               game logic, loaded in number order (classic scripts sharing globals)
-  01-core 02-events 03-state 04-rules 06-chances 07-art 08-ui 09-screens
-  10-fate 11-lore 12-luck 13-oracle 14-travel 15-raid 16-jump 17-endings 18-hud
-  19-traveller 20-present 21-finale 22-title 23-boot
+  01-core 02-events(+prices) 03-state(+save/resume) 04-rules(empty) 05-icons 06-chances 07-art
+  08-ui(header, boxes, popovers) 09-screens(moment, roll, result) 10-fate 11-lore 12-luck
+  13-oracle(visions) 14-travel(gates) 15-raid(fights, prize fights) 16-jump 17-endings(+End this run)
+  18-hud(timeline) 20-present 21-finale 22-intro(title, end of time, way cards, warp) 24-menu 23-boot
 tools/sim.js      headless simulation of many runs (balance check)
 ```
 No build step. It runs as static files (GitHub Pages, or open index.html locally). Scripts are plain `<script src>` tags; top-level `const`/`function` names are shared between files, so load order matters for code that runs at load time.
 
 ## How to work on it
-- One feature per round, tested before the next (Anu's rule since Dec 9).
+- Anu now prefers larger connected batches (Dec 12); v0.20 shipped the whole Dec 11-12 redesign at once.
 - After a change: open index.html and play a run; run `node tools/sim.js 300` to check balance; update GAME_RULES.md if a rule or number changed; log Anu's decisions in DECISIONS.md.
 - Simulation needs `npm i playwright` (or set PW to a playwright-core path and CHROME to a Chrome binary). It reports average ladder step per strategy, how runs end, boss win rates (flags nearly impossible / too easy), energy problems and moments never reached.
 - Publishing: the game is also a claude.ai artifact (multi-file). GitHub Pages serves the repo root from main.
-- Saves in the browser (localStorage): `timegame.atlas.v2` (past runs), `timegame.book.v1` (secret truths), `afterlife.daily.v1` (today's top 10). The old key names are kept so friends keep their progress.
+- Saves in the browser (localStorage): `afterlife.run.v1` (the run in progress), `afterlife.prefs.v1` (fold state, seen text, visions, settings), `timegame.atlas.v2` (past runs, richer records from v0.20), `timegame.book.v1` (secret truths), `afterlife.daily.v1` (today's top 10). The old key names are kept so friends keep their progress.
 
 ## Anu's preferences
 - Plain, direct words. No jargon, no poetic names ("Nuclear war", not "The Long Winter").
@@ -48,7 +54,12 @@ No build step. It runs as static files (GitHub Pages, or open index.html locally
 - Real conspiracy topics only lightly and playfully, never endorsed.
 - Short replies; lead with the result.
 
-## Current state (Dec 9, 2026; playtest fixes Dec 10 above)
+## v0.20 (Dec 12, 2026): the full redesign
+Built in one go from the Dec 11-12 designs: new title screen and end of time (ported from mocks in the project files: start-page/mock-v3, end-of-time/mock-v13), way cards and warp, new moment layout with zones and folding side boxes, tap-to-explain everywhere, bosses as gates with Danger ahead, raid rework with stances, prize fights, choices with a price, Because of you, the real history folds, Oracle visions and coin rerolls, future power steps 8-10 decided by your choices, the Menu (How a run works, past runs report, cards, book, settings, End this run), refresh resume.
+Testing: a click-through bot (Playwright) played full runs with every way to play with no console errors; refresh/resume, End this run, finale and report checked; phone checked at iPhone 13 size. Sim baseline in GAME_RULES.md section 13.
+Known gaps: new future bosses swarmbreak/dimming reuse older art via BA_ALIAS; typing personality is light; prize fights untested by the sim.
+
+## Earlier state (Dec 9, 2026; playtest fixes Dec 10 above)
 - Version 0.18 (restructured). Last tuning: stats start at 5, strong stat 7, boss health lowered (see GAME_RULES.md 8).
 - Simulation (1,000 runs, before the last boss tuning): average ladder step about 6 for most strategies, Greedy and Watcher about 4.6 to 4.7. Toba too easy (first boss, fine as a tutorial); Petrov was too hard (now lowered). Most deaths come from skipped disasters and stats hitting 0.
 
