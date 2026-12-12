@@ -118,3 +118,7 @@ Anu's calls, newest last. Add a dated line whenever Anu decides something.
 - Between rounds you can tap two of your cards to swap their places (Anu asked to change the order mid-fight). The three cards you brought stay the same.
 - Your party is locked while a fight is on (Anu found the Party tab could change cards mid-fight); the tab shows the fighting order and points to swapping places on the fight screen.
 - The Journey tab is now a timeline (Anu): oldest at the top, grouped by age; each stop shows its year, an outcome dot (era colour = worked, grey = nothing changed, red = went wrong) and "X years later" between stops; skipped moments are faint; where you can jump next (on Where next) and the next dangers close it.
+- Fight screen shows which round it is: "Round 3 of 6" with one pip per round (done, now, to come; brace and heal turns marked), flashing as each round starts (Anu couldn't tell the round).
+- Boss reward opens with its own animation: the beaten boss bursts into sparks and a ring of light, then the two cards rise into view; click or any key skips (Anu).
+- Boss cards have "The real history" fold, like moments, for the events that shaped humanity (Anu).
+- More than 6 rounds? Not now: in the sim (300 runs, 1,553 fights) only 7% of fights reach round 6 with both sides standing; most end in rounds 2-4.

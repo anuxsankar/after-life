@@ -5,7 +5,7 @@
 (()=>{let kb=false,guardT=0;
 const ACT='.ch,.tr,[data-stance],.rps,[data-stake],[data-pick],.btn,#frow .fslot';
 const vis=el=>el.offsetParent!==null&&!el.disabled&&el.getAttribute('aria-disabled')!=='true'&&!el.closest('[hidden],.picked');
-function scope(){const o=$('#oracleov');if(o)return o.classList.contains('shown')?[o]:[];const r=$('#reward');if(r)return [r];
+function scope(){const o=$('#oracleov');if(o)return o.classList.contains('shown')?[o]:[];const r=$('#reward');if(r)return r.classList.contains('shown')?[r]:[];
  if(document.body.classList.contains('introOn')||!$('#menu').hidden||(!$('#sheet').hidden&&!$('#sheet').classList.contains('float')))return null;return [$('#panel'),$('#move')].filter(Boolean)}
 function acts(){const sc=scope();if(!sc)return null;const seen=new Set(),out=[];sc.forEach(z=>z.querySelectorAll(ACT+(z.id==='oracleov'?',[data-ov]':'')).forEach(el=>{if(!seen.has(el)&&vis(el)&&!el.closest('.lnk')){seen.add(el);out.push(el)}}));
  // a card already kept: its sibling is no longer an action
@@ -33,7 +33,7 @@ let pickT=0;const showPick=()=>{clearTimeout(pickT);if(!$('#move .pair:not(.pick
 ['#panel','#move'].forEach(q=>{const z=$(q);z&&new MutationObserver(()=>{settle();showPick()}).observe(z,{childList:true})});
 new MutationObserver(ms=>{if(ms.some(m=>[...m.addedNodes].some(n=>n.id==='reward'||n.id==='oracleov')))settle()}).observe(document.body,{childList:true});
 // the Oracle overlay becomes usable once its visions are shown
-new MutationObserver(()=>{const o=$('#oracleov');if(o&&o.classList.contains('shown')&&!o._kb){o._kb=1;settle()}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+new MutationObserver(()=>{['#oracleov','#reward'].forEach(q=>{const o=$(q);if(o&&o.classList.contains('shown')&&!o._kb){o._kb=1;settle()}})}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
 // a small hint the first time a run starts, and whenever a keyboard player arrives at a new run
 window.keyHint=()=>{if(matchMedia('(pointer:coarse)').matches||localStorage.getItem('al_kbhint')>2)return;localStorage.setItem('al_kbhint',(+localStorage.getItem('al_kbhint')||0)+1);
  const h=document.createElement('div');h.id='kbhint';h.innerHTML='<kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> move · <kbd>Space</kbd> choose · <kbd>P</kbd> party · <kbd>O</kbd> Oracle · <kbd>M</kbd> menu';document.body.appendChild(h);
