@@ -47,7 +47,7 @@ const SC={
 };
 let sceneKey='void',sceneVar=null,glitch=0,t0=performance.now(),lastF=0;
 function frame(now){requestAnimationFrame(frame);if(now-lastF<80)return;lastF=now;draw((now-t0)/1000);if(typeof drawMini==='function'&&now-lastMini>400){lastMini=now;drawMini((now-t0)/1000)}}
-function draw(t){clear();(SC[sceneKey]||SC.void)(t,sceneVar);if(S&&S.strat&&['event','result','trail','duel','oracle'].includes(S.scr))worldMarks(t);if(S&&S.mood&&['result','trail'].includes(S.scr))moodMarks(t);let amb=S&&S.scr!=='start'?Math.max(0,3-S.st.peace)*.004:0;if(glitch>0||Math.random()<amb){const g=glitch>0?glitch:.25;for(let y=0;y<ROWS;y++){if(Math.random()<g*.5){const off=Math.floor((Math.random()-.5)*g*14);G[y]=G[y].slice(off).concat(G[y].slice(0,off));C[y]=C[y].slice(off).concat(C[y].slice(0,off))}for(let x=0;x<COLS;x++)if(Math.random()<g*.35){G[y][x]='#%&@$!?/\\|<>=+'[Math.floor(Math.random()*15)];C[y][x]=[2,3,4,6][Math.floor(Math.random()*4)]}}}flush()}
+function draw(t){clear();(SC[sceneKey]||SC.void)(t,sceneVar);if(S&&S.strat&&['event','result','trail','duel','oracle'].includes(S.scr))worldMarks(t);if(S&&S.mood&&['result','trail'].includes(S.scr))moodMarks(t);let amb=S&&S.scr!=='start'?Math.max(0,3-S.st.peace)*.004:0;if(glitch>0||Math.random()<amb){const g=glitch>0?glitch:.25;for(let y=0;y<ROWS;y++){if(Math.random()<g*.5){const off=Math.floor((Math.random()-.5)*g*14);G[y]=G[y].slice(off).concat(G[y].slice(0,off));C[y]=C[y].slice(off).concat(C[y].slice(0,off))}for(let x=0;x<COLS;x++)if(Math.random()<g*.35){G[y][x]='#%&@$!?/\\|<>=+'[Math.floor(Math.random()*14)];C[y][x]=[2,3,4,6][Math.floor(Math.random()*4)]}}}flush()}
 
 /* the scene reacts to your world */
 function worldMarks(t){const L=S.st,y0=curY(),R=ROWS-1,tf=Math.floor(t*4);

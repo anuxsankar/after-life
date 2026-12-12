@@ -928,3 +928,19 @@ body[data-scr=result] #move:has(.pair:not(.picked)) .row.act{display:none}
 .bcard .mvall .mv{border-top:0;padding:4px 0 0}
 .rpips li[data-r]{cursor:default}
 .blog p.rd2,.blog p.rd{display:block}.blog p.rd2{color:var(--dim);font-size:14px}
+/* energy warnings */
+#res .energy.elow{border-color:var(--a);box-shadow:0 0 0 1px var(--a) inset}
+#res .energy.ecrit{border-color:#ff4b3a;color:#ff4b3a;animation:ecrit 1.6s ease-in-out infinite}
+#res .energy.ecrit .el{color:#ff4b3a}
+@keyframes ecrit{50%{box-shadow:0 0 0 3px rgba(255,75,58,.25)}}
+.ewarn{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;padding:8px 10px;border:1px solid var(--line2);border-left:3px solid var(--a);border-radius:3px;font-size:14px;color:var(--ink)}
+.ewarn.crit{border-left-color:#ff4b3a}
+.ewarn .ic,.ewarn svg{flex:none;margin-top:2px}
+.tr .c .eleft,.tr .c .eleft2{display:block;font-style:normal;font-size:11px;color:var(--dim);margin-top:2px}
+.tr .c .eleft{color:#ff4b3a}
+/* changes fly to the header */
+.flychip{position:fixed;z-index:80;pointer-events:none;display:inline-flex;align-items:center;gap:4px;font:700 13px/1 'Departure Mono',monospace;padding:4px 7px;border-radius:3px;background:#0d0d0d;border:1px solid var(--a);color:var(--a)}
+.flychip.dn{border-color:#ff4b3a;color:#ff4b3a}
+#hstats .st.landed,#res .energy.landed{animation:landed .55s ease-out}
+@keyframes landed{0%{transform:scale(1)}35%{transform:scale(1.12)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#res .energy.ecrit{animation:none}}

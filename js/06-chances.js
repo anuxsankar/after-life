@@ -46,7 +46,7 @@ const softLoss=l=>{if(S.strat!=='gardener')return l;const o={};for(const[k,v]of 
 const deadStat=()=>TR().find(k=>S.st[k]<=0);
 
 /* ---------- writing changes down: gains and costs always on separate lines ---------- */
-const chg=(k,v)=>`<span class="${v>0?'up':'dn'}">${I(k)}${SN[k]} ${v>0?'+':'−'}${Math.abs(v)}</span>`;
+const chg=(k,v)=>`<span class="${v>0?'up':'dn'}" data-k="${k}" data-v="${v}">${I(k)}${SN[k]} ${v>0?'+':'−'}${Math.abs(v)}</span>`;
 function fxSplit(fx){const g=[],c=[];for(const[k,v]of Object.entries(eff(fx)))(v>0?g:c).push(chg(k,v));return{g,c}}
 const fxText=fx=>Object.entries(eff(fx)).filter(([k,v])=>v).map(([k,v])=>chg(k,v)).join(', ');
 const dText=d=>Object.entries(d||{}).map(([k,v])=>`${SN[k]} ${v>0?'+':'−'}${Math.abs(v)}`).join(', ');

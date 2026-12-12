@@ -24,10 +24,10 @@ panel.addEventListener('click',()=>{if(typingNow)typingNow()});
 function bar(y,label){document.documentElement.style.setProperty('--a',S.scr==='death'?'#ff4b3a':ACC[label]||'#e8e6df');
  $('#yr').textContent=y==null?'The end of time':fmtY(y);$('#era').textContent=label||'';
  const on=!!S.strat&&!['start','strat','book'].includes(S.scr);
- $('#res').innerHTML=on?`${S.coins?`<button class="coins tapx" data-tap="coin" aria-label="Coins: ${S.coins}">${I('coin')}<b>${S.coins}</b></button>`:''}<button class="energy tapx" data-tap="energy" aria-label="Energy ${S.drift}. Tap for details.">${I('energy')}<span class="el">${isTele()?'ENERGY':'Energy'}</span><b>${S.drift}</b></button>`:'';
+ $('#res').innerHTML=on?`${S.coins?`<button class="coins tapx" data-tap="coin" aria-label="Coins: ${S.coins}">${I('coin')}<b>${S.coins}</b></button>`:''}<button class="energy tapx${['',' elow',' ecrit'][eLevel()]}" data-tap="energy" aria-label="Energy ${S.drift}${eLevel()?', running low':''}. Tap for details.">${I('energy')}<span class="el">${isTele()?'ENERGY':'Energy'}</span><b>${S.drift}</b></button>`:'';
  const ck=$('#clk');if(S.scr==='death'){ck.hidden=false;ck.className='clk near';ck.innerHTML=`${I('clock')}<b>midnight</b>`}
  else if(on){const s=clockSecs();const prev=S.clock;ck.hidden=false;ck.className='clk tapx'+(s<120?' near':'')+(prev&&s<prev&&!RM?' tick':'');ck.dataset.tap='clock';ck.innerHTML=`${I('clock')}<span class="cl">Doomsday clock: </span><b>${clockShort(s)}</b>`;S.clockPrev=prev;S.clock=s}else ck.hidden=true;
- $('#menuBtn').hidden=!on;document.body.classList.toggle('inrun',on)}
+ $('#menuBtn').hidden=!on;document.body.classList.toggle('inrun',on);if(on&&!['trail','jumping','replay','death','end'].includes(S.scr))setTimeout(eWarnCheck,900)}
 const ly=y=>y<2026?-Math.log10(2027-y):Math.log10(y-2025);
 const unly=v=>v<0?2027-Math.pow(10,-v):2025+Math.pow(10,v);
 function odometer(a,b,ms=1000){return new Promise(r=>{if(RM||a==null){r();return}const la=ly(a),lb=ly(b),st=performance.now();(function f(){const k=Math.min(1,(performance.now()-st)/ms),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;$('#yr').textContent=fmtY(Math.round(unly(la+(lb-la)*e)));if(k<1)requestAnimationFrame(f);else r()})()})}
@@ -52,9 +52,15 @@ document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;co
 document.addEventListener('pointerout',e=>{if(e.pointerType!=='mouse')return;const t=e.target.closest&&e.target.closest('#bar [data-tap]');if(!t||t.contains(e.relatedTarget))return;clearTimeout(hovT);const to=e.relatedTarget;if(to&&to.closest&&to.closest('#pop'))return;if(hovPop){hovT=setTimeout(()=>{if(!popEl.matches(':hover')){closePop();hovPop=false}},200)}});
 popEl.addEventListener('pointerleave',e=>{if(hovPop&&e.pointerType==='mouse'){hovT=setTimeout(()=>{closePop();hovPop=false},200)}});
 popEl.addEventListener('pointerenter',()=>clearTimeout(hovT));
+/* energy warnings: 1 = low (not enough to stop at most moments), 2 = only a few jumps left */
+function eNeed(){if(!S||!S.cur)return 0;const pre=curY()<2026;const n=avail().filter(e=>e.y>curY()&&(!pre||e.y<=2026)&&!S.done.includes(e.id)&&!S.skip.includes(e.id)&&!e.final).length+(pre?0:1);return Math.max(3,Math.round(n*.6)*3)}
+function eLevel(){if(!S||S.drift==null||!S.cur||S.ended||S.mFrozen!=null)return 0;return S.drift<=9?2:S.drift<eNeed()?1:0}
+function eWarn(){const l=eLevel();if(!l)return '';const j=Math.floor(S.drift/3),goal=curY()<2026?'2026':'the end';
+ return l===2?`Only ${S.drift} energy left: about ${j} short jump${j===1?'':'s'}. When it runs out, your run is over.`:`Energy is running low: ${S.drift} left. Stopping at most moments to ${goal} needs about ${eNeed()}. Skip small moments, or win more.`}
+function eWarnCheck(){const l=eLevel(),was=S.ewarn||0;if(l>was)toast(`<b>${l===2?'Almost out of energy':'Energy is running low'}</b><br>${eWarn()}`,{ic:'energy',ms:9000});S.ewarn=l}
 function stopsTo2026(){return avail().filter(e=>e.y>curY()&&e.y<=2026&&!S.done.includes(e.id)&&!S.skip.includes(e.id)).length}
 function energyInfo(){const n=stopsTo2026();const near=Math.min(n,Math.round(n*.6))*3,big=curY()<2026?cost(curY(),2026)-0:0;
- return `<h3>${I('energy')}Energy: ${S.drift}</h3><p>Energy pays for jumps through time. A near moment costs 3. Skipping ahead costs more: 1 for each small moment you skip, 2 for each big one.</p>${curY()<2026?`<div class="eg"><span>Reach 2026 stopping often</span><b>about ${Math.max(9,near)}</b></div><div class="eg"><span>Reach 2026 in one jump</span><b>${big}</b></div>`:''}<p class="es">Ways to get more</p><div class="ew"><b>Challenge Fate</b><span>Rock, paper, scissors on the “Where next?” screen. Win 10, lose 10.</span></div><div class="ew"><b>Full stats</b><span>A gain to a stat that is already 10 turns into 2 energy.</span></div><p class="es">If it runs out, history runs on without you, to the end.</p>`}
+ return `<h3>${I('energy')}Energy: ${S.drift}</h3>${eLevel()?`<p class="ewarn${eLevel()>1?' crit':''}">${I('danger')}${eWarn()}</p>`:''}<p>Energy pays for jumps through time. A near moment costs 3. Skipping ahead costs more: 1 for each small moment you skip, 2 for each big one.</p>${curY()<2026?`<div class="eg"><span>Reach 2026 stopping often</span><b>about ${Math.max(9,near)}</b></div><div class="eg"><span>Reach 2026 in one jump</span><b>${big}</b></div>`:''}<p class="es">Ways to get more</p><div class="ew"><b>Challenge Fate</b><span>Rock, paper, scissors on the “Where next?” screen. Win 10, lose 10.</span></div><div class="ew"><b>Full stats</b><span>A gain to a stat that is already 10 turns into 2 energy.</span></div><p class="es">If it runs out, history runs on without you, to the end.</p>`}
 function clockInfo(){const s=clockSecs();return `<h3>${I('clock')}Doomsday clock: ${clockText(s)}</h3><p>How close humanity is to ending. It is worked out from your weakest stat and your average stat.</p><p><b>Moves towards midnight</b> when your weakest stats fall, or when a moment that could end humanity is close.</p><p><b>Moves away</b> when your stats rise.</p>`}
 function coinInfo(){return `<h3>${I('coin')}Coins: ${S.coins} of 3</h3><p>The Oracle pays a coin when one of its visions comes true.</p><p><b>Spend one</b> on a reroll: when a choice doesn’t work, the dice screen offers “Reroll (1 coin)” to throw the die again.</p><p class="muted">You can hold 3. They don’t carry over to the next run.</p>`}
 
@@ -182,3 +188,11 @@ function rewardArt(t){const W=30,H=9,g=Array.from({length:H},()=>Array(W).fill('
  const card=[' .-----. ',' |  *  | ',' | ??? | ',' |  *  | ',' `-----` '];const sh=Math.floor((t*7)%16)-3;
  [[cx-9,2],[cx+0,3]].forEach(([ox,oy],n)=>card.forEach((r,k)=>{for(let i=0;i<r.length;i++){const ch=r[i];if(ch===' ')continue;let c=ch;if(ch==='*'||ch==='?'){const lit=Math.abs(i+n*4-sh)<1.5;c=lit?'#':ch}g[oy+k]&&(g[oy+k][ox+i]=c)}}));
  return g.map(r=>r.join('')).join('\n')}
+
+/* changes fly to where they live: a small copy of each gain or cost travels from the line that explains it to its stat (or energy) in the header, so players learn where the bars are */
+function flyChip(from,k,v,delay=0){if(RM||!from)return;const to=k==='energy'?$('#res .energy'):$(`#hstats [data-tap="stat:${k}"]`);if(!to)return;
+ setTimeout(()=>{const a=from.getBoundingClientRect(),b=to.getBoundingClientRect();if(!a.width||!b.width)return;const ax=a.left,ay=Math.max(60,Math.min(innerHeight-40,a.top));const c=document.createElement('div');c.className='flychip '+(v>0?'up':'dn');c.innerHTML=`${I(k)}${v>0?'+':'−'}${Math.abs(v)}`;c.style.left=ax+'px';c.style.top=ay+'px';document.body.appendChild(c);
+  const dx=b.left+b.width/2-ax-c.offsetWidth/2,dy=b.top+b.height/2-ay-c.offsetHeight/2;
+  const an=c.animate([{transform:'translate(0,0) scale(1)',opacity:0},{transform:'translate(0,-6px) scale(1.05)',opacity:1,offset:.15},{transform:`translate(${dx}px,${dy}px) scale(.8)`,opacity:.9}],{duration:750,easing:'cubic-bezier(.5,0,.3,1)'});
+  an.onfinish=()=>{c.remove();to.classList.remove('landed');void to.offsetWidth;to.classList.add('landed');setTimeout(()=>to.classList.remove('landed'),600)}},delay)}
+function flyChanges(root,delay=800){if(RM||!root)return;const seen={};let i=0;root.querySelectorAll('.chg [data-k]').forEach(el=>{const k=el.dataset.k;if(seen[k])return;seen[k]=1;flyChip(el,k,+el.dataset.v,delay+i++*140)})}

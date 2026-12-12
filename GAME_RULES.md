@@ -137,3 +137,8 @@ Each strategy's "up" subjects get +10%, "down" subjects −5%. In the game these
 `node tools/sim.js 1000 all best` plays 1,000 runs with a simple careful player (avoids choices that would take a low stat to 0) and reports average ladder step per way, how runs end, top causes, boss win rates, energy left and moments never reached. `random` as the last argument plays random choices.
 
 v0.20 baseline (700 runs each): careful player 7.5 average (builder 7.8, peace 8.4, gardener 7.9, greedy 7.0, kind 7.4, gambler 7.9, watcher 6.4; ~18% reach step 10); random player 5.4 (never step 10). Before v0.20 random and careful were about equal (6.0 vs 6.1), so choices now matter.
+
+
+### Villagers and energy warnings
+- An empty place in your party is filled by villagers (attack 3, health 5). They want paying: 1 People (or Health, or the nearest stat you track) per band, 1 more per band that falls, at most 3 a fight.
+- Energy warnings: low when you have less than stopping at most moments needs (about 60% of the moments ahead × 3); almost out at 9 or less. Running out ends the run, like a stat at 0.
