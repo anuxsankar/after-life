@@ -196,7 +196,7 @@ function warp(t){const u=t-warpT,cx=W/2,cy=H/2,sp=Math.min(1,u/.9)**2;const asp=
   for(let i=0;i<260;i++){const a=hash(i,1,7)*6.283,z0=hash(i,2,7);let z=(z0-u*(.25+sp*1.6))%1;if(z<=0)z+=1;
     const r=Math.min(1.6,.04/z),len=1+sp*10*(1-z);const ca=Math.cos(a),sa=Math.sin(a);
     const g=Math.abs(ca)>.92?'-':Math.abs(sa)>.92?'|':ca*sa>0?'\\':'/';
-    for(let j=0;j<len;j++){const rr=r*W*.5+j;const x=cx+ca*rr,y=cy+sa*rr/asp*.5;if(Math.abs(x-cx)<W*.32&&y>cy-5&&y<cy+5)continue;P(x,y,j===0?'.':sp>.3?g:'.',j<2&&z<.25?'A':z<.5?'i':'g')}}
+    for(let j=0;j<len;j++){const rr=r*W*.5+j;const x=cx+ca*rr,y=cy+sa*rr/asp*.5;if(Math.abs(x-cx)<W*.32&&y>cy-5&&y<cy+5)continue;P(x,y,j===0?'.':sp>.3?g:'.',u>.75&&hash(i,3,7)<(u-.75)*1.6?'x':j<2&&z<.25?'A':z<.5?'i':'g')}}
   if(u<.5)for(let i=0;i<6;i++){const an=i/6*6.283+t*3;P(cx+Math.cos(an)*(2+u*20),cy+Math.sin(an)*(1+u*10),'.','A')}}
 function drawRemains(t,dt){
   remT+=dt;const f=Math.min(1,remT/3),van=Math.min(1,Math.max(0,remT/1.1));
@@ -390,8 +390,8 @@ async function go(){const my=flow;const w=WAYS[sel];if(!w||w.lock)return;$('#ime
   warpT=performance.now()/1000;const y=$('#iyear');y.style.transition='opacity .2s';y.style.opacity=1;
   const YS=['2026','1066','3,000 BC','10,000 BC','1 MILLION YEARS AGO','66 MILLION YEARS AGO','3.8 BILLION YEARS AGO'];
   for(let i=0;i<YS.length;i++){if(my!==flow)return;y.innerHTML=YS[i]+`<small>${esc(w.n)} · going back to the first life</small>`;await wait(RM?0:i<YS.length-1?170:350)}
-  $('#iflash').classList.add('on');await wait(RM?0:160);if(my!==flow)return;
-  warpT=0;y.style.opacity=0;hideIntro();dive(w.id);await wait(60);$('#iflash').classList.remove('on')}
+  const fl=$('#iflash');fl.classList.remove('fade');fl.classList.add('dark');y.style.transition='opacity .3s';y.style.opacity=0;await wait(RM?0:520);if(my!==flow)return;
+  warpT=0;window.__arrive=true;hideIntro();dive(w.id);await wait(120);fl.classList.add('fade');await wait(700);fl.classList.remove('dark','fade')}
 function resetMine(){flow++;sel=-1;textGo=true;warpT=0;['#chooser','#iui'].forEach(q=>{$(q).style.transition='';$(q).style.opacity=''});$('#ihope').innerHTML='';document.body.classList.remove('picked');typing=false;skipNow=false;lightT=0;pullT=0;cv.style.opacity=1;$('#istory').textContent='';$('#iskip').classList.remove('on');['#chooser','#imenu','#ibl'].forEach(q=>$(q).classList.remove('on'));$('#iyear').style.opacity=0;$('#iflash').classList.remove('on')}
 
 /* ---------- input ---------- */
@@ -427,6 +427,8 @@ async function playWorldEnd(m,head,sub){if(RM)return;ENDONLY={};on=true;IN.hidde
  if(!ENDONLY.skip){phase='idle';start(m);const t1=performance.now();while(!ENDONLY.skip&&performance.now()-t1<9000&&!(phase==='rem'&&remT>1.5))await wait(40)}
  ENDONLY=null;IN.style.transition='opacity .5s';IN.style.opacity=0;await wait(500);hideIntro();IN.style.opacity='';IN.style.transition='';document.body.classList.remove('endonly')}
 window.playWorldEnd=playWorldEnd;
+/* the game uses the title's decoding letters for the first moment after the warp */
+window.decodeText=(el,text,dur=900)=>{setLive(el,text);el.classList.add('lv');decode(el,dur)};
 window.renderStart=ret=>{S=fresh();showIntro(ret??ATLAS.length>0)};
 if(document.fonts)document.fonts.ready.then(()=>{if(on)measure()});
 })();

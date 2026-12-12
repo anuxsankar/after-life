@@ -118,3 +118,8 @@ body.endonly #ititle{font-size:clamp(30px,5vw,64px)}
 .way,.way.on{transform:none}
 .way:hover{transform:translateY(-4px)}
 .way.on{transform:translateY(-8px)}
+/* the warp ends in darkness, never white: a dark iris grows from the centre, then the game fades in */
+#iflash.dark{background:#050505;opacity:1;z-index:100;clip-path:circle(0% at 50% 50%);animation:iris .5s cubic-bezier(.5,0,.8,.4) forwards;transition:opacity .7s}
+#iflash.dark.fade{opacity:0}
+@keyframes iris{to{clip-path:circle(75% at 50% 50%)}}
+@media(prefers-reduced-motion:reduce){#iflash.dark{animation:none;clip-path:none}}

@@ -8,10 +8,10 @@ const firstSentence=s=>{const m=String(s||'').match(/^.*?[.!?](\s|$)/);return m?
 let typingNow=null;
 const textKey=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return h.toString(36)};
 function typeOut(el,text,opt={}){return new Promise(res=>{const key=textKey(text);const seen=PREFS.seenText.includes(key);
- if(RM||!text||PREFS.fast||(!opt.big&&!opt.slow)||(seen&&!opt.always)){el.textContent=text;res();return}
+ if(RM||!text||(PREFS.fast&&!opt.quick)||(!opt.big&&!opt.slow&&!opt.quick)||(seen&&!opt.always)){el.textContent=text;res();return}
  let stop=false;const finish=()=>{stop=true};typingNow=finish;
  const words=text.split(' ');const cand=words.map((w,i)=>[w,i]).filter(([w])=>/^[a-z]{6,}$/.test(w));const slip=opt.big&&cand.length&&Math.random()<.7?cand[Math.floor(Math.random()*cand.length)][1]:-1;
- let out='';const base=opt.slow?38:20;
+ let out='';const base=opt.quick?7:opt.slow?38:20;
  (async()=>{for(let wi=0;wi<words.length;wi++){const w=words[wi]+(wi<words.length-1?' ':'');
    if(wi===slip&&!stop){const bad=w.slice(0,2)+w[3]+w[2]+w.slice(4,Math.max(5,w.length-2));for(const ch of bad){if(stop)break;out+=ch;el.textContent=out;await new Promise(r=>setTimeout(r,base))}await new Promise(r=>setTimeout(r,stop?0:380));for(let k=0;k<bad.length&&!stop;k++){out=out.slice(0,-1);el.textContent=out;await new Promise(r=>setTimeout(r,45))}}
    for(const ch of w){if(stop)break;out+=ch;el.textContent=out;await new Promise(r=>setTimeout(r,ch==='.'?(opt.slow?520:300):ch===','?150:base))}

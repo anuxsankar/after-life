@@ -36,6 +36,7 @@ Anu's calls, newest last. Add a dated line whenever Anu decides something.
 ## Dec 12, 2026: v0.20 playtest, round 3
 - Cards grow to fit long names; attack and defence always show; "Weak spot" sits under the card, not over the art.
 - Rock paper scissors: detailed side-on hands that face each other (Fate's are drawn mirrored, no flip transform, so nothing spins).
+- The Start warp ends in darkness (dark streaks grow, a dark iris closes, the game fades in), never a white flash. The first moment's title then decodes like the AFTER LIFE title and its text types out fast.
 - Fights are visible: the acting card jumps out and strikes, damage numbers fly off the boss (gold for a weak spot), helpers glow and show +health, the boss lunges and hit cards shake.
 
 ## Dec 12, 2026: v0.20 playtest, round 2
