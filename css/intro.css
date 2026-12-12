@@ -113,3 +113,8 @@ body.picked #chooser.on{transform:translateY(-196px)}
 body.endonly #imenu,body.endonly #chooser,body.endonly #iskip,body.endonly #ibl,body.endonly #iresume,body.endonly #iend{display:none!important}
 body.endonly #ititle{color:#ff4b3a}
 body.endonly #ititle{font-size:clamp(30px,5vw,64px)}
+/* flat way cards again (Dec 12): no 3D, a small lift on hover */
+.wrow{perspective:none}
+.way,.way.on{transform:none}
+.way:hover{transform:translateY(-4px)}
+.way.on{transform:translateY(-8px)}

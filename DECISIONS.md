@@ -35,7 +35,7 @@ Anu's calls, newest last. Add a dated line whenever Anu decides something.
 
 ## Dec 12, 2026: v0.20 playtest, round 2
 - Dock tools (Party, Oracle, 2026, Journey, Book) open as a **floating window** over the game (draggable by its title bar, play continues underneath), not a new page.
-- Way cards **loop forever** in the cylinder row.
+- Way cards **loop forever**. The 3D cylinder was dropped later the same day (Anu: broken); the row is flat again with a small lift on hover.
 - More space between every icon and its word.
 - The Oracle has an animated eye (looks around, blinks, rays turn).
 - When humanity ends in a run, the **title's world-ending animation plays** (Earth, then the ending that fits: rock, sun, lights out, comes apart), then the finale. Click or Space skips.

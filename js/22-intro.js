@@ -369,11 +369,11 @@ let loopT=null;
 function arrows(){const r=$('#wrow');if(!r)return;$('#iprev').classList.add('on');$('#inext').classList.add('on');clearTimeout(loopT);loopT=setTimeout(()=>{loopFix();cyl()},140);if(r.scrollLeft<STEP*.6||r.scrollLeft>r.scrollWidth-r.clientWidth-STEP*.6)loopFix();
   cyl()}
 /* the row curves like a cylinder: the middle card faces you, cards towards the edges turn away */
-function cyl(){const r=$('#wrow');if(!r)return;const mid=r.scrollLeft+r.clientWidth/2,half=r.clientWidth/2+60;r.style.perspectiveOrigin=mid+'px 50%';[...r.children].forEach(c=>{const k=Math.max(-1.25,Math.min(1.25,(c.offsetLeft+c.offsetWidth/2-mid)/half));const a=RM?0:k*32;const z=RM?0:-Math.pow(Math.abs(k),1.6)*90;c.style.setProperty('--cr',a+'deg');c.style.setProperty('--cz',z+'px');c.style.opacity=c.classList.contains('on')?1:Math.max(0,Math.min(1,1.25-Math.max(0,Math.abs(k)-.55)*1.6))})}
+function cyl(){/* flat row (Anu dropped the 3D cylinder, Dec 12): only fade the cards at the edges */const r=$('#wrow');if(!r)return;const mid=r.scrollLeft+r.clientWidth/2,half=r.clientWidth/2;[...r.children].forEach(c=>{const k=Math.abs((c.offsetLeft+c.offsetWidth/2-mid)/half);c.style.removeProperty('--cr');c.style.removeProperty('--cz');c.style.opacity=c.classList.contains('on')?1:Math.max(0,Math.min(1,1-(k-.8)*2.2))})}
 $('#iprev').addEventListener('click',()=>$('#wrow').scrollBy({left:-STEP,behavior:'smooth'}));
 $('#inext').addEventListener('click',()=>$('#wrow').scrollBy({left:STEP,behavior:'smooth'}));
 addEventListener('resize',()=>{if(!on)return;measure();if($('#chooser').classList.contains('on'))fit()});$('#wrow').addEventListener('scroll',()=>arrows(),{passive:true});
-$('#wrow').addEventListener('pointermove',e=>{if(RM)return;const c=e.target.closest('.way');if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;c.style.setProperty('--ry',((x-.5)*16)+'deg');c.style.setProperty('--rx',((.5-y)*12)+'deg');});
+$('#wrow').addEventListener('pointermove',e=>{return;const c=e.target.closest('.way');if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;c.style.setProperty('--ry',((x-.5)*16)+'deg');c.style.setProperty('--rx',((.5-y)*12)+'deg');});
 $('#wrow').addEventListener('pointerout',e=>{const c=e.target.closest('.way');if(c&&!c.contains(e.relatedTarget)){c.style.setProperty('--rx','0deg');c.style.setProperty('--ry','0deg')}});
 /* each card keeps its own clock: slow when idle, full speed when hovered or picked */
 let lastS=performance.now();setInterval(()=>{const now=performance.now(),dt=(now-lastS)/1000;lastS=now;if(!on||!$('#chooser').classList.contains('on'))return;
