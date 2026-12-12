@@ -4,40 +4,79 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>After Life</title>
-<meta name="claude:search" content="A playable prototype of a text-based time-travel roguelike. Pick a strategy, start at the first life on Earth and bet your way through history and into the far future, steering five visible world stats to carry humanity as far as it can go. Animated glitchy ASCII scenes, a map of your journey, and a survival ladder from first life to the galaxy.">
+<meta name="claude:search" content="After Life, a text-based time-travel roguelike. The world has ended. You go back to the first life on Earth and steer history forward with dice, energy for time jumps, collected cards and boss fights, to carry humanity as far as it can go: from the first cells to powering the planet, harnessing the sun and crossing the galaxy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/@fontsource/departure-mono@5.2.2/index.css" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/intro.css">
 </head>
 <body>
-<div id="title" role="button" tabindex="0" aria-label="Start the game"><pre id="tart" aria-hidden="true"></pre><div id="tbox"><h1>AFTER LIFE</h1><p>A world, one last quiet evening.</p></div><div id="tblack" hidden><p id="tbl1"></p><p id="tbl2"></p></div><div id="tpress">Press any key to start</div></div>
-<header id="bar"><div id="barL"><div id="barT"><span id="yr">The end of time</span><span id="era"></span><span id="clk" class="clk" tabindex="0" hidden></span><span id="res"></span><button id="peekBtn" hidden>Look at 2026</button></div><div id="tl" aria-label="Timeline"></div></div><div id="totem" tabindex="0" aria-label="Your traveller: shows how far this world has drifted from ours"><pre id="tplant" aria-hidden="true"></pre><span id="tlab"></span><span class="tip"><b>Your traveller</b><br>It changes with the age you are in. The stranger it looks, the further this timeline has drifted from the world we know. It struggles when your weakest stat is low, and shows what just happened to the world.</span></div></header>
+<!-- the title screen and the end of time: a full-screen canvas with text kept off the art -->
+<div id="intro" aria-label="After Life">
+  <canvas id="iart" aria-hidden="true"></canvas>
+  <div id="iui">
+    <header id="ihead"><h1 id="ititle" class="lv">AFTER LIFE</h1><p id="isub" class="lv">A world, one last quiet evening.</p></header>
+    <div id="ipress" class="lv">Press any key to start</div>
+    <div id="iresume" hidden><p id="iresumeT"></p><div><button class="btn" id="iCont">Continue run</button><button class="btn ghost" id="iOver">Start over</button></div></div>
+    <div class="lab" id="itl"></div>
+    <div class="lab" id="itr"></div>
+    <div id="iend"><p id="ie1" class="lv"></p><p id="istory"></p><p id="ihope"></p></div>
+    <div id="iskip">Click or press Space to skip</div>
+    <div class="lab" id="ibl"></div>
+  </div>
+  <button id="imenu" class="menubtn" aria-haspopup="dialog">Menu</button>
+  <section id="chooser" aria-label="Choose how to play">
+    <h2>Choose how you will guide them</h2>
+    <div class="rowwrap"><button class="arrow" id="iprev" aria-label="Earlier cards"><span>&lt;</span></button><div class="wrow" id="wrow"></div><button class="arrow" id="inext" aria-label="More cards"><span>&gt;</span></button></div>
+    <div class="detail" id="wdetail"></div>
+  </section>
+  <div id="iyear"></div>
+</div>
+<div id="iflash"></div>
+
+<header id="bar">
+  <div id="barT">
+    <div class="when"><button id="yr" class="yr tapx" data-tap="world" aria-label="The world at this time. Tap for details.">The end of time</button><span id="era"></span><button id="clk" class="clk tapx" hidden></button></div>
+    <div id="hstats" aria-label="Your five things"></div>
+    <div class="right"><span id="res"></span><button id="menuBtn" class="menubtn" aria-haspopup="dialog">Menu</button></div>
+  </div>
+  <div id="tl" aria-label="Timeline"></div>
+</header>
 <main id="main">
   <section id="stage">
-    <pre id="scene" aria-hidden="true"></pre>
-    <div id="stats" hidden></div>
-    <div id="panel" aria-live="polite"></div>
+    <h2 class="zl" id="zMoment">This moment</h2>
+    <div class="zone" id="zone"><pre id="scene" aria-hidden="true"></pre><div id="panel" aria-live="polite"></div></div>
+    <h2 class="zl" id="zMove" hidden>Your move</h2><div id="move"></div>
   </section>
-  <aside id="side" aria-label="Survival ladder and your journey">
-    <div id="leanSide"></div><div class="now"><p class="sh">2026, in this timeline</p><pre id="mini" aria-hidden="true" hidden></pre><div id="ticker" role="button" tabindex="0" title="Tap to replay the news" hidden><span class="tk-l">NEWS</span><div class="tk-w"><span class="tk-t" id="tkt"></span></div></div><div id="news"></div></div><p class="sh">How far humanity got</p><ol class="ladder" id="ladder"></ol>
-    <p class="sh">Your journey</p><div id="map"></div><div id="prophs"></div><div id="cardsSide"></div>
-    <p class="key">o small moment &nbsp;O big moment &nbsp;# disaster you can only soften &nbsp;X could end humanity</p>
+  <aside id="side" aria-label="Looking ahead and your run">
+    <h2 class="zl">Looking ahead</h2>
+    <div id="sDanger"></div><div id="sOracle"></div>
+    <h2 class="zl">Your run</h2>
+    <div id="sRun"></div>
   </aside>
 </main>
+<nav id="dock" aria-label="Your tools" hidden></nav>
+<div id="pop" role="dialog" hidden></div>
+<div id="menu" role="dialog" aria-label="Menu" hidden><div class="pane" id="menuPane"></div></div>
+<div id="sheet" role="dialog" hidden><div class="wrap" id="sheetIn"></div></div>
 <div id="fin" hidden><pre id="fart" aria-hidden="true"></pre><div id="ftext"></div><button id="fpeek" class="btn ghost">Hide the words</button></div>
-<div id="peek" hidden role="dialog" aria-label="Look at 2026"></div>
-<footer>Prototype v0.19. Every event, chance, cost and stat change here is a placeholder to tune in playtesting.</footer>
+<footer>After Life v0.20. Every event, chance, cost and stat change here is a placeholder to tune in playtesting.</footer>
 <script src="data/world.js"></script>
 <script src="data/events.js"></script>
 <script src="data/futures.js"></script>
 <script src="data/finds.js"></script>
 <script src="data/bosses.js"></script>
+<script src="data/future.js"></script>
+<script src="data/bossart.js"></script>
 <script src="data/lore.js"></script>
+<script src="data/history.js"></script>
+<script src="data/oracle.js"></script>
 <script src="js/01-core.js"></script>
 <script src="js/02-events.js"></script>
 <script src="js/03-state.js"></script>
 <script src="js/04-rules.js"></script>
+<script src="js/05-icons.js"></script>
 <script src="js/06-chances.js"></script>
 <script src="js/07-art.js"></script>
 <script src="js/08-ui.js"></script>
@@ -51,10 +90,10 @@
 <script src="js/16-jump.js"></script>
 <script src="js/17-endings.js"></script>
 <script src="js/18-hud.js"></script>
-<script src="js/19-traveller.js"></script>
 <script src="js/20-present.js"></script>
 <script src="js/21-finale.js"></script>
-<script src="js/22-title.js"></script>
+<script src="js/22-intro.js"></script>
+<script src="js/24-menu.js"></script>
 <script src="js/23-boot.js"></script>
 </body>
 </html>

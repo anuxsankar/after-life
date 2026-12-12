@@ -7,8 +7,12 @@ Where each rule lives in code is shown in brackets, e.g. [js/06-chances.js].
 ## 1. The run
 
 - The world has already ended. You are a nameless something at the end of time. You go back to the first life (3.8 billion years ago) and steer history forward.
-- A run ends when any of your 5 tracked stats hits 0, when you lose badly to a boss that could end humanity, when you reach your future's final moment, or when you run out of energy and history plays out without you.
-- Score = the furthest step on the survival ladder (0 to 10). There is no "winning" ending except the best one in each future.
+- The game opens on the title screen: a seeded Earth (different every visit) is destroyed one of four ways (a rock from space, the sun grows, the lights go out, it comes apart), the remains clear to a starry void, the story types in, and you choose how to play on the same screen [js/22-intro.js].
+- A run ends when any of your 5 tracked stats hits 0, when you lose a fight that could end humanity, when a choice goes wrong at a moment that could end humanity, when you reach your future's final moment, or when you run out of energy. Running out of energy is game over like a stat at 0: your score is the step you reached, and history then plays out only so you can see what happens.
+- **End this run** (Menu, asks to confirm): history plays on without you, fast and skippable, to wherever it ends. The run is saved with the steps reached but does not count towards your best and unlocks nothing [js/17-endings.js].
+- Score = the furthest step on the survival ladder (0 to 10). Steps 8 to 10 are the same for every future: Powering the whole planet (Type I), Harnessing the whole sun (Type II), Across the galaxy (Type III), named after the Kardashev scale.
+- A refresh resumes the run exactly where it was (a roll in progress finishes with the same number). The title screen offers Continue run / Start over [js/23-boot.js].
+- Every finished run is saved for the past-runs report: way, step, end year, cause, final stats, up to 5 turning points, jumps, energy left, what made the world different.
 
 ## 2. Stats [data/world.js, js/04-rules.js]
 
@@ -26,12 +30,12 @@ Where each rule lives in code is shown in brackets, e.g. [js/06-chances.js].
 | Builder | Tech, Wealth, Reach, People, Peace | Tech 7 | Inventions and discoveries +10%; each that works adds +1 Tech. Wars −5%. |
 | Peacekeeper | Peace, Unity, Trust, Fairness, Life | Peace 7 | When a choice goes wrong, each stat loses at most 1. |
 | Gardener | Life, Health, People, Peace, Wisdom | Life 7 | Every disaster hits 1 softer. Starts with 10 less energy. |
-| Greedy | Wealth, Tech, Fairness, Peace, Reach | Wealth 7 | Each win: +1 Wealth, and half the time −1 Fairness. Can pay 1 Wealth for +15% on one choice. |
+| Greedy | Wealth, Tech, Fairness, Peace, Reach | Wealth 7 | Each win: +1 Wealth, and a third of the time −1 Fairness. Can pay 1 Wealth for +15% on one choice. |
 | Kind | Fairness, Trust, Unity, Health, Tech | Fairness 7 | Once per run, a stat about to hit 0 is saved at 1. |
 | Gambler (unlocks at Industry) | Life, Peace, Tech, Wealth, Reach | none | +1 to the biggest effect of each win. Goes wrong twice as often. |
-| Watcher (unlocks at the present) | Life, Peace, Tech, Wisdom, Reach | all start at 4 | Sees one extra jump option. +20 energy. |
+| Watcher (unlocks at the present) | Life, Peace, Tech, Wisdom, Reach | all start at 4, Wisdom 6 | Sees one extra jump option. +20 energy. |
 
-Each strategy's "up" subjects get +10%, "down" subjects −5%.
+Each strategy's "up" subjects get +10%, "down" subjects −5%. In the game these are called **ways to play**; the cards show each way's five things and starting bars.
 
 ## 4. Choices and the dice [js/06-chances.js, js/09-screens.js]
 
@@ -49,16 +53,21 @@ Each strategy's "up" subjects get +10%, "down" subjects −5%.
   - Pushback: −5% per level.
 - Morally grey choices (8 moments, e.g. child labour, the bomb on a city) have high chances and big gains and show "Who pays".
 - When a disaster can only be softened and your choice does not soften it, its losses hit anyway.
+- **Choices with a price** [js/02-events.js PRICE]: on each moment the easiest good choice (gains 2 or more, no costs; not cults, finals, disasters or moments that could end humanity) costs 1 point of a related stat. 80 of 193 choices now cost something.
+- **Earlier choices come back**: when a choice here uses a stat that an earlier choice raised (to 6+), a "Because of you" line names that earlier choice. A same-kind moment you handled before gives ±5%.
+- Every choice shows: a one-line preview, If it works (gains), It costs, If it goes wrong, a red warning if it could take a stat to 0, and its chance as works / nothing / wrong.
+- **Coin reroll**: when a roll misses and you have a coin (from the Oracle, see 9), you can reroll once for 1 coin.
 
 ## 5. Moving through time [js/14-travel.js, js/16-jump.js]
 
 - **Energy** starts at 100 (+15 with the Star map gift, −15 on Very hard).
 - Jump cost = 3 + 1 per small moment skipped + 2 per big moment or disaster skipped.
 - "Where next?" shows 3 options (4 for Watcher): the next moment, one a little further, one far. New moments your choices unlocked and nearby cults always appear.
-- Until you have picked a future at 2026, you cannot jump past 2026 (the present is always the furthest option).
-- Skipped moments still happen: disasters hit in full, and bosses fight your best 3 finds without you (see 8).
+- **Bosses are gates**: you can jump to the next boss but never past it. Where next always includes it. Danger ahead (sidebar) shows the next boss: when, where, toll, weak and shrug stats, health, how many stops away, and what comes after.
+- You cannot jump past 2026 before your future is decided (it is decided at 2026, see 11).
+- Skipped moments still happen: disasters hit in full; a skipped moment that could end humanity (not a boss) is survived with the skip chance shown on the option.
 - When you arrive, there is a 1 in 6 chance (+8% per pushback level) of a small random ±1 change.
-- Out of energy: history runs to the end without you.
+- Out of energy: the run is over at the step you reached. History then runs on without you just to show what happens; it does not change your score.
 
 ## 6. (removed) Focus
 
@@ -67,6 +76,7 @@ Each strategy's "up" subjects get +10%, "down" subjects −5%.
 ## 7. Finds and lucky charms [data/finds.js, js/15-raid.js]
 
 - After every normal moment two cards from that era are dealt face down: a person, invention, ruin, relic, prophecy or custom. Each belongs to one tracked stat. Both backs look the same. Tap one to take it: it turns over, then the other turns over greyed out as "You passed on". Leaving without picking takes the first.
+- After a fight you also get two cards. If you beat the boss, they are a reward: both are Rare or better (no lucky charms), and one is Epic or better.
 - Each card rolls a rarity. You only see it after the card turns over (legendaries spin longer and flash gold).
 
   | Rarity | Chance | Attack bonus | Defence bonus | Colour |
@@ -90,15 +100,17 @@ Each strategy's "up" subjects get +10%, "down" subjects −5%.
 - Win = boss at 0. You get the effect of the event choice that best matches your party's stats.
 - Just lost = boss under 25% health: you survive. Weak stat −2 and one other −1. (Black Death: its losses, softened.)
 - Lost = humanity ends. (Black Death: its losses twice over.)
-- Cards used in a fight are used up, win or lose.
-- Skipped bosses fight your best 3 finds automatically, and those are used up too. The jump option says whether they would win.
-- Boss health now: Toba 24, Black Death 34, Arkhipov 38, Petrov 26, The last day 30, Heat years 38, First smarter mind 40, Everyone uploaded 36, Leaving Earth 40, The last war 42, The signal 42.
+- Cards used in a fight are used up, win or lose, unless the card says "never used up".
+- Bosses cannot be skipped (see 5). **Your party** (dock button, the boss screen, or Set your party in Danger ahead) holds 3 places: Front, Middle, Back. You fill them yourself, any time, by dragging cards or tapping them; empty places fight as ordinary people (attack 3, defence 5). Only the first fight of a run fills the party for you, with a suggested order. Front takes hits aimed at the front, Back takes hits aimed at the back.
+- **v0.20 raid**: every card has one job by kind: **Guard** (takes hits), **Striker** (deals damage), **Helper** (heals the most hurt card and sharpens strikers). Before each of 3 rounds you see the boss's next move and pick how to play it: **Attack** (strikers +50%, nobody protects), **Protect** (your guard takes a hit meant for one card, at half damage; everyone hits softer), **Heal** (helpers heal double, every card gets 1 back; everyone hits softer). The option that fits the next move is marked "Good now" with a one-line reason. Late bosses switch their weak stat in round 3.
+- Boss health = base × 1.55 (HPMUL), plus 1 per "build fast" choice since the last boss. Base: Toba 24, Black Death 34 (not fatal), Arkhipov 33, Petrov 26, The last day 30, Heat years 38, First smarter mind 40, Everyone uploaded 36, Leaving Earth 40, The swarm breaks 42, The oceans start to boil 38 (−14 if you kept the sun young), The dimming 40, The mirror weapon 44, We can be seen 42.
+- **Prize fights: removed after the Dec 12 playtest** (they ate cards right before real disasters and added complexity). Code stays in js/15-raid.js but prizeOffer() returns null. Old design: (optional, at most one per era, party of 2, losing costs only the cards): cave bear, granary raiders, pirates, a cult's champions, smugglers, spies, fake accounts, rogue drones, a Moon mutiny. Prizes: a coin, energy, a stat point, or a legendary card that is never used up [data/oracle.js PRIZES].
 
 ## 9. Side games
 
 - **Coin flips** on 11 moments: free. 1 in 3 gives a small ±1, 1 in 6 a big ±2.
 - **Challenge Fate** (rock, paper, scissors, best of 3): offered on "Where next?" every 3 moments, from the 3rd moment on. Bet 10 energy (win +10 / lose −10) or a stat point (weakest +1 / strongest −1). Fate throws what beats your last hand 70% of the time.
-- **The Oracle**: offered after a result every 3 moments. Bet 5 energy that a prophecy comes true or not; win 12.
+- **The Oracle** [js/13-oracle.js, data/oracle.js]: at the first moment of each era (if no vision is running) the Oracle offers 2 free **visions**: outcomes only your timeline can reach (five-eyed animals, dinosaurs beside people, three kinds of human, Roman steam, Latin everywhere, Chinese towns in California, no world war, clean air, early climate action). Steps stay hidden as clues; choices that lead there are marked ◉. A vision that comes true pays a **coin** (max 3, not kept between runs) for a reroll. If no vision fits, a simple goal ("raise X before Y") is offered instead. Visions seen are listed in the Menu across runs.
 
 ## 10. Cults, pushback and hidden things
 
@@ -110,9 +122,10 @@ Each strategy's "up" subjects get +10%, "down" subjects −5%.
 
 ## 11. Futures and endings [data/futures.js, js/17-endings.js]
 
-- Every choice that works pushes you toward futures: Reach and Tech toward the stars; Tech, Wisdom and Wealth toward thinking machines; Life, Health and People toward healing the Earth; Peace, Unity, Fairness and Trust toward uniting the world.
-- A future opens when its score reaches 4. The sidebar shows "Futures taking shape". At 2026 you can only pick futures you opened (at least the top 2).
-- Each future has its own moments, ladder steps 8 to 10 and a final moment. If the final choice works you get the best ending; otherwise a quiet ending. Either way you get the future's gift for later runs.
+- Every choice that works pushes you toward futures: Reach and Tech toward the stars; Tech, Wisdom and Wealth toward thinking machines; Life, Health and People toward healing the Earth; Peace, Unity, Fairness and Trust toward uniting the world. The 2026 box shows "Heading towards" with the four pulls.
+- **Choices decide the future**: there is no menu. At 2026 (played or skipped) the strongest pull becomes your future.
+- Each future has its own moments on the way to steps 8 (Type I) and 9 (Type II): stars = mining the sky, taking Mercury apart, the swarm breaks, light sails; garden = a shade in space, keeping the sun young, the oceans boil; machines = one mind runs the grid, a brain around the sun, the dimming; united = one power grid, the sun shared, the mirror weapon. Shared boss "We can be seen" guards step 10. The sun art fills as swarm choices work.
+- The final moment has two choices: one aims for the best ending (step 10), the other for a quieter ending. Each new best ending gives that future's gift for later runs.
 
 ## 12. Difficulty and daily timeline
 
@@ -121,4 +134,6 @@ Each strategy's "up" subjects get +10%, "down" subjects −5%.
 
 ## 13. Simulation
 
-`node tools/sim.js 1000` plays 1,000 runs with a simple player and reports average ladder step per strategy, how runs end, boss win rates, energy problems and moments never reached. See HANDOFF.md.
+`node tools/sim.js 1000 all best` plays 1,000 runs with a simple careful player (avoids choices that would take a low stat to 0) and reports average ladder step per way, how runs end, top causes, boss win rates, energy left and moments never reached. `random` as the last argument plays random choices.
+
+v0.20 baseline (700 runs each): careful player 7.5 average (builder 7.8, peace 8.4, gardener 7.9, greedy 7.0, kind 7.4, gambler 7.9, watcher 6.4; ~18% reach step 10); random player 5.4 (never step 10). Before v0.20 random and careful were about equal (6.0 vs 6.1), so choices now matter.

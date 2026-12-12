@@ -1,7 +1,9 @@
 /* After Life: art */
 /* ---------- ASCII engine ---------- */
 const pre=$('#scene');let COLS=72,ROWS=17,G,C,cw=7.8;
-function measure(){const sp=document.createElement('span');sp.textContent='M'.repeat(20);pre.appendChild(sp);cw=sp.getBoundingClientRect().width/20||7.8;sp.remove();COLS=clamp(Math.floor((pre.clientWidth-16)/cw),30,110);ROWS=innerWidth<600?15:17}
+/* scenes fill the full width of their column. Moments use a short scene, so the choice stays on the first screen. */
+const SHORT_SCENES=['event','result','trail','oracle','duel'];
+function measure(){const sp=document.createElement('span');sp.textContent='M'.repeat(20);pre.appendChild(sp);cw=sp.getBoundingClientRect().width/20||7.8;sp.remove();COLS=clamp(Math.floor((pre.clientWidth-4)/cw),30,260);const short=S&&SHORT_SCENES.includes(S.scr);ROWS=short?(innerWidth<600?9:14):(innerWidth<600?12:16);pre.classList.toggle('short',!!short)}
 const clear=()=>{G=Array.from({length:ROWS},()=>Array(COLS).fill(' '));C=Array.from({length:ROWS},()=>Array(COLS).fill(0))};
 function pt(x,y,ch,c=0){x=Math.round(x);y=Math.round(y);if(x>=0&&x<COLS&&y>=0&&y<ROWS){G[y][x]=ch;C[y][x]=c}}
 function tx(x,y,s,c=0){for(let i=0;i<s.length;i++)if(s[i]!==' ')pt(x+i,y,s[i],c)}
@@ -35,11 +37,12 @@ const SC={
  net(t,v){if(v==='crash'){for(let x=0;x<COLS;x++){const y=Math.floor(3+x/COLS*(ROWS-6)+Math.sin(x*.5+t*2)*1.2);pt(x,y,'\\',2);for(let k=y+1;k<ROWS-1;k++)if((x+k)%3===0)pt(x,k,'.',5)}ground(ROWS-1,'_',5);return}const N=[];for(let i=0;i<9;i++)N.push([3+hr(i,1,9)*(COLS-6),1+hr(i,2,9)*(ROWS-3)]);for(let i=0;i<9;i++){const[a,b]=N[i],[c,d]=N[(i+1)%9];for(let k=0;k<=1;k+=.04)pt(a+(c-a)*k,b+(d-b)*k,'.',5);const ph=(t*.5+i*.13)%1;pt(a+(c-a)*ph,b+(d-b)*ph,'\u2022',1)}N.forEach(([a,b],i)=>tx(a-1,b,'(o)',i%3?6:3))},
  city(t){stars(t,25,0,4);const d=S.st,g=ROWS-3;if(d.reach>=5)tx(COLS-8,1,'( o.:)',3);for(let i=0,x=0;x<COLS;i++){const w=3+Math.floor(hr(i,0,5)*4),h=3+Math.floor(hr(i,1,5)*(ROWS-8));for(let k=0;k<h;k++)for(let j=0;j<w;j++){const edge=j===0||j===w-1;pt(x+j,g-1-k,edge?'|':(hr(x+j,k,Math.floor(t))>.6?':':' '),edge?5:(hr(x+j,k,7)>.5?1:6))}x+=w+1}if(d.life>=6)for(let x=1;x<COLS;x+=5)tx(x,g,'^',1);ground(g+1,'=',5);const cx=((t*6)%(COLS+5))-5;tx(cx,g+1,'-o-',6);ground(ROWS-1,'.',5)},
  heat(t){const cx=Math.floor(COLS/2);for(let a=0;a<6.283;a+=.35){const r=4+Math.sin(t*2+a*3)*.6;pt(cx+Math.cos(a)*r*2,4+Math.sin(a)*r*.8,a%1<.5?'\\':'/',2)}sp(cx-2,3,['/**\\','\\**/'],2);for(let y=8;y<ROWS-3;y++)for(let x=0;x<COLS;x++){const v=Math.sin(x*.5+y+t*4);if(v>.93)pt(x,y,'~',2)}const g=ROWS-3;for(let x=0;x<COLS;x++){pt(x,g,hr(x,0,4)>.8?'v':'_',5);pt(x,g+1,hr(x,1,4)>.7?'/':hr(x,1,4)>.4?'\\':'_',5);pt(x,g+2,'.',5)}for(let x=3;x<COLS;x+=9)sp(x,g-2,['  ,','\\|/'],5)},
+ sun(t){stars(t,30,0,ROWS);const cx=Math.floor(COLS/2),cy=Math.floor(ROWS/2),R=Math.max(2,Math.min(ROWS/2-1,6));for(let y=-R;y<=R;y++)for(let x=-R*2;x<=R*2;x++){const q=(x/2)**2+y*y;if(q<=R*R){const f=hr(cx+x,cy+y,Math.floor(t*6));pt(cx+x,cy+y,q>(R-1)**2?(f<.5?'*':'+'):f<.3?'#':f<.6?'%':'@',2)}}const fill=clamp((S&&S.swarm)||0,0,1);const n=Math.floor(40+fill*260);for(let i=0;i<n;i++){const a=hr(i,1,41)*6.283+t*(.15+hr(i,2,41)*.3),r=R+2+hr(i,3,41)*Math.min(COLS/5,R*3);const x=cx+Math.cos(a)*r*2,y=cy+Math.sin(a)*r*.55;pt(x,y,i<40?'.':(Math.sin(t*3+i)>.6?'=':'-'),i<40?5:(i%7?1:6))}},
  ships(t){for(let i=0;i<90;i++){const sp=.5+hr(i,3,5)*3,x=COLS-((t*sp*4+hr(i,1,5)*COLS)%COLS),y=Math.floor(hr(i,2,5)*ROWS);pt(x,y,sp>2.5?'-':sp>1.5?'.':'\u00b7',sp>2.5?6:5)}const L=[['  __/\\__','=<|_O__|>','  \\/  \\/'],[' _/\\_','<|__|>']];for(let k=0;k<3;k++){const x=Math.floor(COLS*(.2+k*.25)+Math.sin(t*.5+k)*2),y=3+k*4;sp(x,y,L[k%2],k?6:1);for(let j=1;j<4;j++)pt(x-j,y+1,j<2?'=':'-',3)}},
 };
 let sceneKey='void',sceneVar=null,glitch=0,t0=performance.now(),lastF=0;
 function frame(now){requestAnimationFrame(frame);if(now-lastF<80)return;lastF=now;draw((now-t0)/1000);if(typeof drawMini==='function'&&now-lastMini>400){lastMini=now;drawMini((now-t0)/1000)}}
-function draw(t){clear();(SC[sceneKey]||SC.void)(t,sceneVar);if(S&&S.strat&&['event','result','trail','duel','branch'].includes(S.scr))worldMarks(t);let amb=S&&S.scr!=='start'?Math.max(0,3-S.st.peace)*.004:0;if(glitch>0||Math.random()<amb){const g=glitch>0?glitch:.25;for(let y=0;y<ROWS;y++){if(Math.random()<g*.5){const off=Math.floor((Math.random()-.5)*g*14);G[y]=G[y].slice(off).concat(G[y].slice(0,off));C[y]=C[y].slice(off).concat(C[y].slice(0,off))}for(let x=0;x<COLS;x++)if(Math.random()<g*.35){G[y][x]='#%&@$!?/\\|<>=+'[Math.floor(Math.random()*15)];C[y][x]=[2,3,4,6][Math.floor(Math.random()*4)]}}}flush()}
+function draw(t){clear();(SC[sceneKey]||SC.void)(t,sceneVar);if(S&&S.strat&&['event','result','trail','duel','oracle'].includes(S.scr))worldMarks(t);if(S&&S.mood&&['result','trail'].includes(S.scr))moodMarks(t);let amb=S&&S.scr!=='start'?Math.max(0,3-S.st.peace)*.004:0;if(glitch>0||Math.random()<amb){const g=glitch>0?glitch:.25;for(let y=0;y<ROWS;y++){if(Math.random()<g*.5){const off=Math.floor((Math.random()-.5)*g*14);G[y]=G[y].slice(off).concat(G[y].slice(0,off));C[y]=C[y].slice(off).concat(C[y].slice(0,off))}for(let x=0;x<COLS;x++)if(Math.random()<g*.35){G[y][x]='#%&@$!?/\\|<>=+'[Math.floor(Math.random()*15)];C[y][x]=[2,3,4,6][Math.floor(Math.random()*4)]}}}flush()}
 
 /* the scene reacts to your world */
 function worldMarks(t){const L=S.st,y0=curY(),R=ROWS-1,tf=Math.floor(t*4);
@@ -50,8 +53,12 @@ if(L.tech>=6&&y0>-1e4)for(let i=0;i<6;i++){const x=Math.floor(hr(i,2,19)*COLS);i
 if(L.tech>=8&&y0>1800)for(let x=0;x<COLS;x+=2)pt(x,0,(x+tf)%8?'-':'=',1);
 if(L.peace>=7&&y0>-1e4){const x=Math.floor((t*5)%(COLS+6))-3;pt(x,3,'~',6);pt(x+1,3,'v',6)}
 if(S.fp.includes('Dinosaurs survived')&&y0>-6.6e7){const x=Math.floor((t*3)%(COLS+8))-6;['  __ ','_/o )','  ||'].forEach((r,k)=>{for(let i=0;i<r.length;i++)if(r[i]!==' ')pt(x+i,R-3+k,r[i],1)})}
-if(S.fp.includes('Five-eyed animals')){const x=Math.floor(COLS-((t*2)%(COLS+6)));['ooooo','(___)'].forEach((r,k)=>{for(let i=0;i<r.length;i++)pt(x+i,R-2+k,r[i],4)})}
+/* five-eyed swimmers: only in the early seas, a creature with five eyes on stalks */
+if(S.fp.includes('Five-eyed animals')&&y0<-2.5e8){const x=Math.floor(COLS-((t*2)%(COLS+10)));['o o o o o',' \\|||/ ','=<(___)> '].forEach((r,k)=>{for(let i=0;i<r.length;i++)if(r[i]!==' ')pt(x+i,R-3+k,r[i],4)})}
 if((S.fp.includes('Neanderthals survived')||S.fp.includes('Denisovans survived'))&&y0>-1e5){const x=Math.floor(COLS*.85);['O','|\\','/\\'].forEach((r,k)=>{for(let i=0;i<r.length;i++)pt(x+i,R-3+k,r[i],6)})}
 if(S.scars)for(let i=0;i<S.scars;i++)pt(2+i*2,R,'x',2)}
-function setScene(k,v){sceneKey=k;sceneVar=v||null;if(RM)draw(1)}
+/* after a roll the scene shows how it went: more life and light when it worked, red cracks and fading when it went wrong */
+function moodMarks(t){const good=S.mood==='good',tf=Math.floor(t*3);if(good){for(let i=0;i<Math.floor(COLS/3);i++){const x=Math.floor(hr(i,1,77)*COLS),y=Math.floor(hr(i,2,77)*ROWS);if(G[y][x]===' '&&Math.sin(t*2+i)>.2)pt(x,y,hr(i,tf,5)>.6?'*':'+',1)}for(let x=0;x<COLS;x+=2)if(hr(x,3,79)>.55)pt(x,ROWS-1,Math.sin(t*2+x)>0?'"':',',1)}else{for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){if(G[y][x]!==' '&&hr(x,y,81)<.22){C[y][x]=5}}for(let i=0;i<Math.floor(COLS/6);i++){const x=Math.floor(hr(i,1,83)*COLS),y=ROWS-1-Math.floor(hr(i,2,83)*3);pt(x,y,hr(i,tf,7)>.5?'x':'/',7)}}}
+function setScene(k,v){sceneKey=k;sceneVar=v||null;measure();if(RM)draw(1)}
+function flashScene(){if(RM)return;pre.classList.remove('flash');void pre.offsetWidth;pre.classList.add('flash')}
 function doGlitch(ms=900){return new Promise(r=>{if(RM){r();return}pre.classList.remove('tear');void pre.offsetWidth;pre.classList.add('tear');const st=performance.now();const iv=setInterval(()=>{const k=(performance.now()-st)/ms;glitch=k<.5?.2+k*1.4:Math.max(0,.9-(k-.5)*1.8);if(k>=1){clearInterval(iv);glitch=0;r()}},40)})}

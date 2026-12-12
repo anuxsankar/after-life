@@ -32,3 +32,59 @@ Anu's calls, newest last. Add a dated line whenever Anu decides something.
 - Title screen: "AFTER LIFE" and its line get their own band above the scene art (the art clashed behind them).
 - **Focus removed** (Anu). It never made sense to Anu and showed even before humans existed. Stats now move only through choices.
 - Card pick is blind (Anu): no rarity glow before the flip. You tap one of two face-down cards to take it, then see the one you passed on.
+
+## Dec 12, 2026: v0.20 playtest, round 4
+- **Pattern (Anu)**: the title's decode animation marks the text to read next on a screen: "It worked" / "Nothing changed" / "It went wrong", fight results, "Where next?", "You found two cards". Then the cards to pick wobble once to show they are the next action. Helper: attn(el) and nudgeCards() in js/08-ui.js.
+- Card flip: both faces swap exactly edge-on (ease-in-out, swap at half time), so nothing vanishes mid-turn.
+- Health icon is a smaller plus, to sit with the others.
+- The Oracle window and box show your coins as a small chip at the top right ("2/3"; hover explains). Anu: vertical space is precious.
+- Every moment and boss screen decodes its title the first time you see it (Anu: event screens like The Great Dying get the same decode).
+- The two face-down cards now tease the reveal by turning left and right in 3D (twice), instead of a flat wobble. Revealed cards are no longer cut off at the bottom on short screens and phones.
+- Fights show the turn order each round: your cards hit in place order (front, middle, back), helpers heal, then the disaster hits back if still standing (Anu could not tell who hits next).
+- When nothing changes, the result now says what actually happened: the real history for real moments, or a written "left alone" outcome (LEFT in data/history.js) for made-up and future ones. Never just "as history remembers".
+- Running out of energy ends the run, like a stat at 0 (Anu). Your score is frozen at the step you reached; history then plays out only so you can see what happens, and the end screen says "Your run is over", never an ending you won.
+- Oracle vision options have a small icon on the left as a visual anchor.
+- Guard, Striker and Helper cards look different: Guard has a double frame with Defence lit, Striker a solid frame with Attack lit, Helper a dashed frame; each shows its job as an icon chip. Your other cards are grouped by job.
+- Dice roll to result is no longer a hard cut: the top of the screen stays put and the outcome, changes and Where next fade in one after another.
+- Cards size to their content everywhere (the job chip no longer pushes Attack and Defence off the bottom of a card).
+- Beating a boss gives a reward: pick one of two strong cards (both Rare or better, one Epic or better). Other fight results give the usual two cards, like every stop (Anu: defeating a boss came with no reward).
+- The boss reward opens as its own overlay ("You beat X · Your reward") right after the win, instead of sitting under the fight log (Anu: it felt unimportant). Pick a card (tap, or keys 1/2), then "Take it and continue".
+- Bug: after a fight the art was measured while hidden (30 columns); it now re-measures whenever the screen changes.
+
+## Dec 12, 2026: v0.20 playtest, round 3
+- Cards grow to fit long names; attack and defence always show; "Weak spot" sits under the card, not over the art.
+- Rock paper scissors: detailed side-on hands that face each other (Fate's are drawn mirrored, no flip transform, so nothing spins).
+- The Start warp ends in darkness (dark streaks grow, a dark iris closes, the game fades in), never a white flash. The first moment's title then decodes like the AFTER LIFE title and its text types out fast.
+- Fights are visible: the acting card jumps out and strikes, damage numbers fly off the boss (gold for a weak spot), helpers glow and show +health, the boss lunges and hit cards shake.
+
+## Dec 12, 2026: v0.20 playtest, round 2
+- Dock tools (Party, Oracle, 2026, Journey, Book) open as a **floating window** over the game (draggable by its title bar, play continues underneath), not a new page.
+- Way cards **loop forever**. The 3D cylinder was dropped later the same day (Anu: broken); the row is flat again with a small lift on hover.
+- More space between every icon and its word.
+- The Oracle has an animated eye (looks around, blinks, rays turn).
+- When humanity ends in a run, the **title's world-ending animation plays** (Earth, then the ending that fits: rock, sun, lights out, comes apart), then the finale. Click or Space skips.
+
+## Dec 12, 2026: v0.20 playtest fixes (Anu played the preview)
+- **Prize fights removed** (Anu: bad choice and complexity; one came right before Toba).
+- **Your party**: the player fills all 3 places, any time (dock, Danger ahead, boss screen), by drag and drop or tap. Only the first fight of a run suggests an order. Cards have one shape (5:7) at three sizes; every card and the boss card tilts in 3D on hover; no sheen.
+- **Fight choices renamed** Attack / Protect / Heal, with the fitting one marked "Good now" and why.
+- **Right side**: only Danger ahead (art and key facts even when folded, party status) and a small "how far" strip. Everything else moved to a **dock** at the bottom right: Party, Oracle, 2026, Journey, Book (a dot when something new is inside). A running Oracle offer still shows on the right while it waits for an answer.
+- **Header**: years always carry a unit (1450 CE); the year opens "The world in ..." (stats, ladder step, what is different) on hover or tap; stat details open on hover again; stat changes pulse with a filled +N; energy and Menu are the same height; timeline has more room and no floating "not decided yet".
+- **Moment**: art tall again (14 rows), dice bigger with the die art back, the real history has a book icon, Because of you / While you were away sit below the choices, the whole coin flip is the button, moment kinds use pixel icons with words (no o/O/#/X). New truths, new moments and fading visions are small notices at the top right, not boxes.
+- **Way cards** curve like a cylinder (edges turn away), no hover sheen; Start has a warp-line animation; the warp year sits at the exact centre.
+- **Rock paper scissors**: drawn hands, Fate's hand cycles shapes before you pick, the winning hand lunges and the line says why (Paper wraps rock).
+- Five-eyed animals mark redrawn as a creature with five eyes on stalks, only in the early seas.
+
+## Dec 11-12, 2026 (built into v0.20)
+- **Build style** (Anu, Dec 12): no small play-test rounds for the redesign. Everything designed Dec 11-12 is built together as one release, v0.20, because the changes affect each other.
+- **UI rules** (Anu, Dec 12) apply to every screen: main action visible at 1366x768; labelled zones ("This moment", "Your move", "Looking ahead", "Your run"); side boxes fold and remember; one-line sticky header; 10 pixel icons beside their words; every number taps open an explanation; gains and costs on separate lines; history folded ("The real history · 1 min read"); anything permanent asks first; refresh resumes the run.
+- **Terms**: "card" (not find), "round", "way to play" (not strategy) in player-facing text.
+- **Title screen** locked as mock v3 (seeded Earth close-up, four endings, text decodes and scatters). After the destruction everything clears to a dark void with twinkling stars; no slow motion. **End of time** = mock v13: story over the void, then way cards in a row of 5 with reveal on pick (no auto-select), details band, Start = fast star-streak warp with years rolling back.
+- **Copy**: "Nothing survived. Except you." / returning: "It ended again. You are still here." / "Go back to the first life and give humanity another chance."
+- **Bosses as gates**: you must fight them; no skipping, no auto-fights when jumping.
+- **Choices decide the future**: no future menu at 2026; the strongest "Heading towards" pull wins. Steps 8-10 are the same for every future (Type I, II, III; real Kardashev words are fine).
+- **Real words** are fine for universal and scientific things (Dyson swarm, Kardashev, real star names: Proxima Centauri b, TRAPPIST-1e, Kepler-452b).
+- **Oracle**: visions (outcomes only your timeline reaches) pay a coin; coins buy a reroll ("a lovely mechanic", Anu). Energy bets removed.
+- **Raid** rework (Guard / Striker / Helper, stance per round), prize fights, choices with a price, earlier choices coming back: built as proposed in the gameplay study.
+- **End this run** (Menu, confirm): fast hands-off replay; score is the steps reached. Claude's call: such runs don't count towards best or unlocks, so ending early is never a shortcut.
+- Balance (Claude, from the sim): Arkhipov 38→33, boil 46→38, dimming 44→40, We can be seen 46→42; Greedy's fairness loss half→a third of wins; Watcher starts Wisdom 6.

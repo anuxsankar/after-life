@@ -9,10 +9,10 @@ const STRATS=[
  {id:'builder',st:{tech:7},n:'Builder',d:'Race ahead with inventions and hope nothing blows up.',stats:['tech','wealth','reach','people','peace'],up:['Invention','Discovery'],down:['War'],rule:'Inventions and discoveries are more likely to work, and each one that works adds 1 extra Tech. Stopping wars is a little harder.'},
  {id:'peace',st:{peace:7},n:'Peacekeeper',d:'Slow and safe, with a risk of standing still.',stats:['peace','unity','trust','fair','life'],up:['War','Empire','Uprising'],down:['Invention'],rule:'When a choice goes wrong, each stat loses at most 1 point. Ending wars and handling empires is easier. Inventions are a little harder.'},
  {id:'gardener',st:{life:7},n:'Gardener',d:'Protect the living world and the people in it.',stats:['life','health','people','peace','wisdom'],up:['Nature','Disease','Famine','Disaster'],down:[],drift:-10,rule:'Every disaster hits 1 point softer. Nature, sickness and famine are easier. You start with 10 less energy.'},
- {id:'greedy',st:{wealth:7},n:'Greedy',d:'Get rich fast and let others pay for it.',stats:['wealth','tech','fair','peace','reach'],up:['Empire','Money'],down:[],rule:'Every win makes you a little richer, and half the time a little less fair. You can pay 1 Wealth for a better chance on any choice.'},
- {id:'kind',st:{fair:7},n:'Kind',d:'Look after everyone, even if progress is slower.',stats:['fair','trust','unity','health','tech'],up:['Contact','Migration','Disease'],down:['Invention'],rule:'Once per run, when a stat would hit zero, people pull together and save it at 1. Meeting strangers, migration and sickness are easier.'},
+ {id:'greedy',st:{wealth:7},n:'Greedy',d:'Get rich fast and let others pay for it.',stats:['wealth','tech','fair','peace','reach'],up:['Empire','Money'],down:[],rule:'Every win makes you a little richer, and a third of the time a little less fair. You can pay 1 Wealth for a better chance on any choice.'},
+ {id:'kind',st:{fair:7},n:'Kind',d:'Look after everyone, even if progress is slower.',stats:['fair','trust','unity','health','tech'],up:['Contact','Migration','Disease'],down:['Invention'],rule:'Once per run, when one of your five things would hit zero, people pull together and save it at 1. Meeting strangers, moving to new lands and fighting sickness are easier.'},
  {id:'gambler',n:'Gambler',d:'Big wins, big risks.',stats:['life','peace','tech','wealth','reach'],up:[],down:[],lock:'Get humanity as far as Industry once',need:5,rule:'When a choice works, its biggest effect gets 1 extra point. But choices go wrong twice as often.'},
- {id:'watcher',n:'Watcher',d:'Plans far ahead, weaker in the moment.',stats:['life','peace','tech','wisdom','reach'],up:[],down:[],base:4,drift:20,lock:'Get humanity to the present once',need:7,rule:'You see one extra place to jump to each time and start with more energy for jumping through time, but everything starts a little weaker.'}
+ {id:'watcher',st:{wisdom:6},n:'Watcher',d:'Plans far ahead, weaker in the moment.',stats:['life','peace','tech','wisdom','reach'],up:[],down:[],base:4,drift:20,lock:'Get humanity to the present once',need:7,rule:'You see one extra place to jump to each time and start with more energy for jumping through time, but everything starts a little weaker.'}
 ];
 const LADDER=[
  {n:'Life survives the early Earth',y:-6.5e7},
@@ -22,12 +22,12 @@ const LADDER=[
  {n:'Industry',y:1769},
  {n:'The atomic age survived',y:1984},
  {n:'The present',y:2026},
- {n:'A home off Earth',y:2161},
- {n:'Other stars',y:2701},
- {n:'Influence across the galaxy',y:Infinity}
+ {n:'Powering the whole planet',y:Infinity,type:'Type I'},
+ {n:'Harnessing the whole sun',y:Infinity,type:'Type II'},
+ {n:'Across the galaxy',y:Infinity,type:'Type III'}
 ];
 const ERAS=['Early life','First humans','First farms','Ancient world','Middle Ages','Industrial age','Cold War and after','The Present','Near future','AI age','Space age','Beyond humans','Far future'];
-const WT={small:['o','Small moment'],turn:['O','Big moment'],calamity:['#','Disaster you can only soften'],filter:['X','Could end humanity']};
+const WT={small:['dot','Small moment'],turn:['big','Big moment'],calamity:['storm','Disaster: you can only soften it'],filter:['danger','Could end humanity']};
 const ASIDES=['It has seen this before. It does not remember where.','It has made this choice before.','It counts something. The count is wrong.','The moment holds still a little too long.','It is not sure it was here first.','It notices rain that should not have fallen yet.','It leaves no footprints. Something else does.','Something shifts when it arrives.'];
 const REL={life:['health','people','wisdom','peace'],health:['life','people','wealth'],people:['life','health','wealth'],peace:['unity','trust','wisdom'],unity:['peace','trust','fair'],trust:['unity','fair','peace'],fair:['trust','unity','peace'],tech:['wealth','wisdom','reach'],wealth:['tech','people','fair'],reach:['tech','wealth','people'],wisdom:['peace','tech','life']};
 const FV={life:'caring for nature',peace:'keeping the peace',tech:'inventing',fair:'sharing fairly',reach:'exploring',wealth:'getting rich',people:'raising families',trust:'building trust',health:'healing the sick',unity:'pulling together',wisdom:'learning'};
