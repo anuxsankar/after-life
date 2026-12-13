@@ -1,8 +1,11 @@
 /* After Life: music and sound effects. Everything is made live with Web Audio: no audio files.
    Direction (Anu, Dec 13): glitchy, watery "marine electronica" (ref: Oxis), with real drums whose style changes by era.
-   Music plays in pieces: each starts almost silent and adds one layer at a time, plays a few minutes, fades out,
-   rests, then comes back. Music dips under every sound effect. Sound is on by default; music never starts loud.
-   Public: window.AL_SND = {fx(name,o), era(eraName), stop(), unlock(), prefs, setPref(k,v)}.
+   No background music (Anu, Dec 13: "music is unnecessary"). Music only marks moments:
+   - a short era chime (~8 s) when you arrive in a new era: pad, the era's own sound and a bar of its drums, then gone;
+   - music during boss fights (from facing the boss until the fight ends), building up quickly;
+   - a short sting in the void at the end of time.
+   Music dips under every sound effect. Sound is on by default; music never starts loud.
+   Public: window.AL_SND = {fx(name,o), era(eraName), fight(eraName), stop(), unlock(), prefs, setPref(k,v)}.
    Hooks into the game live in js/27-sound-hooks.js. Sound test page: /mnt/project-files/sound/index.html */
 (function(){
 const mtof=m=>440*2**((m-69)/12);
@@ -34,7 +37,6 @@ const GROOVES={
  half:{k:[0,11],s:[8],g:[],h:8,sw:.1,sh:1},
  end:{k:[0],s:[],g:[],h:0,sw:0,sh:0}
 };
-const PIECE_S=170,REST_S=70; // a piece plays ~3 minutes, then ~1 minute of quiet
 
 /* ---------- audio graph ---------- */
 let ctx=null,master,comp,fxVol,musicVol,musicLP,duckG,sfx,verbFx,verbMus,crushIn,delayIn,nbuf,curVerb;
@@ -86,7 +88,7 @@ function voiceNote(t,m,len,v,dest,vow='a',send=.5,att=.01){const f=mtof(m),o=osc
 
 /* ---------- music: one piece at a time ---------- */
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-let piece=null,timer=null,want=null,restT=null,endT=null,wrongUntil=0;
+let piece=null,timer=null,endT=null,wrongUntil=0,lastEra=null,fightOn=false;
 function newPiece(id){
  const r=mulberry(Math.floor(Math.random()*1e9)),E=SEra[id],bus=gain(.0001),L={};bus.connect(musicLP);
  LAYERS.forEach(l=>{L[l.id]=gain(0);L[l.id].connect(bus)});
@@ -96,23 +98,24 @@ function newPiece(id){
  return{id,E,bus,L,pat,r,step:0,nextT:0};
 }
 const stepDur=()=>60/piece.E.bpm/4;
-function startPiece(id){
+/* o.ins: bar each layer joins; o.bars: fade out after this many bars (none = until stop); o.fight: fuller drums */
+function startPiece(id,o={}){
  if(!ready())return;
- fadeOutPiece(1.5);
- piece=newPiece(id);const t=ctx.currentTime,bar=stepDur()*16;piece.nextT=t+.08;
+ fadeOutPiece(1.2);
+ piece=newPiece(id);piece.fight=!!o.fight;const t=ctx.currentTime,bar=stepDur()*16;piece.nextT=t+.08;
  delayIn._d.delayTime.setValueAtTime(stepDur()*3,t);
- piece.bus.gain.setValueAtTime(.0001,t);piece.bus.gain.exponentialRampToValueAtTime(1,t+9);
- LAYERS.forEach(l=>{const g=piece.L[l.id].gain,at=t+l.in*bar;g.setValueAtTime(0,t);g.setValueAtTime(0,at);g.linearRampToValueAtTime(l.v,at+bar*.9)});
+ piece.bus.gain.setValueAtTime(.0001,t);piece.bus.gain.exponentialRampToValueAtTime(1,t+(o.fadeIn||3));
+ LAYERS.forEach(l=>{const g=piece.L[l.id].gain,at=t+(o.ins?o.ins[l.id]??99:l.in)*bar;g.setValueAtTime(0,t);g.setValueAtTime(0,at);g.linearRampToValueAtTime(l.v,at+bar*.6)});
  if(!timer)timer=setInterval(sched,25);
- clearTimeout(restT);clearTimeout(endT);restT=null;
- endT=setTimeout(()=>{fadeOutPiece(6,true);restT=setTimeout(()=>{restT=null;if(want)startPiece(want)},REST_S*1000)},PIECE_S*1000);
+ clearTimeout(endT);endT=null;
+ if(o.bars)endT=setTimeout(()=>fadeOutPiece(o.out||4),o.bars*bar*1000);
 }
-function fadeOutPiece(sec=4,keepWant){
+function fadeOutPiece(sec=4){
  if(!piece||!ctx)return;const p=piece,t=ctx.currentTime;piece=null;
  [...LAYERS].sort((a,b)=>b.in-a.in).forEach((l,k)=>{const g=p.L[l.id].gain;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+sec*.3+k*sec*.12)});
  p.bus.gain.cancelScheduledValues(t);p.bus.gain.setValueAtTime(Math.max(p.bus.gain.value,.0001),t);p.bus.gain.linearRampToValueAtTime(.0001,t+sec);
  setTimeout(()=>{try{p.bus.disconnect()}catch(e){}},sec*1000+400);
- if(!keepWant){clearTimeout(endT);clearTimeout(restT);restT=null}
+ clearTimeout(endT);endT=null;
 }
 function sched(){if(!piece||!ctx){clearInterval(timer);timer=null;return}while(piece.nextT<ctx.currentTime+.12){doStep(piece.step,piece.nextT);piece.nextT+=stepDur();piece.step++}}
 function doStep(s,t){
@@ -131,6 +134,7 @@ function doStep(s,t){
 function drums(i,t,sd,bar){
  const p=piece,G=GROOVES[p.E.groove],B=p.L.beat,d=p.E.beat,r=p.r,sw=i%2?sd*G.sw:0,tt=t+sw;
  if(G.k.includes(i)&&r()<.7+d*.3)kick(t,.85,B);
+ if(p.fight&&(i===0||i===8||i===14))kick(t,.7,B); // fights drive harder
  if(G.k.includes((i+15)%16)&&r()<.15*d)kick(t,.45,B);
  if(G.s.includes(i))snare(t,.65,B);
  if(G.g.includes(i)&&r()<.7)snare(tt,.16,B);
@@ -225,17 +229,24 @@ function fx(name,o={}){
  if(name==='wrong'&&!o.quiet)musicWrong(t);
  if(name==='worked')musicRight(t);
 }
-function era(name){const id=MAP[name]||name;if(!SEra[id])return;if(want===id&&(piece||restT))return;want=id;if(ready())startPiece(id)}
-function stop(sec=3){want=null;fadeOutPiece(sec)}
+/* arriving in a new era: a short chime of that era's music */
+function era(name){const id=MAP[name]||name;if(!SEra[id]||fightOn)return;if(lastEra===id)return;lastEra=id;
+ startPiece(id,{ins:{pad:0,era:0,pluck:0,beat:1,voice:1},bars:3,out:4,fadeIn:1.5})}
+/* a boss fight: music until the fight ends */
+function fight(name){const id=MAP[name]||name;if(!SEra[id])return;if(fightOn&&piece)return;fightOn=true;
+ startPiece(id,{ins:{pad:0,beat:0,era:1,pluck:1,voice:2},fight:true,fadeIn:2})}
+function stop(sec=3){fightOn=false;fadeOutPiece(sec)}
+/* the void at the end of time: one slow phrase */
+function voidSting(){lastEra=null;startPiece('end',{ins:{pad:0,era:0,pluck:1},bars:4,out:6,fadeIn:3})}
 function setPref(k,v){P[k]=v;save();if(!ctx)return;const t=ctx.currentTime;
- if(k==='on'){master.gain.setTargetAtTime(v?.9:0,t,.08);if(v){unlock();if(want&&!piece&&!restT)setTimeout(()=>want&&startPiece(want),200)}else{const w=want;fadeOutPiece(.3);want=w}}
+ if(k==='on'){master.gain.setTargetAtTime(v?.9:0,t,.08);if(v)unlock();else stop(.3)}
  if(k==='music')musicVol.gain.setTargetAtTime(v,t,.05);
  if(k==='fx')fxVol.gain.setTargetAtTime(v,t,.05);
 }
 /* the browser only allows sound after the first key press or tap */
-['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{const was=ctx&&ctx.state==='running';unlock();if(!was&&want&&!piece&&!restT&&P.on)setTimeout(()=>{if(ready()&&want&&!piece)startPiece(want)},150)},{capture:true,passive:true}));
+['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,unlock,{capture:true,passive:true}));
 /* background tabs throttle timers, so pause sound there */
 document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend().catch(()=>{});else ctx.resume().catch(()=>{})});
 
-window.AL_SND={fx,era,stop,unlock,prefs:P,setPref,get on(){return P.on},get playing(){return piece?piece.id:(restT?"resting":null)},get state(){return ctx?ctx.state:"none"}};
+window.AL_SND={fx,era,fight,voidSting,stop,resetEra:()=>{lastEra=null},unlock,prefs:P,setPref,get on(){return P.on},get playing(){return piece?piece.id+(piece.fight?" fight":""):null},get state(){return ctx?ctx.state:"none"}};
 })();

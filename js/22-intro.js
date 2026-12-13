@@ -245,7 +245,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function start(e){
   if(phase!=='idle'||resumeOffer)return;
   mode=e??world.end;phase='leaving';
-  if(window.AL_SND){AL_SND.fx('destroy',{bang:.9});setTimeout(()=>{if(on&&!ENDONLY)AL_SND.era('end')},5500)} // sound: js/26-sound.js
+  if(window.AL_SND){AL_SND.fx('destroy',{bang:.9});setTimeout(()=>{if(on&&!ENDONLY)AL_SND.voidSting()},5000)} // sound: js/26-sound.js
   labels(ENDS[mode],true);decode($('#itr .red'),500);
   ['#ititle','#isub','#ipress','#itl'].forEach(s=>scatter($(s)));
   $$('#itr .lv:not(.red):not(.q)').forEach(el=>scatter(el,300));

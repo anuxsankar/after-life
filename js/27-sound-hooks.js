@@ -6,14 +6,18 @@
 const A=window.AL_SND;if(!A)return;
 const wrap=(name,fn)=>{const o=window[name];if(typeof o!=='function')return;window[name]=function(...a){return fn.call(this,o,a)}};
 
-/* music follows the era of the moment on screen */
+/* a short chime when the run reaches a new era */
 wrap('bar',(o,a)=>{const r=o(...a);if(a[1]&&S&&S.strat)A.era(a[1]);return r});
 /* the run is over: music fades away */
 wrap('renderDeath',(o,a)=>{A.stop(2);return o(...a)});
 wrap('renderEnd',(o,a)=>{A.stop(3);return o(...a)});
 wrap('glitchOut',(o,a)=>{A.fx('glitch');return o(...a)});
 /* back on the title screen: silence until the Earth is destroyed */
-wrap('showIntro',(o,a)=>{A.stop(1.5);return o(...a)});
+wrap('showIntro',(o,a)=>{A.stop(1.5);A.resetEra();return o(...a)});
+/* boss fights get music, from facing the boss until the fight ends */
+wrap('renderBoss',(o,a)=>{const r=o(...a);const e=byId[S.cur];if(e)A.fight(e.era);return r});
+wrap('endFight',async(o,a)=>{A.stop(2.5);const r=await o(...a);const el=document.querySelector('#fend .result');if(el&&!el._snd){el._snd=1;A.fx(el.classList.contains('good')?'worked':el.classList.contains('bad')?'wrong':'flat',{quiet:true})}return r});
+wrap('renderTrail',(o,a)=>{if(/fight/.test(A.playing||''))A.stop(1.5);return o(...a)});
 
 /* dice: one tick per face change, timed like rollAnim's own waits (45 + j*j*1.6 ms, 16 steps) */
 wrap('rollAnim',(o,a)=>{
