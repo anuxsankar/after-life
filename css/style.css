@@ -990,3 +990,31 @@ body[data-scr="boss"] .zone{overflow:clip}
 @keyframes spark{0%,44%{opacity:0;transform:translate(-50%,-50%)}48%{opacity:1}70%,100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy)))}}
 .btn.fightgo{animation:fgjolt 1.8s infinite}@keyframes fgjolt{0%,44%,56%,100%{transform:none}47%{transform:translateX(-2px)}50%{transform:translateX(2px)}53%{transform:translateX(-1px)}}
 @media(prefers-reduced-motion:reduce){.clash .ic,.clash .k,.btn.fightgo{animation:none}}
+/* war drum: the button beats twice (thump-thump) and a ring rolls out from it on each beat */
+.fightbar .fbrow{position:relative}
+.btn.fightgo{animation:drumbeat 2s ease-out infinite;padding:12px 26px}
+@keyframes drumbeat{0%,100%{transform:scale(1)}6%{transform:scale(1.06)}14%{transform:scale(1)}22%{transform:scale(1.04)}30%{transform:scale(1)}}
+.fgw{position:relative;display:inline-flex;flex:none}.fgw .btn{flex:1;justify-content:center}
+.fgw .drum{position:absolute;inset:0;pointer-events:none}
+.fgw .drum i{position:absolute;inset:0;border:2px solid var(--a);border-radius:6px;opacity:0;animation:drumring 2s ease-out infinite}
+.fgw .drum i:nth-child(2){animation-delay:.32s}
+@keyframes drumring{0%{opacity:.85;transform:scale(1)}45%,100%{opacity:0;transform:scale(1.12,1.7)}}
+.btn.fightgo::after{animation-duration:2s}
+@media(max-width:860px){.fgw{display:flex}}
+@media(prefers-reduced-motion:reduce){.fgw .drum i{animation:none;opacity:0}}
+/* bomb on the fight button: fuse fizzes, bomb swells and bursts, the button jolts and a shockwave rolls out */
+.btn.fightgo{display:inline-flex;align-items:center;gap:10px;animation:fgjolt2 2.2s infinite}
+.bomb{display:inline-grid;place-items:center;width:24px;height:24px}.bomb svg{width:22px;height:22px;fill:currentColor;overflow:visible}
+.bomb .bb,.bomb .bf{transform-origin:5px 6.5px;animation:bombbody 2.2s infinite}
+.bomb .bs{animation:fizz .18s steps(2) infinite}
+.bomb .bx{opacity:0;transform-origin:5px 5px;animation:bombboom 2.2s infinite}
+@keyframes bombbody{0%,8%{opacity:0;transform:scale(.6)}16%{opacity:1;transform:scale(1)}50%{transform:scale(1) rotate(-6deg)}56%{transform:scale(1) rotate(6deg)}62%{transform:scale(1.25)}64%,100%{opacity:0;transform:scale(1.25)}}
+@keyframes fizz{0%{opacity:1}100%{opacity:.25}}
+.bomb .bs{animation:fizz .18s steps(2) infinite,bombspark 2.2s infinite}@keyframes bombspark{0%,14%{visibility:hidden}15%,62%{visibility:visible}63%,100%{visibility:hidden}}
+@keyframes bombboom{0%,62%{opacity:0;transform:scale(.4)}66%{opacity:1;transform:scale(1.1)}84%{opacity:0;transform:scale(1.7)}100%{opacity:0}}
+@keyframes fgjolt2{0%,62%,76%,100%{transform:none}65%{transform:translate(-2px,1px)}68%{transform:translate(2px,-1px)}71%{transform:translate(-1px,0)}}
+.fgw .drum i{animation:drumring2 2.2s ease-out infinite!important}.fgw .drum i:nth-child(2){animation-delay:.12s!important}
+@keyframes drumring2{0%,62%{opacity:0;transform:scale(1)}64%{opacity:.9;transform:scale(1)}90%,100%{opacity:0;transform:scale(1.12,1.8)}}
+.btn.fightgo::after{animation:fgsweep2 2.2s infinite}@keyframes fgsweep2{0%,62%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+@media(prefers-reduced-motion:reduce){.btn.fightgo,.bomb *,.fgw .drum i{animation:none!important}.bomb .bx{opacity:0}.bomb .bb,.bomb .bf{opacity:1}}
+.bomb{width:28px;height:28px}.bomb svg{width:26px;height:26px}
