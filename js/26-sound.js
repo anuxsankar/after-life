@@ -102,7 +102,7 @@ const stepDur=()=>60/piece.E.bpm/4;
 function startPiece(id,o={}){
  if(!ready())return;
  fadeOutPiece(1.2);
- piece=newPiece(id);piece.fight=!!o.fight;if(o.boss){piece.boss=true;piece.E=Object.assign({},piece.E,{bpm:60})}const t=ctx.currentTime,bar=stepDur()*16;piece.nextT=t+.08;
+ piece=newPiece(id);piece.fight=!!o.fight;if(o.boss){piece.boss=true;piece.E=Object.assign({},piece.E,{bpm:72})}const t=ctx.currentTime,bar=stepDur()*16;piece.nextT=t+.08;
  delayIn._d.delayTime.setValueAtTime(stepDur()*3,t);
  piece.bus.gain.setValueAtTime(.0001,t);piece.bus.gain.exponentialRampToValueAtTime(1,t+(o.fadeIn||3));
  LAYERS.forEach(l=>{const g=piece.L[l.id].gain,at=t+(o.ins?o.ins[l.id]??99:l.in)*bar;g.setValueAtTime(0,t);g.setValueAtTime(0,at);g.linearRampToValueAtTime(l.v*(o.boss&&l.id==='era'?.4:1),at+bar*.6)});
@@ -133,10 +133,12 @@ function doStep(s,t){
  }finally{curVerb=verbFx}
 }
 /* ---------- the boss theme: alien and ominous, no drum loop (Anu, Dec 13) ----------
-   Slow (one step = a quarter second). layers: pad = a low drone that rubs against itself and slowly "talks",
-   beat = deep impacts at uneven times, voice = wordless alien voices that bend and change vowel,
+   A looping pulse in an odd 7-beat pattern drives it (Anu: it needs a loop, not a graveyard), its filter opening
+   over each 13-second cycle. layers: beat = the pulse + ticks + impacts, pad = a low drone that rubs against itself and slowly "talks",
+ voice = wordless alien voices that bend and change vowel,
    pluck = cold metal shimmers and reversed swells, era = the era's own sound, quietly. */
 const BOSS_HITS=[0,7,19,26,35,48,55],BOSS_NOTES=[62,63,68,69,74,75];
+const PULSE=[0,12,7,13,0,12,6, 0,12,7,13,0,15,13],ACC=[0,3,5,7,10,12];
 function alienVoice(t,m,len,v,dest){const f=mtof(m),o=osc('sawtooth',f,t),bend=(Math.random()<.5?-1:1)*(1+Math.random()*2);o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*2**(bend/12),t+len*.8);
  const lfo=osc('sine',3+Math.random()*4,t),lg=gain(f*.02);lfo.connect(lg);lg.connect(o.frequency);
  const sum=gain(1),A=VOWELS.u,Bv=VOWELS[Math.random()<.5?'e':'a'];A.forEach((fa,k)=>{const b=filt('bandpass',fa,k?10:7),g=gain(k?.5:1);b.frequency.setValueAtTime(fa,t);b.frequency.linearRampToValueAtTime(Bv[k],t+len*.7);o.connect(b);b.connect(g);g.connect(sum)});
@@ -148,6 +150,10 @@ function bossStep(s,t){
  if(i===0){const len=sd*64+3;[38,39,44].forEach((m,k)=>{const o=osc('sawtooth',mtof(m),t);o.detune.value=(k-1)*6;const lp=filt('lowpass',300,8),lfo=osc('sine',.07+k*.03,t),lg=gain(260);lfo.connect(lg);lg.connect(lp.frequency);const g=gain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+3);g.gain.setValueAtTime(.12,t+len-3);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(lp);lp.connect(g);out(g,D,.4);play(o,t,len);play(lfo,t,len)});
   // a slow metallic growl (FM) under it
   const c=osc('sine',mtof(38),t),m=osc('sine',mtof(38)*1.41,t),mi=gain(0),g=gain();mi.gain.setValueAtTime(10,t);mi.gain.linearRampToValueAtTime(140,t+len*.5);mi.gain.linearRampToValueAtTime(10,t+len);m.connect(mi);mi.connect(c.frequency);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+4);g.gain.setValueAtTime(.2,t+len-3);g.gain.exponentialRampToValueAtTime(.0001,t+len);c.connect(g);out(g,D,.3);play(c,t,len);play(m,t,len)}
+ // the looping pulse: two notes a step, a 7-beat pattern grouped 3+2+2, filter opening across the cycle
+ for(let h=0;h<2;h++){const k=(s*2+h)%14,tt=t+h*sd/2,acc=ACC.includes(k),m=38+PULSE[k]+(i>=48&&k%7===4?12:0),o=osc('sawtooth',mtof(m),tt),o2=osc('square',mtof(m)*1.004,tt),lp=filt('lowpass',300,11),g=gain(),cut=280+i/64*1500;
+  lp.frequency.setValueAtTime(cut*(acc?2.4:1.5),tt);lp.frequency.exponentialRampToValueAtTime(cut*.6,tt+.12);env(g,tt,.003,acc?.2:.11,.16);o.connect(lp);o2.connect(lp);lp.connect(g);out(g,B,.25);play(o,tt,.2);play(o2,tt,.2);
+  if(acc){click(tt,k%7===0?2600:3400,.12,B,.006);if(k===0||k===7){const sb=osc('sine',mtof(26),tt),sg=gain();env(sg,tt,.005,.5,.35);sb.connect(sg);sg.connect(B);play(sb,tt,.4)}}}
  // impacts at uneven times, far away
  if(BOSS_HITS.includes(i)){const o=osc('sine',58,t),g=gain();o.frequency.exponentialRampToValueAtTime(27,t+1.4);env(g,t,.01,.85,1.8);o.connect(g);out(g,B,.7);play(o,t,2);
   const n=noise(t,1.2),lp=filt('lowpass',400,.5),g2=gain();env(g2,t,.01,.3,1.1);n.connect(lp);lp.connect(g2);out(g2,B,.8);
