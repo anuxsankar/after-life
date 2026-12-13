@@ -86,7 +86,7 @@ function firstsToast(){if(!S||!S.strat)return;S.fSeen=S.fSeen||{};const y=curY()
 /* how people get around, drawn moving across the scene */
 const MOVESPR=[[' o','/|\\','/ \\'],['  o','=====~'],[' o','\\___/'],['[__]o','o  o '],['  o','~/\\_','/  \\'],['  |\\','  |_\\','\\____/'],[' |\\|\\',' |_|_\\','\\_____/'],[' _[]___','|_|___|=','oo   oo'],['  ___','_/_|_\\_','-o---o-'],['__\\__','==)==>','  /']];
 const _worldMarks=worldMarks;
-worldMarks=function(t){_worldMarks(t);try{const st=fState('move');if(st.idx<0||['space','void','asteroid','sun','flash','radar','net','sub','vents','ice'].includes(sceneKey))return;const R=ROWS-1;
+worldMarks=function(t){_worldMarks(t);try{const st=fState('move');if(st.idx<0||(window.NEWSCENES&&NEWSCENES.has(sceneKey))||['space','void','asteroid','sun','flash','radar','net','sub','vents','ice'].includes(sceneKey))return;const R=ROWS-1;
  if(st.idx>=10){const x=COLS-6,yy=Math.floor(R-((t*3)%(R+4)));[' /\\ ','|  |','/__\\',' ** '].forEach((r,k)=>{for(let i=0;i<r.length;i++)if(r[i]!==' '&&yy+k>=0&&yy+k<=R)pt(x+i,yy+k,r[i],1)});return}
  const sp=MOVESPR[st.idx];const plane=st.idx===9;const x=Math.floor((t*(plane?7:2.5))%(COLS+12))-9;const y0=plane?2:R-sp.length;sp.forEach((r,k)=>{for(let i=0;i<r.length;i++)if(r[i]!==' ')pt(x+i,y0+k,r[i],1)})}catch(err){}};
 
