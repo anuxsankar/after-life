@@ -3,7 +3,7 @@
    After a new screen appears, a keyboard player's highlight lands on its first action, with a short guard so a
    held or double-tapped Space can't pick something unseen. Letters open the dock: P party, O Oracle, Y 2026, J journey, B book, M menu. */
 (()=>{let kb=false,guardT=0;
-const ACT='.ch,.tr,[data-stance],.rps,[data-stake],[data-pick],.btn,#frow .fslot';
+const ACT='.ch,.tr,[data-stance],.rps,[data-stake],[data-pick],.btn,#frow .fslot,.board .dc';
 const vis=el=>el.offsetParent!==null&&!el.disabled&&el.getAttribute('aria-disabled')!=='true'&&!el.closest('[hidden],.picked');
 function scope(){const o=$('#oracleov');if(o)return o.classList.contains('shown')?[o]:[];const r=$('#reward');if(r)return r.classList.contains('shown')?[r]:[];
  if(document.body.classList.contains('introOn')||!$('#menu').hidden||(!$('#sheet').hidden&&!$('#sheet').classList.contains('float')))return null;return [$('#panel'),$('#move')].filter(Boolean)}
@@ -12,6 +12,8 @@ function acts(){const sc=scope();if(!sc)return null;const seen=new Set(),out=[];
  if(S&&S.foundKept!=null)return out.filter(el=>el.dataset.pick==null);return out}
 function mark(el){if(!el)return;if(!el.hasAttribute('tabindex')&&!/^(BUTTON|A|INPUT)$/.test(el.tagName))el.tabIndex=0;el.focus({preventScroll:true});el.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'})}
 addEventListener('pointerdown',()=>{kb=false},true);
+// screens that change part of themselves (a new fight round) can hand a keyboard player's highlight to their next action
+window.kbMark=el=>{if(kb&&el){guardT=performance.now()+350;mark(el)}};
 addEventListener('keydown',e=>{if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.target.closest&&e.target.closest('input,textarea'))return;
  if(/^Arrow|^ $|^Enter$/.test(e.key))kb=true;
  if((e.key===' '||e.key==='Enter')&&typeof typingNow==='function'&&typingNow)return; // Space skips typing first

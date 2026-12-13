@@ -944,3 +944,18 @@ body[data-scr=result] #move:has(.pair:not(.picked)) .row.act{display:none}
 #hstats .st.landed,#res .energy.landed{animation:landed .55s ease-out}
 @keyframes landed{0%{transform:scale(1)}35%{transform:scale(1.12)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){#res .energy.ecrit{animation:none}}
+/* v0.20.2 playtest fixes (Dec 13) */
+.fcast p .fdet{display:block;margin-top:4px;font-size:14px;color:var(--dim)}.fcast p .fdet.fsm{font-size:12px;color:var(--faint)}
+.fconfirm{margin:0 0 12px;padding:12px 14px;border:1px solid #f1c27a;background:color-mix(in srgb,#f1c27a 8%,var(--panel));border-radius:4px}.fconfirm p{margin:0 0 6px}.fconfirm .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.wkx{margin:4px 0;font-size:14px;color:var(--dim)}
+.tr .x.kill{color:var(--hot)}.tr .x small{color:var(--faint)}.tr.lethal{border-color:color-mix(in srgb,var(--hot) 45%,var(--line))}.tr.armed{border-color:var(--hot);background:color-mix(in srgb,var(--hot) 10%,var(--panel))}.tr .x.arm{color:var(--hot);font-weight:600}
+.dkey .wkx2{display:block;font-size:12.5px;color:var(--dim)}
+.flip .fb2 span.cbk{font:600 13px var(--sans);color:var(--ink);display:inline-flex;gap:4px;align-items:center}.flip .fb2 span.cbk .si{color:var(--a)}.flip .fb2 span.cbw{font:600 12px "Departure Mono",monospace;color:var(--a);border:1px solid var(--a);padding:2px 6px;border-radius:3px;text-align:center;max-width:90%}
+.tr .x{color:#f1c27a}.tr .x.kill,.tr .x.arm{color:var(--hot)}
+.fcast p span.fdet{font:400 14px/1.4 var(--sans);text-transform:none;letter-spacing:0;color:var(--dim)}.fcast p span.fdet.fsm{font-size:12px;color:var(--faint)}.fcast p b{font-weight:600}
+@media(max-width:860px){#move .tr,#move .ch,#move .btn,#panel .btn,.board .dc,[data-stance],#fconfirm{scroll-margin-bottom:96px}}
+@media(max-width:600px){#reward{padding:8px}#reward .rwbox,#reward.moment .rwbox{padding:14px 6px 18px}#reward .rwh{font-size:21px}.pair{flex-wrap:nowrap;justify-content:center}.pair .pslot{min-width:0}.pair .flip,.pair .pcard{width:min(160px,calc((100vw - 48px) / 2))}}
+@media(max-width:640px){.ch{grid-template-columns:minmax(0,1fr) 76px;gap:4px 10px}.ch .odds .p{font-size:22px}
+ #hstats .st .l{flex-wrap:wrap;row-gap:0}#hstats .st .sn{display:block;order:5;flex-basis:100%;font-size:10px;line-height:1.2;color:var(--faint);white-space:nowrap}}
+@media(max-width:800px){.bcard{top:auto!important}}
+.fighttop .fcast{flex-direction:column;align-items:stretch;gap:6px}.fighttop .fcast>span{position:static;margin:0}

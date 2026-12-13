@@ -60,6 +60,9 @@ Testing: a click-through bot (Playwright) played full runs with every way to pla
 Playtest fixes (Dec 12, same branch): see DECISIONS.md "v0.20 playtest fixes". New pieces: dock + toast() in js/08-ui.js, party board with drag and drop and openParty() in js/15-raid.js, cylinder row cyl() in js/22-intro.js.
 Known gaps: new future bosses swarmbreak/dimming reuse older art via BA_ALIAS; typing personality is light; prize fights untested by the sim.
 
+## v0.20.2 (Dec 13, 2026): playtest feedback
+See DECISIONS.md "Dec 13". New: skipPreview() + armed lethal jumps (js/16-jump.js), tryFight()/equipBack() and a fuller forecastHtml() (js/15-raid.js), dangers() includes the current boss (js/08-ui.js), window.kbMark() (js/25-keys.js).
+
 ## Earlier state (Dec 9, 2026; playtest fixes Dec 10 above)
 - Version 0.18 (restructured). Last tuning: stats start at 5, strong stat 7, boss health lowered (see GAME_RULES.md 8).
 - Simulation (1,000 runs, before the last boss tuning): average ladder step about 6 for most strategies, Greedy and Watcher about 4.6 to 4.7. Toba too easy (first boss, fine as a tutorial); Petrov was too hard (now lowered). Most deaths come from skipped disasters and stats hitting 0.

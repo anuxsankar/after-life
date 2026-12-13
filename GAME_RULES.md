@@ -66,6 +66,7 @@ Each strategy's "up" subjects get +10%, "down" subjects −5%. In the game these
 - **Bosses are gates**: you can jump to the next boss but never past it. Where next always includes it. Danger ahead (sidebar) shows the next boss: when, where, toll, weak and shrug stats, health, how many stops away, and what comes after.
 - You cannot jump past 2026 before your future is decided (it is decided at 2026, see 11).
 - Skipped moments still happen: disasters hit in full; a skipped moment that could end humanity (not a boss) is survived with the skip chance shown on the option.
+- Each jump option spells out what skipping costs, worked out exactly as the jump charges it and added up in order ("Skipping The great flu costs People −2 (2 → 0)"). If those costs would take a stat to 0, the option is marked red ("This takes People to 0 and ends humanity.") and needs a second press ("Press again to jump anyway"). The small random change on arrival (below) can't be foreseen. [skipPreview() in js/16-jump.js]
 - When you arrive, there is a 1 in 6 chance (+8% per pushback level) of a small random ±1 change.
 - Out of energy: the run is over at the step you reached. History then runs on without you just to show what happens; it does not change your score.
 
@@ -76,6 +77,7 @@ Each strategy's "up" subjects get +10%, "down" subjects −5%. In the game these
 ## 7. Finds and lucky charms [data/finds.js, js/15-raid.js]
 
 - After every normal moment two cards from that era are dealt face down: a person, invention, ruin, relic, prophecy or custom. Each belongs to one tracked stat. Both backs look the same. Tap one to take it: it turns over, then the other turns over greyed out as "You passed on". Leaving without picking takes the first.
+- Face down you see only each card's stat ("A Health card", or "A lucky charm"), and "×2 against <next boss>" when it matches the next boss's weak spot, so players can prepare. Rarity stays hidden.
 - After a fight you also get two cards. If you beat the boss, they are a reward: both are Rare or better (no lucky charms), and one is Epic or better.
 - Each card rolls a rarity. You only see it after the card turns over (legendaries spin longer and flash gold).
 
@@ -95,7 +97,8 @@ Each strategy's "up" subjects get +10%, "down" subjects −5%. In the game these
 - Bosses are the moments that could end humanity (Toba, Arkhipov, Petrov, the last day, the heat years, the first smarter mind, everyone uploaded, leaving Earth, the last war, the signal) plus the Black Death.
 - Each boss shows its health, its 3 moves in order and what it is weak to (double damage) or shrugs off (half damage). Weak and shrug stats map to your tracked stats.
 - Moves: front card, every card, back card, or strongest card, for a set damage.
-- You pick up to 3 finds and their order with arrows. Empty places are filled by Ordinary people (attack 3, defence 5). The screen shows a forecast of the result.
+- You pick up to 3 finds and their order with arrows. Empty places are filled by villagers (attack 3, defence 5). The forecast plays the fight out with the suggested move each round and says how: rounds to win, how many of your cards fall, health left on the boss, how many cards hit its weak spot, and what villagers cost. It changes with every card placed. If you own cards but placed none, Start the fight asks first: "No cards are equipped. Villagers will fight instead. Start anyway?" (Equip cards / Start anyway).
+- Danger ahead keeps showing a boss through its moment screen and fight ("Now"), and moves on to the next one after the result.
 - Turn order each round: your front card strikes first, then the others in order, then the boss uses its next move. A fight goes on until one side falls, at most 6 rounds (more than 6: if the boss has 25% health or less left it counts as close, otherwise a loss). Every boss has 6 moves: its 3 attacks, then one "braces" turn (no hit; your hits next round do half) and one "heals" turn (no hit; heals 15% of its health), and its biggest attack again. Late bosses change their weak spot from round 4. Between rounds you can tap two of your cards to swap their places (the three cards stay the same). Boss health = data hp x 2.1 (was x1.55 with 3 rounds; tuned so the sim's average ladder stays 7.4).
 - Win = boss at 0. You get the effect of the event choice that best matches your party's stats.
 - Just lost = boss under 25% health: you survive. Weak stat −2 and one other −1. (Black Death: its losses, softened.)

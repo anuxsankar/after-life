@@ -436,7 +436,9 @@ async function playWorldEnd(m,head,sub){if(RM)return;ENDONLY={};on=true;IN.hidde
  ENDONLY=null;IN.style.transition='opacity .5s';IN.style.opacity=0;await wait(500);hideIntro();IN.style.opacity='';IN.style.transition='';document.body.classList.remove('endonly')}
 window.playWorldEnd=playWorldEnd;
 /* the game uses the title's decoding letters for the first moment after the warp */
-window.decodeText=(el,text,dur=900)=>{setLive(el,text);el.classList.add('lv');decode(el,dur)};
+window.decodeText=(el,text,dur=900)=>{setLive(el,text);el.classList.add('lv');decode(el,dur);
+ /* always settle into the real words, even if frames were skipped */
+ clearTimeout(el._settle);el._settle=setTimeout(()=>{[...el.children].forEach(s=>{if(s.dataset.c!=null&&s.textContent!==s.dataset.c){s.textContent=s.dataset.c}s.classList.remove('gl')})},dur+250)};
 window.renderStart=ret=>{S=fresh();showIntro(ret??ATLAS.length>0)};
 if(document.fonts)document.fonts.ready.then(()=>{if(on)measure()});
 })();
