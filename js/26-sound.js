@@ -2,7 +2,7 @@
    Direction (Anu, Dec 13): glitchy, watery "marine electronica" (ref: Oxis), with real drums whose style changes by era.
    No background music (Anu, Dec 13: "music is unnecessary"). Music only marks moments:
    - a short era chime (~8 s) when you arrive in a new era: pad, the era's own sound and a bar of its drums, then gone;
-   - a boss theme of its own during boss fights (from facing the boss until the fight ends): fast, dark, driving;
+   - a boss theme of its own during boss fights (from facing the boss until the fight ends): alien and ominous, no drum loop;
    - a short sting in the void at the end of time.
    Music dips under every sound effect. Sound is on by default; music never starts loud.
    Public: window.AL_SND = {fx(name,o), era(eraName), fight(eraName), stop(), unlock(), prefs, setPref(k,v)}.
@@ -102,7 +102,7 @@ const stepDur=()=>60/piece.E.bpm/4;
 function startPiece(id,o={}){
  if(!ready())return;
  fadeOutPiece(1.2);
- piece=newPiece(id);piece.fight=!!o.fight;if(o.boss){piece.boss=true;piece.E=Object.assign({},piece.E,{bpm:132})}const t=ctx.currentTime,bar=stepDur()*16;piece.nextT=t+.08;
+ piece=newPiece(id);piece.fight=!!o.fight;if(o.boss){piece.boss=true;piece.E=Object.assign({},piece.E,{bpm:60})}const t=ctx.currentTime,bar=stepDur()*16;piece.nextT=t+.08;
  delayIn._d.delayTime.setValueAtTime(stepDur()*3,t);
  piece.bus.gain.setValueAtTime(.0001,t);piece.bus.gain.exponentialRampToValueAtTime(1,t+(o.fadeIn||3));
  LAYERS.forEach(l=>{const g=piece.L[l.id].gain,at=t+(o.ins?o.ins[l.id]??99:l.in)*bar;g.setValueAtTime(0,t);g.setValueAtTime(0,at);g.linearRampToValueAtTime(l.v*(o.boss&&l.id==='era'?.4:1),at+bar*.6)});
@@ -132,31 +132,36 @@ function doStep(s,t){
   }
  }finally{curVerb=verbFx}
 }
-/* ---------- the boss theme: its own music, fast, dark and driving (D minor: Dm, Bb, Gm, A) ----------
-   layers: pad = bass + brass stabs, beat = drums, pluck = lead riff, voice = choir, era = the era's own sound, quietly */
-const BCH=[{root:38,ch:[62,65,69]},{root:34,ch:[58,62,65]},{root:31,ch:[55,58,62]},{root:33,ch:[57,61,64]}];
+/* ---------- the boss theme: alien and ominous, no drum loop (Anu, Dec 13) ----------
+   Slow (one step = a quarter second). layers: pad = a low drone that rubs against itself and slowly "talks",
+   beat = deep impacts at uneven times, voice = wordless alien voices that bend and change vowel,
+   pluck = cold metal shimmers and reversed swells, era = the era's own sound, quietly. */
+const BOSS_HITS=[0,7,19,26,35,48,55],BOSS_NOTES=[62,63,68,69,74,75];
+function alienVoice(t,m,len,v,dest){const f=mtof(m),o=osc('sawtooth',f,t),bend=(Math.random()<.5?-1:1)*(1+Math.random()*2);o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*2**(bend/12),t+len*.8);
+ const lfo=osc('sine',3+Math.random()*4,t),lg=gain(f*.02);lfo.connect(lg);lg.connect(o.frequency);
+ const sum=gain(1),A=VOWELS.u,Bv=VOWELS[Math.random()<.5?'e':'a'];A.forEach((fa,k)=>{const b=filt('bandpass',fa,k?10:7),g=gain(k?.5:1);b.frequency.setValueAtTime(fa,t);b.frequency.linearRampToValueAtTime(Bv[k],t+len*.7);o.connect(b);b.connect(g);g.connect(sum)});
+ const g=gain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+len*.35);g.gain.exponentialRampToValueAtTime(.0001,t+len);sum.connect(g);out(g,dest,1);play(o,t,len+.1);play(lfo,t,len+.1)}
+function metal(t,f,v,d,dest,send=.8){[[1,1],[1.73,.6],[2.41,.45],[3.9,.25],[5.3,.12]].forEach(([q,a])=>{const o=osc('sine',f*q,t),g=gain();env(g,t,.002,v*a,d/(q**.3));o.connect(g);out(g,dest,send);play(o,t,d+.1)})}
 function bossStep(s,t){
- const p=piece,i=s%16,bar=Math.floor(s/16)%8,c=BCH[bar%4],sd=stepDur(),r=p.r,B=p.L.beat,Pd=p.L.pad;
- // drums
- if(i%4===0)kick(t,.95,B);
- if(bar%2&&i===10)kick(t,.7,B);
- if(i===4||i===12)snare(t,.8,B,180);
- hat(t,i%4===2?.18:.07+r()*.05,B);
- if(bar===0&&i===0){const n=noise(t,1.6),h=filt('highpass',5000,.5),g=gain();env(g,t,.005,.25,1.5);n.connect(h);h.connect(g);out(g,B,.4)}
- if(bar===7&&i>=8)snare(t,.15+(i-8)*.07,B,200);
- if((bar===3||bar===7)&&i>=14)for(let k=0;k<3;k++)hat(t+k*sd/3,.2,B,.015);
- if(bar===7){if(i===0){const n=noise(t,sd*16),b=filt('bandpass',300,3),g=gain();b.frequency.setValueAtTime(300,t);b.frequency.exponentialRampToValueAtTime(6000,t+sd*16);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+sd*15.5);g.gain.exponentialRampToValueAtTime(.0001,t+sd*16.2);n.connect(b);b.connect(g);out(g,B,.3)}}
- // bass: driving eighths with an octave jump
- if(i%2===0){const m=c.root+(i%8===6?12:0),o=osc('sawtooth',mtof(m),t),lp=filt('lowpass',700,4),g=gain();lp.frequency.setValueAtTime(900,t);lp.frequency.exponentialRampToValueAtTime(220,t+.16);env(g,t,.004,.32,.18);o.connect(lp);lp.connect(g);g.connect(Pd);play(o,t,.25);
-  const sb=osc('sine',mtof(c.root-12),t),sg=gain();env(sg,t,.004,.35,.2);sb.connect(sg);sg.connect(Pd);play(sb,t,.25)}
- // brass stabs on a pushed rhythm
- if(i===0||i===3||i===6||(bar%2&&i===10)){c.ch.forEach(m=>[-9,9].forEach(dc=>{const o=osc('sawtooth',mtof(m-12),t);o.detune.value=dc;const lp=filt('lowpass',3000,1.5),g=gain();lp.frequency.setValueAtTime(3200,t);lp.frequency.exponentialRampToValueAtTime(700,t+.22);env(g,t,.01,.07,.26);o.connect(lp);lp.connect(g);out(g,Pd,.35);play(o,t,.32)}))}
- // lead riff answers on the second half of each four bars
- if(bar%4>=2&&i%2===0){const seq=[0,2,1,3,2,1,3,2],ns=[c.ch[0],c.ch[1],c.ch[2],c.ch[0]+12],m=ns[seq[i/2]]+12,o=osc('square',mtof(m),t),lp=filt('lowpass',2600,1),g=gain();env(g,t,.004,.1,.16);o.connect(lp);lp.connect(g);g.connect(p.L.pluck);const sn=gain(.4);g.connect(sn);sn.connect(delayIn);play(o,t,.22)}
- // choir holds the chord
- if(i===0)c.ch.forEach((m,k)=>voiceNote(t,m-12+(k===2?12:0),sd*15,.1,p.L.voice,'a',.8,.35));
+ const p=piece,i=s%64,sd=stepDur(),r=p.r,D=p.L.pad,B=p.L.beat;
+ // the drone: a new 16-second layer every 64 steps, overlapping the last
+ if(i===0){const len=sd*64+3;[38,39,44].forEach((m,k)=>{const o=osc('sawtooth',mtof(m),t);o.detune.value=(k-1)*6;const lp=filt('lowpass',300,8),lfo=osc('sine',.07+k*.03,t),lg=gain(260);lfo.connect(lg);lg.connect(lp.frequency);const g=gain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+3);g.gain.setValueAtTime(.12,t+len-3);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(lp);lp.connect(g);out(g,D,.4);play(o,t,len);play(lfo,t,len)});
+  // a slow metallic growl (FM) under it
+  const c=osc('sine',mtof(38),t),m=osc('sine',mtof(38)*1.41,t),mi=gain(0),g=gain();mi.gain.setValueAtTime(10,t);mi.gain.linearRampToValueAtTime(140,t+len*.5);mi.gain.linearRampToValueAtTime(10,t+len);m.connect(mi);mi.connect(c.frequency);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+4);g.gain.setValueAtTime(.2,t+len-3);g.gain.exponentialRampToValueAtTime(.0001,t+len);c.connect(g);out(g,D,.3);play(c,t,len);play(m,t,len)}
+ // impacts at uneven times, far away
+ if(BOSS_HITS.includes(i)){const o=osc('sine',58,t),g=gain();o.frequency.exponentialRampToValueAtTime(27,t+1.4);env(g,t,.01,.85,1.8);o.connect(g);out(g,B,.7);play(o,t,2);
+  const n=noise(t,1.2),lp=filt('lowpass',400,.5),g2=gain();env(g2,t,.01,.3,1.1);n.connect(lp);lp.connect(g2);out(g2,B,.8);
+  if(i%2===1||r()<.4)metal(t+.02,mtof(38+Math.floor(r()*3)*6),.16,2.5,B)}
+ // reversed swells that suck in before the biggest hits
+ if(i===60||i===31){const n=noise(t,sd*4),b=filt('bandpass',900,5),g=gain();b.frequency.setValueAtTime(400,t);b.frequency.exponentialRampToValueAtTime(3000,t+sd*4);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+sd*4-.02);g.gain.linearRampToValueAtTime(0,t+sd*4);n.connect(b);b.connect(g);out(g,p.L.pluck,.6)}
+ // alien voices
+ if(i%16===4&&r()<.75)alienVoice(t,BOSS_NOTES[Math.floor(r()*BOSS_NOTES.length)]-(r()<.5?12:0),sd*14,.14,p.L.voice);
+ if(i===40&&r()<.6){alienVoice(t,62,sd*20,.1,p.L.voice);alienVoice(t,63,sd*20,.08,p.L.voice)}
+ // cold shimmers and data chirps
+ if(r()<.07)metal(t,mtof(86+Math.floor(r()*8)),.05,1.6,p.L.pluck,1);
+ if(r()<.04)for(let k=0;k<5;k++)blip(t+k*.035,2000+r()*3000,1500+r()*3000,.02,.025,'square',p.L.pluck);
  // the era's own sound, quietly
- eraTouch(i,t,sd,{root:c.root,pad:c.ch.map(m=>m-12)});
+ if(i%4===0)eraTouch((i/4)%16,t,sd*4,{root:38,pad:[50,51,56]});
 }
 function drums(i,t,sd,bar){
  const p=piece,G=GROOVES[p.E.groove],B=p.L.beat,d=p.E.beat,r=p.r,sw=i%2?sd*G.sw:0,tt=t+sw;
@@ -261,7 +266,7 @@ function era(name){const id=MAP[name]||name;if(!SEra[id]||fightOn)return;if(last
  startPiece(id,{ins:{pad:0,era:0,pluck:0,beat:1,voice:1},bars:3,out:4,fadeIn:1.5})}
 /* a boss fight: music until the fight ends */
 function fight(name){const id=MAP[name]||name;if(!SEra[id])return;if(fightOn&&piece)return;fightOn=true;
- startPiece(id,{ins:{pad:0,beat:0,era:1,pluck:2,voice:4},boss:true,fadeIn:1.2})}
+ startPiece(id,{ins:{pad:0,beat:0,voice:1,pluck:1,era:2},boss:true,fadeIn:2})}
 function stop(sec=3){fightOn=false;fadeOutPiece(sec)}
 /* the void at the end of time: one slow phrase */
 function voidSting(){if(fightOn)return;lastEra=null;startPiece('end',{ins:{pad:0,era:0,pluck:1},bars:4,out:6,fadeIn:3})}
