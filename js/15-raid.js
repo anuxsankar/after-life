@@ -5,11 +5,12 @@
      Helper (customs, prophecies): patches up the most hurt card and sharpens the strikers
    Before each round you see the disaster's next move and pick how your party plays it. */
 const isBoss=e=>!!(e&&BOSS[e.id]);
-const HPMUL=2.1;
+/* difficulty tuning (Dec 13): boss health and hit strength multipliers, see GAME_RULES 8 */
+const HPMUL=+(globalThis.__HPMUL||2.4),DMGMUL=+(globalThis.__DMGMUL||1.2);
 function bossOf(e,party){const B=BOSS[e.id];const wk=mapStat(B.weak)||TR()[0];let sh=mapStat(B.shrug);if(sh===wk)sh=null;let hp=Math.round(B.hp*HPMUL)+(S.bossBoost||0);if(B.easier&&S.fp.includes(B.easier.fp))hp+=B.easier.hp;
  /* late disasters change what they are weak to in the last round */
  let wk2=null;if(e.y>1900){const alt=TR().filter(k=>k!==wk&&k!==sh);wk2=alt.sort((a,b)=>(REL[B.weak]||[]).indexOf(a)-(REL[B.weak]||[]).indexOf(b))[0]||null;if(wk2&&(REL[B.weak]||[]).indexOf(wk2)<0)wk2=alt[0]}
- const H=Math.max(10,hp);return{...B,id:e.id,name:e.n,wk,sh,wk2,hp:H,mv:bossMoves(B,H)}}
+ const H=Math.max(10,hp);const mvs=B.mv.map(m=>[m[0],m[1],Math.round(m[2]*DMGMUL)]);return{...B,id:e.id,name:e.n,wk,sh,wk2,hp:H,mv:bossMoves({...B,mv:mvs},H)}}
 /* a fight lasts until one side falls, at most 6 rounds; every boss also braces once and heals once */
 const ROUNDS=6;
 function bossMoves(B,hp){if(B.mv.length>=ROUNDS)return B.mv.slice(0,ROUNDS);const m=B.mv,big=m.slice().sort((a,b)=>b[2]-a[2])[0];return [m[0],m[1],[B.guardN||'Digs in','guard',0],m[2],[B.healN||'Gathers strength','heal',Math.max(3,Math.round(hp*.15))],big]}
