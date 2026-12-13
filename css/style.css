@@ -982,3 +982,11 @@ body[data-scr=result] #move:has(.pair:not(.picked)) .row.act{display:none}
 .btn.fightgo,.clash{white-space:nowrap}
 @media(max-width:860px){.fightbar .fbrow{flex-direction:column;align-items:stretch;gap:6px;padding:8px}.fightbar .fbv{justify-content:center}}
 body[data-scr="boss"] .zone{overflow:clip}
+/* crossed swords that clang, with four sparks (replaces the blade text) */
+.clash{width:28px;height:22px;display:inline-grid;place-items:center}.clash .ic{width:20px;height:20px;animation:clang 1.8s cubic-bezier(.3,0,.2,1) infinite}
+.clash .k{position:absolute;left:50%;top:50%;width:3px;height:3px;background:currentColor;opacity:0;animation:spark 1.8s infinite}
+.clash .k1{--dx:-13px;--dy:-9px}.clash .k2{--dx:13px;--dy:-9px}.clash .k3{--dx:-12px;--dy:9px}.clash .k4{--dx:12px;--dy:9px}
+@keyframes clang{0%,38%{transform:scale(.85) rotate(-8deg)}46%{transform:scale(1.25) rotate(0)}56%,100%{transform:scale(1) rotate(0)}}
+@keyframes spark{0%,44%{opacity:0;transform:translate(-50%,-50%)}48%{opacity:1}70%,100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy)))}}
+.btn.fightgo{animation:fgjolt 1.8s infinite}@keyframes fgjolt{0%,44%,56%,100%{transform:none}47%{transform:translateX(-2px)}50%{transform:translateX(2px)}53%{transform:translateX(-1px)}}
+@media(prefers-reduced-motion:reduce){.clash .ic,.clash .k,.btn.fightgo{animation:none}}
