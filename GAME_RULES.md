@@ -170,3 +170,10 @@ Old v0.20 baseline (700 runs each, before the sim fix): careful player 7.5 avera
 - Greedy's Fairness drain: one win in four (was one in three).
 - Sim (2,800 runs, careful player): average 6.70 (6.52 before). Builder 6.00, Peacekeeper 6.96, Gardener 8.08, Greedy 6.12 (5.93), Kind 6.31, Gambler 7.23, Watcher 6.18 (5.42).
 - Each of the 28 new early moments has its own animated scene (js/19b-scenes.js), e.g. cells clustering into a body, a hammerstone knapping flakes, obsidian passed hand to hand, bees flying between flowers, a wolf creeping to the fire, notches appearing on the Lebombo bone under changing Moon phases, rafts heading for smoke on the horizon.
+
+## 15. Sound [js/26-sound.js, js/27-sound-hooks.js]
+
+- Everything is made live with Web Audio; there are no audio files. Sound is on by default and starts quiet.
+- No background music. Music only marks moments: a short chime (about 8 seconds) when you reach a new era, with a bass line of its own and no drums; a calm, alien boss theme from facing a boss until the fight ends; a short sting at the end of time; light looping music on the ending screens (major for good endings, minor when humanity ends).
+- Sound effects: dice ticks, coin, results (worked, nothing, went wrong), stat and energy changes, jumps, cards, the Oracle, fight hits and heals, Rock paper scissors, text decoding, button clicks. Music dips under every effect.
+- Menu > Sound: on/off, music and effects volume. The S key turns sound on or off.

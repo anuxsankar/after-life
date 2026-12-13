@@ -14,7 +14,7 @@ panel.addEventListener('click',onMainClick);moveEl.addEventListener('click',onMa
 panel.addEventListener('keydown',e=>{if(e.target.dataset&&e.target.dataset.pick!=null&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(S.foundKept==null)keepCard(+e.target.dataset.pick)}});
 /* number keys pick choices, jumps and stances; Enter presses the main button */
 addEventListener('keydown',e=>{if($('#oracleov'))return;if($('#reward')){if((e.key==='1'||e.key==='2')&&S.foundKept==null){keepCard(+e.key-1);rewardPicked()}return}if(e.metaKey||e.ctrlKey||e.altKey||e.target.closest('input,textarea')||!$('#menu').hidden||(!$('#sheet').hidden&&!$('#sheet').classList.contains('float'))||document.body.classList.contains('introOn'))return;
- if(/^[1-4]$/.test(e.key)){const sel=S.scr==='event'?'#move .ch':S.scr==='trail'?'.trail .tr':S.scr==='fighting'?'[data-stance]':S.scr==='duel'?'.rps,[data-stake]':null;if(!sel)return;const b=$$(sel)[+e.key-1];if(b&&!b.disabled){e.preventDefault();b.click()}}
+ if(/^[1-5]$/.test(e.key)){const sel=S.scr==='event'?'#move .ch':S.scr==='trail'?'.trail .tr':S.scr==='fighting'?'[data-stance]':S.scr==='duel'?'.rps,[data-stake]':null;if(!sel)return;const b=$$(sel)[+e.key-1];if(b&&!b.disabled){e.preventDefault();b.click()}}
 });/* Enter and Space: js/25-keys.js */
 
 /* ---------- the moment ---------- */

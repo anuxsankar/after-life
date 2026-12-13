@@ -35,7 +35,7 @@ js/               game logic, loaded in number order (classic scripts sharing gl
   01-core 02-events(+prices) 03-state(+save/resume) 04-rules(empty) 05-icons 06-chances 07-art
   08-ui(header, boxes, popovers) 09-screens(moment, roll, result) 10-fate 11-lore 12-luck
   13-oracle(visions) 14-travel(gates) 15-raid(fights, prize fights) 16-jump 17-endings(+End this run)
-  18-hud(timeline) 19-ways(early game, special choices, firsts, world right now) 19b-scenes(scene art for the new early moments) 20-present 21-finale 22-intro(title, end of time, way cards, warp) 24-menu 23-boot
+  18-hud(timeline) 19-ways(early game, special choices, firsts, world right now) 19b-scenes(scene art for the new early moments) 20-present 21-finale 22-intro(title, end of time, way cards, warp) 24-menu 25-keys 26-sound(Web Audio music and effects, no files) 27-sound-hooks(wraps game functions, Menu Sound, S key) 23-boot
 tools/sim.js      headless simulation of many runs (balance check)
 ```
 No build step. It runs as static files (GitHub Pages, or open index.html locally). Scripts are plain `<script src>` tags; top-level `const`/`function` names are shared between files, so load order matters for code that runs at load time.
@@ -54,6 +54,9 @@ No build step. It runs as static files (GitHub Pages, or open index.html locally
 - Wonder and destruction both. Destruction should feel helpless.
 - Real conspiracy topics only lightly and playfully, never endorsed.
 - Short replies; lead with the result.
+
+## v0.21 (Dec 13, 2026): early game by way to play, sound, difficulty
+Released together: playtest fixes (v0.20.2), the difficulty pass (DECISIONS Dec 13), the early game by way to play with firsts, the world right now and new scene art (GAME_RULES 14), and sound (GAME_RULES 15: no background music, era chimes, boss theme, ending music, effects, all made live with Web Audio).
 
 ## v0.20 (Dec 12, 2026): the full redesign
 Built in one go from the Dec 11-12 designs: new title screen and end of time (ported from mocks in the project files: start-page/mock-v3, end-of-time/mock-v13), way cards and warp, new moment layout with zones and folding side boxes, tap-to-explain everywhere, bosses as gates with Danger ahead, raid rework with stances, prize fights, choices with a price, Because of you, the real history folds, Oracle visions and coin rerolls, future power steps 8-10 decided by your choices, the Menu (How a run works, past runs report, cards, book, settings, End this run), refresh resume.
