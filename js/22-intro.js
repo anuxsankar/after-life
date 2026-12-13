@@ -245,6 +245,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function start(e){
   if(phase!=='idle'||resumeOffer)return;
   mode=e??world.end;phase='leaving';
+  if(window.AL_SND){AL_SND.fx('destroy',{bang:.9});setTimeout(()=>{if(on&&!ENDONLY)AL_SND.era('end')},5500)} // sound: js/26-sound.js
   labels(ENDS[mode],true);decode($('#itr .red'),500);
   ['#ititle','#isub','#ipress','#itl'].forEach(s=>scatter($(s)));
   $$('#itr .lv:not(.red):not(.q)').forEach(el=>scatter(el,300));
@@ -390,6 +391,7 @@ function endLabels(){const a=ATLAS[ATLAS.length-1];const LN=LADN();const f=endin
   $('#ibl').classList.add('on')}
 async function go(){const my=flow;const w=WAYS[sel];if(!w||w.lock)return;$('#imenu').classList.remove('on');$('#ibl').classList.remove('on');
   ['#chooser','#iui'].forEach(q=>{$(q).style.transition='opacity .25s';$(q).style.opacity=0});
+  if(window.AL_SND){AL_SND.stop(1.2);AL_SND.fx('warp',{dur:1.75})}
   warpT=performance.now()/1000;const y=$('#iyear');y.style.transition='opacity .2s';y.style.opacity=1;
   const YS=['2026','1066','3,000 BC','10,000 BC','1 MILLION YEARS AGO','66 MILLION YEARS AGO','3.8 BILLION YEARS AGO'];
   for(let i=0;i<YS.length;i++){if(my!==flow)return;y.innerHTML=YS[i]+`<small>${esc(w.n)} · going back to the first life</small>`;await wait(RM?0:i<YS.length-1?170:350)}
