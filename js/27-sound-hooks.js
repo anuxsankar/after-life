@@ -11,6 +11,8 @@ wrap('bar',(o,a)=>{const r=o(...a);if(a[1]&&S&&S.strat)A.era(a[1]);return r});
 /* the run is over: music fades away */
 wrap('renderDeath',(o,a)=>{A.stop(2);return o(...a)});
 wrap('renderEnd',(o,a)=>{A.stop(3);return o(...a)});
+/* ending screens: light looping music, good or bad */
+wrap('showFinale',(o,a)=>{const k=String(a[0]||'');A.ending(k==='death'?'bad':/-q$/.test(k)?'good':'best');return o(...a)});
 wrap('glitchOut',(o,a)=>{A.fx('glitch');return o(...a)});
 /* back on the title screen: silence until the Earth is destroyed */
 wrap('showIntro',(o,a)=>{A.stop(1.5);A.resetEra();return o(...a)});

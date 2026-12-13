@@ -3,7 +3,8 @@
    No background music (Anu, Dec 13: "music is unnecessary"). Music only marks moments:
    - a short era chime (~8 s) when you arrive in a new era: pad, the era's own sound and a bar of its drums, then gone;
    - a boss theme of its own during boss fights (from facing the boss until the fight ends): alien and ominous, no drum loop;
-   - a short sting in the void at the end of time.
+   - a short sting in the void at the end of time;
+   - light looping music on the ending screens (major for good endings, minor for humanity ending).
    Music dips under every sound effect. Sound is on by default; music never starts loud.
    Public: window.AL_SND = {fx(name,o), era(eraName), fight(eraName), stop(), unlock(), prefs, setPref(k,v)}.
    Hooks into the game live in js/27-sound-hooks.js. Sound test page: /mnt/project-files/sound/index.html */
@@ -102,7 +103,7 @@ const stepDur=()=>60/piece.E.bpm/4;
 function startPiece(id,o={}){
  if(!ready())return;
  fadeOutPiece(1.2);
- piece=newPiece(id);piece.fight=!!o.fight;if(o.boss){piece.boss=true;piece.E=Object.assign({},piece.E,{bpm:72})}const t=ctx.currentTime,bar=stepDur()*16;piece.nextT=t+.08;
+ piece=newPiece(id);piece.fight=!!o.fight;if(o.boss){piece.boss=true;piece.E=Object.assign({},piece.E,{bpm:72})}if(o.ending){piece.ending=o.ending;piece.E=Object.assign({},piece.E,{bpm:o.ending==='bad'?68:78})}const t=ctx.currentTime,bar=stepDur()*16;piece.nextT=t+.08;
  delayIn._d.delayTime.setValueAtTime(stepDur()*3,t);
  piece.bus.gain.setValueAtTime(.0001,t);piece.bus.gain.exponentialRampToValueAtTime(1,t+(o.fadeIn||3));
  LAYERS.forEach(l=>{const g=piece.L[l.id].gain,at=t+(o.ins?o.ins[l.id]??99:l.in)*bar;g.setValueAtTime(0,t);g.setValueAtTime(0,at);g.linearRampToValueAtTime(l.v*(o.boss&&l.id==='era'?.4:1),at+bar*.6)});
@@ -119,7 +120,7 @@ function fadeOutPiece(sec=4){
 }
 function sched(){if(!piece||!ctx){clearInterval(timer);timer=null;return}while(piece.nextT<ctx.currentTime+.12){doStep(piece.step,piece.nextT);piece.nextT+=stepDur();piece.step++}}
 function doStep(s,t){
- if(piece.boss){curVerb=verbMus;try{bossStep(s,t)}finally{curVerb=verbFx}return}
+ if(piece.boss||piece.ending){curVerb=verbMus;try{piece.boss?bossStep(s,t):endStep(s,t)}finally{curVerb=verbFx}return}
  const p=piece,i=s%16,bar=Math.floor(s/16)%4,ch=CHORDS[bar],sd=stepDur(),quiet=t<wrongUntil,r=p.r;
  curVerb=verbMus;
  try{
@@ -168,6 +169,22 @@ function bossStep(s,t){
  if(r()<.04)for(let k=0;k<5;k++)blip(t+k*.035,2000+r()*3000,1500+r()*3000,.02,.025,'square',p.L.pluck);
  // the era's own sound, quietly
  if(i%4===0)eraTouch((i/4)%16,t,sd*4,{root:38,pad:[50,51,56]});
+}
+/* ---------- ending screens: light, looping music (Anu, Dec 13) ----------
+   good/best: warm major chords and a music-box melody that repeats every two bars, no drums (best adds stars);
+   bad: the same shape in minor, slower, no drums, just a soft crackle. layers: pad = chords + bass, pluck = music box,
+   beat = shaker and rim, era = sparkle or crackle */
+const ECH={good:[{root:38,c:[62,66,69,73]},{root:35,c:[62,66,69,71]},{root:31,c:[62,66,67,71]},{root:33,c:[61,64,66,69]}],
+ bad:[{root:38,c:[62,65,69,72]},{root:34,c:[62,65,69,70]},{root:41,c:[60,64,65,69]},{root:33,c:[60,64,67,69]}]};
+function musicBox(t,m,v,dest){const f=mtof(m);[[1,1],[3,.18],[4.2,.06]].forEach(([q,a])=>{const o=osc('sine',f*q,t),g=gain();env(g,t,.003,v*a,.9/q);o.connect(g);out(g,dest,.45);play(o,t,1)})}
+function endStep(s,t){
+ const p=piece,i=s%16,bar=Math.floor(s/16)%4,kind=p.ending,set=ECH[kind==='bad'?'bad':'good'],c=set[bar],sd=stepDur(),r=p.r,len=sd*16;
+ if(i===0){c.c.forEach(m=>{[['sine',1,.06],['triangle',1,.025]].forEach(([ty,q,a])=>{const o=osc(ty,mtof(m-12),t),g=gain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(a,t+.8);g.gain.setValueAtTime(a,t+len-.3);g.gain.exponentialRampToValueAtTime(.0001,t+len+1);o.connect(g);out(g,p.L.pad,.5);play(o,t,len+1.1)})})}
+ if(i===0||i===8){const o=osc('sine',mtof(c.root),t),g=gain();env(g,t,.02,.3,sd*7);o.connect(g);g.connect(p.L.pad);play(o,t,sd*8)}
+ if(!p.melody){p.melody=[];for(let k=0;k<32;k++)p.melody.push(k%2&&r()<.45?-1:Math.floor(r()*4)+(r()<.3?4:0))}
+ if(i%2===0){const k=(Math.floor(s/2))%16+(bar%2)*16,n=p.melody[k%32];if(n>=0){const m=c.c[n%4]+(n>=4?12:0)+(kind==='bad'?0:12);musicBox(t,m,kind==='bad'?.1:.12,p.L.pluck)}}
+ if(kind==='best'){if(r()<.12)twinkle(t,p.L.era,.06)}
+ else if(r()<.5)click(t+r()*sd,3000+r()*4000,.04,p.L.era,.003);
 }
 function drums(i,t,sd,bar){
  const p=piece,G=GROOVES[p.E.groove],B=p.L.beat,d=p.E.beat,r=p.r,sw=i%2?sd*G.sw:0,tt=t+sw;
@@ -268,11 +285,13 @@ function fx(name,o={}){
  if(name==='worked')musicRight(t);
 }
 /* arriving in a new era: a short chime of that era's music */
-function era(name){const id=MAP[name]||name;if(!SEra[id]||fightOn)return;if(lastEra===id)return;lastEra=id;
- startPiece(id,{ins:{pad:0,era:0,pluck:0,beat:1,voice:1},bars:3,out:4,fadeIn:1.5})}
+function era(name){const id=MAP[name]||name;if(!SEra[id]||fightOn||(piece&&piece.ending))return;if(lastEra===id)return;lastEra=id;
+ startPiece(id,{ins:{pad:0,era:0,pluck:0,voice:1},bars:3,out:4,fadeIn:1.5})} /* no drums in gameplay music (Anu, Dec 13) */
 /* a boss fight: music until the fight ends */
 function fight(name){const id=MAP[name]||name;if(!SEra[id])return;if(fightOn&&piece)return;fightOn=true;
  startPiece(id,{ins:{pad:0,beat:0,voice:1,pluck:1,era:2},boss:true,fadeIn:2})}
+/* an ending screen: 'good', 'best' or 'bad'; loops until the player leaves */
+function ending(kind){fightOn=false;startPiece('end',{ending:kind,ins:{pad:0,pluck:1,era:1},fadeIn:4})}
 function stop(sec=3){fightOn=false;fadeOutPiece(sec)}
 /* the void at the end of time: one slow phrase */
 function voidSting(){if(fightOn)return;lastEra=null;startPiece('end',{ins:{pad:0,era:0,pluck:1},bars:4,out:6,fadeIn:3})}
@@ -286,5 +305,5 @@ function setPref(k,v){P[k]=v;save();if(!ctx)return;const t=ctx.currentTime;
 /* background tabs throttle timers, so pause sound there */
 document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend().catch(()=>{});else ctx.resume().catch(()=>{})});
 
-window.AL_SND={fx,era,fight,voidSting,stop,resetEra:()=>{lastEra=null},unlock,prefs:P,setPref,get on(){return P.on},get playing(){return piece?piece.id+(piece.boss?" boss":""):null},get state(){return ctx?ctx.state:"none"}};
+window.AL_SND={fx,era,fight,ending,voidSting,stop,resetEra:()=>{lastEra=null},unlock,prefs:P,setPref,get on(){return P.on},get playing(){return piece?piece.id+(piece.boss?" boss":piece.ending?" ending-"+piece.ending:""):null},get state(){return ctx?ctx.state:"none"}};
 })();
