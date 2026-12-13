@@ -963,3 +963,22 @@ body[data-scr=result] #move:has(.pair:not(.picked)) .row.act{display:none}
 .flip .fb2 .btile{position:absolute;inset:10px;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(7,1fr);place-items:center;color:var(--a);opacity:.22}.flip .fb2 .btile .ic{width:16px;height:16px}
 .flip .fb2 .bbig{position:relative;display:grid;place-items:center;width:84px;height:84px;background:#0b0b0b;border:2px solid var(--a);border-radius:50%;color:var(--a)}.flip .fb2 .bbig .ic{width:52px;height:52px}
 .flip .fb2 span.cbt{position:relative;background:#0b0b0b;padding:2px 8px;border-radius:3px}
+/* the fight button rides along at the bottom while you set your party */
+.fightbar{position:sticky;bottom:12px;z-index:20;margin-top:16px}
+.fightbar .fbrow{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:8px 8px 8px 14px;background:rgba(10,10,9,.94);border:1px solid var(--a);border-radius:6px;box-shadow:0 10px 30px -8px #000;backdrop-filter:blur(6px)}
+.fightbar .fbv{display:inline-flex;gap:6px;align-items:center;font-size:14px;color:var(--dim)}.fightbar .fbv .good{color:var(--a)}.fightbar .fbv .bad{color:#ff8a7a}.fightbar .fbv .flat{color:#f1c27a}
+.fightbar #fconfirm .fconfirm{margin:0 0 8px;background:#14120c}
+.btn.fightgo{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;font-size:16px;flex:none;position:relative;overflow:hidden}
+.clash{display:inline-flex;font:700 13px "Departure Mono",monospace;width:68px;justify-content:center;position:relative}
+.clash i{font-style:normal;display:inline-block}
+.clash .bl{animation:clashL 1.8s cubic-bezier(.5,0,.2,1) infinite}.clash .br{animation:clashR 1.8s cubic-bezier(.5,0,.2,1) infinite}.clash .sp{opacity:0;animation:clashS 1.8s infinite}
+@keyframes clashL{0%,15%{transform:translateX(-8px)}45%{transform:translateX(2px)}52%{transform:translateX(-3px)}100%{transform:translateX(-8px)}}
+@keyframes clashR{0%,15%{transform:translateX(8px)}45%{transform:translateX(-2px)}52%{transform:translateX(3px)}100%{transform:translateX(8px)}}
+@keyframes clashS{0%,42%{opacity:0;transform:scale(.4)}46%{opacity:1;transform:scale(1.6)}60%{opacity:0;transform:scale(2)}100%{opacity:0}}
+.btn.fightgo::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%);transform:translateX(-120%);animation:fgsweep 1.8s infinite}
+@keyframes fgsweep{0%,44%{transform:translateX(-120%)}70%,100%{transform:translateX(120%)}}
+@media(max-width:860px){.fightbar{bottom:78px}.fightbar .fbrow{flex-wrap:wrap}.btn.fightgo{flex:1;justify-content:center}}
+@media(prefers-reduced-motion:reduce){.clash i,.btn.fightgo::after{animation:none}.clash .sp{opacity:1}}
+.btn.fightgo,.clash{white-space:nowrap}
+@media(max-width:860px){.fightbar .fbrow{flex-direction:column;align-items:stretch;gap:6px;padding:8px}.fightbar .fbv{justify-content:center}}
+body[data-scr="boss"] .zone{overflow:clip}
