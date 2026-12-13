@@ -2,7 +2,7 @@
    Direction (Anu, Dec 13): glitchy, watery "marine electronica" (ref: Oxis), with real drums whose style changes by era.
    No background music (Anu, Dec 13: "music is unnecessary"). Music only marks moments:
    - a short era chime (~8 s) when you arrive in a new era: pad, the era's own sound and a bar of its drums, then gone;
-   - music during boss fights (from facing the boss until the fight ends), building up quickly;
+   - a boss theme of its own during boss fights (from facing the boss until the fight ends): fast, dark, driving;
    - a short sting in the void at the end of time.
    Music dips under every sound effect. Sound is on by default; music never starts loud.
    Public: window.AL_SND = {fx(name,o), era(eraName), fight(eraName), stop(), unlock(), prefs, setPref(k,v)}.
@@ -102,10 +102,10 @@ const stepDur=()=>60/piece.E.bpm/4;
 function startPiece(id,o={}){
  if(!ready())return;
  fadeOutPiece(1.2);
- piece=newPiece(id);piece.fight=!!o.fight;const t=ctx.currentTime,bar=stepDur()*16;piece.nextT=t+.08;
+ piece=newPiece(id);piece.fight=!!o.fight;if(o.boss){piece.boss=true;piece.E=Object.assign({},piece.E,{bpm:132})}const t=ctx.currentTime,bar=stepDur()*16;piece.nextT=t+.08;
  delayIn._d.delayTime.setValueAtTime(stepDur()*3,t);
  piece.bus.gain.setValueAtTime(.0001,t);piece.bus.gain.exponentialRampToValueAtTime(1,t+(o.fadeIn||3));
- LAYERS.forEach(l=>{const g=piece.L[l.id].gain,at=t+(o.ins?o.ins[l.id]??99:l.in)*bar;g.setValueAtTime(0,t);g.setValueAtTime(0,at);g.linearRampToValueAtTime(l.v,at+bar*.6)});
+ LAYERS.forEach(l=>{const g=piece.L[l.id].gain,at=t+(o.ins?o.ins[l.id]??99:l.in)*bar;g.setValueAtTime(0,t);g.setValueAtTime(0,at);g.linearRampToValueAtTime(l.v*(o.boss&&l.id==='era'?.4:1),at+bar*.6)});
  if(!timer)timer=setInterval(sched,25);
  clearTimeout(endT);endT=null;
  if(o.bars)endT=setTimeout(()=>fadeOutPiece(o.out||4),o.bars*bar*1000);
@@ -119,6 +119,7 @@ function fadeOutPiece(sec=4){
 }
 function sched(){if(!piece||!ctx){clearInterval(timer);timer=null;return}while(piece.nextT<ctx.currentTime+.12){doStep(piece.step,piece.nextT);piece.nextT+=stepDur();piece.step++}}
 function doStep(s,t){
+ if(piece.boss){curVerb=verbMus;try{bossStep(s,t)}finally{curVerb=verbFx}return}
  const p=piece,i=s%16,bar=Math.floor(s/16)%4,ch=CHORDS[bar],sd=stepDur(),quiet=t<wrongUntil,r=p.r;
  curVerb=verbMus;
  try{
@@ -130,6 +131,32 @@ function doStep(s,t){
    eraTouch(i,t,sd,ch);
   }
  }finally{curVerb=verbFx}
+}
+/* ---------- the boss theme: its own music, fast, dark and driving (D minor: Dm, Bb, Gm, A) ----------
+   layers: pad = bass + brass stabs, beat = drums, pluck = lead riff, voice = choir, era = the era's own sound, quietly */
+const BCH=[{root:38,ch:[62,65,69]},{root:34,ch:[58,62,65]},{root:31,ch:[55,58,62]},{root:33,ch:[57,61,64]}];
+function bossStep(s,t){
+ const p=piece,i=s%16,bar=Math.floor(s/16)%8,c=BCH[bar%4],sd=stepDur(),r=p.r,B=p.L.beat,Pd=p.L.pad;
+ // drums
+ if(i%4===0)kick(t,.95,B);
+ if(bar%2&&i===10)kick(t,.7,B);
+ if(i===4||i===12)snare(t,.8,B,180);
+ hat(t,i%4===2?.18:.07+r()*.05,B);
+ if(bar===0&&i===0){const n=noise(t,1.6),h=filt('highpass',5000,.5),g=gain();env(g,t,.005,.25,1.5);n.connect(h);h.connect(g);out(g,B,.4)}
+ if(bar===7&&i>=8)snare(t,.15+(i-8)*.07,B,200);
+ if((bar===3||bar===7)&&i>=14)for(let k=0;k<3;k++)hat(t+k*sd/3,.2,B,.015);
+ if(bar===7){if(i===0){const n=noise(t,sd*16),b=filt('bandpass',300,3),g=gain();b.frequency.setValueAtTime(300,t);b.frequency.exponentialRampToValueAtTime(6000,t+sd*16);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+sd*15.5);g.gain.exponentialRampToValueAtTime(.0001,t+sd*16.2);n.connect(b);b.connect(g);out(g,B,.3)}}
+ // bass: driving eighths with an octave jump
+ if(i%2===0){const m=c.root+(i%8===6?12:0),o=osc('sawtooth',mtof(m),t),lp=filt('lowpass',700,4),g=gain();lp.frequency.setValueAtTime(900,t);lp.frequency.exponentialRampToValueAtTime(220,t+.16);env(g,t,.004,.32,.18);o.connect(lp);lp.connect(g);g.connect(Pd);play(o,t,.25);
+  const sb=osc('sine',mtof(c.root-12),t),sg=gain();env(sg,t,.004,.35,.2);sb.connect(sg);sg.connect(Pd);play(sb,t,.25)}
+ // brass stabs on a pushed rhythm
+ if(i===0||i===3||i===6||(bar%2&&i===10)){c.ch.forEach(m=>[-9,9].forEach(dc=>{const o=osc('sawtooth',mtof(m-12),t);o.detune.value=dc;const lp=filt('lowpass',3000,1.5),g=gain();lp.frequency.setValueAtTime(3200,t);lp.frequency.exponentialRampToValueAtTime(700,t+.22);env(g,t,.01,.07,.26);o.connect(lp);lp.connect(g);out(g,Pd,.35);play(o,t,.32)}))}
+ // lead riff answers on the second half of each four bars
+ if(bar%4>=2&&i%2===0){const seq=[0,2,1,3,2,1,3,2],ns=[c.ch[0],c.ch[1],c.ch[2],c.ch[0]+12],m=ns[seq[i/2]]+12,o=osc('square',mtof(m),t),lp=filt('lowpass',2600,1),g=gain();env(g,t,.004,.1,.16);o.connect(lp);lp.connect(g);g.connect(p.L.pluck);const sn=gain(.4);g.connect(sn);sn.connect(delayIn);play(o,t,.22)}
+ // choir holds the chord
+ if(i===0)c.ch.forEach((m,k)=>voiceNote(t,m-12+(k===2?12:0),sd*15,.1,p.L.voice,'a',.8,.35));
+ // the era's own sound, quietly
+ eraTouch(i,t,sd,{root:c.root,pad:c.ch.map(m=>m-12)});
 }
 function drums(i,t,sd,bar){
  const p=piece,G=GROOVES[p.E.groove],B=p.L.beat,d=p.E.beat,r=p.r,sw=i%2?sd*G.sw:0,tt=t+sw;
@@ -234,10 +261,10 @@ function era(name){const id=MAP[name]||name;if(!SEra[id]||fightOn)return;if(last
  startPiece(id,{ins:{pad:0,era:0,pluck:0,beat:1,voice:1},bars:3,out:4,fadeIn:1.5})}
 /* a boss fight: music until the fight ends */
 function fight(name){const id=MAP[name]||name;if(!SEra[id])return;if(fightOn&&piece)return;fightOn=true;
- startPiece(id,{ins:{pad:0,beat:0,era:1,pluck:1,voice:2},fight:true,fadeIn:2})}
+ startPiece(id,{ins:{pad:0,beat:0,era:1,pluck:2,voice:4},boss:true,fadeIn:1.2})}
 function stop(sec=3){fightOn=false;fadeOutPiece(sec)}
 /* the void at the end of time: one slow phrase */
-function voidSting(){lastEra=null;startPiece('end',{ins:{pad:0,era:0,pluck:1},bars:4,out:6,fadeIn:3})}
+function voidSting(){if(fightOn)return;lastEra=null;startPiece('end',{ins:{pad:0,era:0,pluck:1},bars:4,out:6,fadeIn:3})}
 function setPref(k,v){P[k]=v;save();if(!ctx)return;const t=ctx.currentTime;
  if(k==='on'){master.gain.setTargetAtTime(v?.9:0,t,.08);if(v)unlock();else stop(.3)}
  if(k==='music')musicVol.gain.setTargetAtTime(v,t,.05);
@@ -248,5 +275,5 @@ function setPref(k,v){P[k]=v;save();if(!ctx)return;const t=ctx.currentTime;
 /* background tabs throttle timers, so pause sound there */
 document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend().catch(()=>{});else ctx.resume().catch(()=>{})});
 
-window.AL_SND={fx,era,fight,voidSting,stop,resetEra:()=>{lastEra=null},unlock,prefs:P,setPref,get on(){return P.on},get playing(){return piece?piece.id+(piece.fight?" fight":""):null},get state(){return ctx?ctx.state:"none"}};
+window.AL_SND={fx,era,fight,voidSting,stop,resetEra:()=>{lastEra=null},unlock,prefs:P,setPref,get on(){return P.on},get playing(){return piece?piece.id+(piece.boss?" boss":""):null},get state(){return ctx?ctx.state:"none"}};
 })();
