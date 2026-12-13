@@ -30,7 +30,7 @@ setInterval(()=>{if(Math.random()<.55)flicker()},220);
 function lines(el,rows){el.innerHTML='';for(const [t,cls] of rows){const d=document.createElement('div');d.className='lv '+(cls||'');setLive(d,t||' ');el.appendChild(d)}}
 function labels(endName,red){
   lines($('#itl'),[[`WORLD ${String(world.seed%10000).padStart(4,'0')}`,'b'],['AGE 4.5 BILLION YEARS'],[`PEOPLE ${world.people} BILLION`],[`CITIES LIT ${world.cities.toLocaleString('en')}`,'cities']]);
-  lines($('#itr'),[['THE LAST NIGHT','b'],[`SEA ${Math.round((1-world.land)*100)}%`],[`MOONS ${world.moons}`],[world.ring?'RINGED':'NO RINGS'],[' '],['HOW IT ENDS','b'],[endName||'UNKNOWN',red?'red':'']]);
+  lines($('#itr'),[['THE LAST NIGHT','b'],[`SEA ${Math.round((1-world.land)*100)}%`],[`MOONS ${world.moons}`],[world.ring?'RINGED':'NO RINGS'],[' '],['HOW IT ENDS','b q'],[endName||'UNKNOWN',red?'red':'']]);
 }
 /* the city count ticks down now and then: lights are already going out */
 setInterval(()=>{if(!on||phase!=='idle'||!world)return;world.cities-=1+Math.floor(Math.random()*3);const el=$('#itl .cities');if(el){setLive(el,`CITIES LIT ${world.cities.toLocaleString('en')}`)}},2600);
@@ -166,7 +166,7 @@ function runEnd(t,u){
     if(u<3){scene(t,o,Math.max(0,(u-1.2)/1.6));return}
     if(!parts.length){planet(t,o);snap(false)}
     const v=u-3;
-    for(const p of parts){const a=v-p.h*1.2;p.vx=Math.sin(p.h*30)*.2;p.vy=.5+p.h;if(a<0){P(p.ox,p.oy,p.c,'d');continue}const yy=p.oy+a*a*9;if(yy>H)continue;P(p.ox+Math.sin(p.h*30)*a,yy,'.',a<.6?'g':'d')}
+    /* no sunlight: the dark side spreads until the planet is just darkness (Anu: no powdering) */for(const p of parts){p.vx=0;p.vy=0;const a=v-p.h*1.1;if(a<0){P(p.ox,p.oy,p.c,'d');continue}if(a<.3)P(p.ox,p.oy,'.','d')}
     return}
   /* it comes apart along a pattern this world was born with */
   if(!parts.length){scene(t);snap(true);for(const p of parts)p.td=.2+pattern(p)*2.6}
@@ -245,9 +245,10 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function start(e){
   if(phase!=='idle'||resumeOffer)return;
   mode=e??world.end;phase='leaving';
+  if(window.AL_SND){AL_SND.fx('destroy',{bang:.9});setTimeout(()=>{if(on&&!ENDONLY)AL_SND.voidSting()},5000)} // sound: js/26-sound.js
   labels(ENDS[mode],true);decode($('#itr .red'),500);
   ['#ititle','#isub','#ipress','#itl'].forEach(s=>scatter($(s)));
-  $$('#itr .lv:not(.red)').forEach(el=>scatter(el,300));
+  $$('#itr .lv:not(.red):not(.q)').forEach(el=>scatter(el,300));
   $('#ipress').style.animation='none';
   await wait(RM?0:350);
   if(RM){phase='rem';clear();scene(0);snap(true);toRemains();remT=3;textGo=false;return}
@@ -390,6 +391,7 @@ function endLabels(){const a=ATLAS[ATLAS.length-1];const LN=LADN();const f=endin
   $('#ibl').classList.add('on')}
 async function go(){const my=flow;const w=WAYS[sel];if(!w||w.lock)return;$('#imenu').classList.remove('on');$('#ibl').classList.remove('on');
   ['#chooser','#iui'].forEach(q=>{$(q).style.transition='opacity .25s';$(q).style.opacity=0});
+  if(window.AL_SND){AL_SND.stop(1.2);AL_SND.fx('warp',{dur:1.75})}
   warpT=performance.now()/1000;const y=$('#iyear');y.style.transition='opacity .2s';y.style.opacity=1;
   const YS=['2026','1066','3,000 BC','10,000 BC','1 MILLION YEARS AGO','66 MILLION YEARS AGO','3.8 BILLION YEARS AGO'];
   for(let i=0;i<YS.length;i++){if(my!==flow)return;y.innerHTML=YS[i]+`<small>${esc(w.n)} · going back to the first life</small>`;await wait(RM?0:i<YS.length-1?170:350)}
@@ -401,7 +403,7 @@ function resetMine(){flow++;sel=-1;textGo=true;warpT=0;['#chooser','#iui'].forEa
 IN.addEventListener('click',e=>{if(!on)return;if(ENDONLY){ENDONLY.skip=1;return}const b=e.target.closest('button');
   if(typing){skipNow=true;return}
   if(b){
-    if(b.dataset.w!=null){sel=+b.dataset.w;const pos=[...$('#wrow').children].indexOf(b);const sl=$('#wrow').scrollLeft;document.body.classList.add('picked');renderRow();$('#wrow').scrollLeft=sl;const cc=$('#wrow').children[pos];if(cc)cc.scrollIntoView({behavior:RM?'auto':'smooth',inline:'nearest',block:'nearest'});arrows();renderDetail();return}
+    if(b.dataset.w!=null){sel=+b.dataset.w;const pos=[...$('#wrow').children].indexOf(b);const sl=$('#wrow').scrollLeft;document.body.classList.add('picked');renderRow();$('#wrow').scrollLeft=sl;const cc=$('#wrow').children[pos];if(cc){cc.scrollIntoView({behavior:RM?'auto':'smooth',inline:'nearest',block:'nearest'});cc.focus({preventScroll:true})}arrows();renderDetail();return}
     if(b.id==='igo'){go();return}
     if(b.id==='imenu'){openMenu();return}
     if(b.id==='iseeall'){openReport();return}
@@ -412,7 +414,12 @@ IN.addEventListener('click',e=>{if(!on)return;if(ENDONLY){ENDONLY.skip=1;return}
 addEventListener('keydown',e=>{if(!on||e.metaKey||e.ctrlKey||e.altKey)return;if(ENDONLY){if(e.key===' '||e.key==='Enter'||e.key==='Escape'){ENDONLY.skip=1;e.preventDefault()}return}if(!$('#menu').hidden||!$('#sheet').hidden)return;
   if(typing&&(e.key===' '||e.key==='Enter')){skipNow=true;e.preventDefault();return}
   if(phase==='idle'){if(resumeOffer||e.target.closest('button'))return;e.preventDefault();start();return}
-  if($('#chooser').classList.contains('on')){if(e.key==='ArrowRight'){$('#wrow').scrollBy({left:STEP,behavior:'smooth'});e.preventDefault()}else if(e.key==='ArrowLeft'){$('#wrow').scrollBy({left:-STEP,behavior:'smooth'});e.preventDefault()}}});
+  if($('#chooser').classList.contains('on')){const row=$('#wrow'),cards=[...row.children],a=document.activeElement;
+   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const d=e.key==='ArrowRight'?1:-1;let i=cards.indexOf(a);
+    if(i<0){const R=row.getBoundingClientRect();const vis=cards.filter(c=>{const r=c.getBoundingClientRect();return r.left>=R.left-2&&r.right<=R.right+2});const on=vis.find(c=>c.classList.contains('on'));(on||vis[0]||cards[0]).focus({preventScroll:true});return}
+    const n=cards[i+d];if(n){n.focus({preventScroll:true});n.scrollIntoView({behavior:RM?'auto':'smooth',inline:'nearest',block:'nearest'})}return}
+   if((e.key===' '||e.key==='Enter')&&a&&a.classList&&a.classList.contains('way')&&a.classList.contains('on')){e.preventDefault();$('#igo')?.click();return}
+   if((e.key===' '||e.key==='Enter')&&!(a&&a.closest&&a.closest('button'))){e.preventDefault();if($('#igo'))$('#igo').click();else{const R=row.getBoundingClientRect();const v=cards.find(c=>{const r=c.getBoundingClientRect();return r.left>=R.left-2});v&&v.focus({preventScroll:true})}}}});
 
 /* ---------- shown and hidden by the game ---------- */
 function showIntro(ret,offer){on=true;IN.hidden=false;document.body.classList.add('introOn');returning=!!ret;resumeOffer=offer||null;resetMine();
@@ -431,7 +438,9 @@ async function playWorldEnd(m,head,sub){if(RM)return;ENDONLY={};on=true;IN.hidde
  ENDONLY=null;IN.style.transition='opacity .5s';IN.style.opacity=0;await wait(500);hideIntro();IN.style.opacity='';IN.style.transition='';document.body.classList.remove('endonly')}
 window.playWorldEnd=playWorldEnd;
 /* the game uses the title's decoding letters for the first moment after the warp */
-window.decodeText=(el,text,dur=900)=>{setLive(el,text);el.classList.add('lv');decode(el,dur)};
+window.decodeText=(el,text,dur=900)=>{setLive(el,text);el.classList.add('lv');decode(el,dur);
+ /* always settle into the real words, even if frames were skipped */
+ clearTimeout(el._settle);el._settle=setTimeout(()=>{[...el.children].forEach(s=>{if(s.dataset.c!=null&&s.textContent!==s.dataset.c){s.textContent=s.dataset.c}s.classList.remove('gl')})},dur+250)};
 window.renderStart=ret=>{S=fresh();showIntro(ret??ATLAS.length>0)};
 if(document.fonts)document.fonts.ready.then(()=>{if(on)measure()});
 })();

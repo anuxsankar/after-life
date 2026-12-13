@@ -29,12 +29,13 @@ data/             plain content, no logic. Edit these to add or change content.
   bossart.js      animated 38x16 boss art (BOSSART, baRender, BA_ALIAS)
   history.js      the real history behind each real moment (HIST)
   oracle.js       Oracle visions and prize fights
+  early.js        the early game by way to play: own moments, shuffled pool, special choices, firsts, the world right now
   lore.js         cults, conspiracies, secret truths, 2026 facts, personalities
 js/               game logic, loaded in number order (classic scripts sharing globals)
   01-core 02-events(+prices) 03-state(+save/resume) 04-rules(empty) 05-icons 06-chances 07-art
   08-ui(header, boxes, popovers) 09-screens(moment, roll, result) 10-fate 11-lore 12-luck
   13-oracle(visions) 14-travel(gates) 15-raid(fights, prize fights) 16-jump 17-endings(+End this run)
-  18-hud(timeline) 20-present 21-finale 22-intro(title, end of time, way cards, warp) 24-menu 23-boot
+  18-hud(timeline) 19-ways(early game, special choices, firsts, world right now) 19b-scenes(scene art for the new early moments) 20-present 21-finale 22-intro(title, end of time, way cards, warp) 24-menu 25-keys 26-sound(Web Audio music and effects, no files) 27-sound-hooks(wraps game functions, Menu Sound, S key) 23-boot
 tools/sim.js      headless simulation of many runs (balance check)
 ```
 No build step. It runs as static files (GitHub Pages, or open index.html locally). Scripts are plain `<script src>` tags; top-level `const`/`function` names are shared between files, so load order matters for code that runs at load time.
@@ -54,11 +55,17 @@ No build step. It runs as static files (GitHub Pages, or open index.html locally
 - Real conspiracy topics only lightly and playfully, never endorsed.
 - Short replies; lead with the result.
 
+## v0.21 (Dec 13, 2026): early game by way to play, sound, difficulty
+Released together: playtest fixes (v0.20.2), the difficulty pass (DECISIONS Dec 13), the early game by way to play with firsts, the world right now and new scene art (GAME_RULES 14), and sound (GAME_RULES 15: no background music, era chimes, boss theme, ending music, effects, all made live with Web Audio).
+
 ## v0.20 (Dec 12, 2026): the full redesign
 Built in one go from the Dec 11-12 designs: new title screen and end of time (ported from mocks in the project files: start-page/mock-v3, end-of-time/mock-v13), way cards and warp, new moment layout with zones and folding side boxes, tap-to-explain everywhere, bosses as gates with Danger ahead, raid rework with stances, prize fights, choices with a price, Because of you, the real history folds, Oracle visions and coin rerolls, future power steps 8-10 decided by your choices, the Menu (How a run works, past runs report, cards, book, settings, End this run), refresh resume.
 Testing: a click-through bot (Playwright) played full runs with every way to play with no console errors; refresh/resume, End this run, finale and report checked; phone checked at iPhone 13 size. Sim baseline in GAME_RULES.md section 13.
 Playtest fixes (Dec 12, same branch): see DECISIONS.md "v0.20 playtest fixes". New pieces: dock + toast() in js/08-ui.js, party board with drag and drop and openParty() in js/15-raid.js, cylinder row cyl() in js/22-intro.js.
 Known gaps: new future bosses swarmbreak/dimming reuse older art via BA_ALIAS; typing personality is light; prize fights untested by the sim.
+
+## v0.20.2 (Dec 13, 2026): playtest feedback
+See DECISIONS.md "Dec 13". New: skipPreview() + armed lethal jumps (js/16-jump.js), tryFight()/equipBack() and a fuller forecastHtml() (js/15-raid.js), dangers() includes the current boss (js/08-ui.js), window.kbMark() (js/25-keys.js).
 
 ## Earlier state (Dec 9, 2026; playtest fixes Dec 10 above)
 - Version 0.18 (restructured). Last tuning: stats start at 5, strong stat 7, boss health lowered (see GAME_RULES.md 8).
