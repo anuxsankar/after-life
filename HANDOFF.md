@@ -29,12 +29,13 @@ data/             plain content, no logic. Edit these to add or change content.
   bossart.js      animated 38x16 boss art (BOSSART, baRender, BA_ALIAS)
   history.js      the real history behind each real moment (HIST)
   oracle.js       Oracle visions and prize fights
+  early.js        the early game by way to play: own moments, shuffled pool, special choices, firsts, the world right now
   lore.js         cults, conspiracies, secret truths, 2026 facts, personalities
 js/               game logic, loaded in number order (classic scripts sharing globals)
   01-core 02-events(+prices) 03-state(+save/resume) 04-rules(empty) 05-icons 06-chances 07-art
   08-ui(header, boxes, popovers) 09-screens(moment, roll, result) 10-fate 11-lore 12-luck
   13-oracle(visions) 14-travel(gates) 15-raid(fights, prize fights) 16-jump 17-endings(+End this run)
-  18-hud(timeline) 20-present 21-finale 22-intro(title, end of time, way cards, warp) 24-menu 23-boot
+  18-hud(timeline) 19-ways(early game, special choices, firsts, world right now) 20-present 21-finale 22-intro(title, end of time, way cards, warp) 24-menu 23-boot
 tools/sim.js      headless simulation of many runs (balance check)
 ```
 No build step. It runs as static files (GitHub Pages, or open index.html locally). Scripts are plain `<script src>` tags; top-level `const`/`function` names are shared between files, so load order matters for code that runs at load time.

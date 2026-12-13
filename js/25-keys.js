@@ -1,7 +1,7 @@
 /* ---------- keyboard play: arrow keys move between the actions on screen, Space or Enter does the highlighted one ----------
    Every screen's actions (choices, cards to keep, jump targets, stances, buttons) form one list in reading order.
    After a new screen appears, a keyboard player's highlight lands on its first action, with a short guard so a
-   held or double-tapped Space can't pick something unseen. Letters open the dock: P party, O Oracle, Y 2026, J journey, B book, M menu. */
+   held or double-tapped Space can't pick something unseen. Letters open the dock: W world right now, P party, O Oracle, Y 2026, J journey, B book, M menu. */
 (()=>{let kb=false,guardT=0;
 const ACT='.ch,.tr,[data-stance],.rps,[data-stake],[data-pick],.btn,#frow .fslot,.board .dc';
 const vis=el=>el.offsetParent!==null&&!el.disabled&&el.getAttribute('aria-disabled')!=='true'&&!el.closest('[hidden],.picked');
@@ -19,7 +19,7 @@ addEventListener('keydown',e=>{if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.al
  if((e.key===' '||e.key==='Enter')&&typeof typingNow==='function'&&typingNow)return; // Space skips typing first
  const k=e.key;
  // letters open a tab; the same letter again (or Esc) closes it
- if(/^[a-z]$/i.test(k)&&!$('#oracleov')&&!$('#reward')&&S&&S.strat&&!document.body.classList.contains('introOn')){const kk=k.toLowerCase(),m={p:'party',o:'oracle',y:'world',j:'journey',b:'book'}[kk];const sh=$('#sheet');
+ if(/^[a-z]$/i.test(k)&&!$('#oracleov')&&!$('#reward')&&S&&S.strat&&!document.body.classList.contains('introOn')){const kk=k.toLowerCase(),m={p:'party',o:'oracle',y:'world',j:'journey',b:'book',w:'now'}[kk];const sh=$('#sheet');
   if(kk==='m'){e.preventDefault();if(!$('#menu').hidden)closeMenu();else{if(!sh.hidden)closeSheet();$('#menuBtn')?.click()}return}
   if(m&&document.querySelector(`[data-dock="${m}"]`)){e.preventDefault();if(!$('#menu').hidden)closeMenu();if(!sh.hidden&&sh.dataset.k===m){closeSheet();return}openDock(m);return}}
  const list=acts();if(!list)return;

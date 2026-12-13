@@ -1018,3 +1018,21 @@ body[data-scr="boss"] .zone{overflow:clip}
 .btn.fightgo::after{animation:fgsweep2 2.2s infinite}@keyframes fgsweep2{0%,62%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
 @media(prefers-reduced-motion:reduce){.btn.fightgo,.bomb *,.fgw .drum i{animation:none!important}.bomb .bx{opacity:0}.bomb .bb,.bomb .bf{opacity:1}}
 .bomb{width:28px;height:28px}.bomb svg{width:26px;height:26px}
+/* ---------- the early game by way to play (Dec 13) ---------- */
+.tag.waytag{display:inline-flex;align-items:center;gap:.4em;color:var(--a);border-color:color-mix(in srgb,var(--a) 50%,var(--line2))}
+.ch.sigch{border-style:dashed;border-color:color-mix(in srgb,var(--a) 55%,var(--line))}
+.ch .fx .sig,.ch .fx .pr{display:flex;align-items:baseline;gap:.4em;flex-wrap:wrap}
+.ch .fx .sig{color:var(--a)}.ch .fx .sig span{color:var(--ink)}.ch .fx .sig .ic,.ch .fx .pr .ic{align-self:center}
+.ch .fx .pr{color:var(--dim)}
+.wnow p{margin:0 0 6px}
+.wnow .wnum{list-style:none;margin:6px 0 14px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.wnow .wnum li{border:1px solid var(--line2);border-radius:5px;padding:8px 10px;display:flex;flex-direction:column;gap:3px}
+.wnow .wnum span{font:11px var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
+.wnow .wnum b{font-weight:600;color:var(--ink)}.wnow .wnum small{color:var(--dim);font:11px var(--mono)}
+.wnow .wtrk{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:10px}
+.wnow .wtrk li{display:grid;grid-template-columns:18px 1fr;gap:8px;align-items:start}
+.wnow .wtrk .ic{width:14px;height:14px;margin-top:3px;color:var(--a)}
+.wnow .wtrk span{display:block;color:var(--ink)}.wnow .wtrk small{display:block;color:var(--dim);font:11px var(--mono);margin-top:2px}
+.wnow .wtrk .ftag{display:inline-block;font:10px var(--mono);padding:1px 5px;border:1px solid var(--a);color:var(--a);border-radius:3px;margin-left:4px}
+.wnow .wtrk .ftag.red{border-color:#ff8a7a;color:#ff8a7a}
+.wnow .wq{margin:6px 0 12px;padding-left:18px}.wnow .wq li{margin:0 0 4px}

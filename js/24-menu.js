@@ -11,7 +11,7 @@ function howHtml(){const b=bestEver();const LN=ladderNames();return `<ol class="
  <li><pre> [#]</pre><span><b>Collect a card at each stop.</b> When a moment could end humanity, you pick up to three cards to fight it.</span></li>
  <li><pre>  0</pre><span><b>Keep your five things above zero.</b> If one reaches zero, humanity ends and the run is over.</span></li></ol>
  <div class="mladder">${LADDER.map((l,i)=>`<i class="${i<b?'best':''}" title="${i+1}. ${esc(LN[i])}"></i>`).join('')}</div><div class="ladfoot"><span>First life</span><span>The galaxy</span></div>
- <p class="small">Your score is how many of these 10 steps humanity reaches.${b?` Your best is ${b}: ${esc(LN[b-1])}.`:''}</p><p class="small" style="margin-top:8px">Keys: arrow keys move between actions, Space or Enter does the highlighted one, 1 to 4 pick a choice. P party, O Oracle, Y 2026, J journey, B book, M menu, Esc closes.</p>`}
+ <p class="small">Your score is how many of these 10 steps humanity reaches.${b?` Your best is ${b}: ${esc(LN[b-1])}.`:''}</p><p class="small" style="margin-top:8px">Keys: arrow keys move between actions, Space or Enter does the highlighted one, 1 to 4 pick a choice. W the world right now, P party, O Oracle, Y 2026, J journey, B book, M menu, Esc closes.</p>`}
 function openMenu(){closePop();confirmEnd=false;renderMenu();menuEl.classList.toggle('fromR',!document.body.classList.contains('introOn'));menuEl.hidden=false;setTimeout(()=>menuPane.querySelector('button')?.focus(),20)}
 function closeMenu(){menuEl.hidden=true}
 function renderMenu(){const run=inRun();const o=lvlOpen();const LN=ladderNames();const last=ATLAS[ATLAS.length-1];

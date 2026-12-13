@@ -30,7 +30,7 @@ Where each rule lives in code is shown in brackets, e.g. [js/06-chances.js].
 | Builder | Tech, Wealth, Reach, People, Peace | Tech 7 | Inventions and discoveries +10%; each that works adds +1 Tech. Wars −5%. |
 | Peacekeeper | Peace, Unity, Trust, Fairness, Life | Peace 7 | When a choice goes wrong, each stat loses at most 1. |
 | Gardener | Life, Health, People, Peace, Wisdom | Life 7 | Every disaster hits 1 softer. Starts with 10 less energy. |
-| Greedy | Wealth, Tech, Fairness, Peace, Reach | Wealth 7 | Each win: +1 Wealth, and a third of the time −1 Fairness. Can pay 1 Wealth for +15% on one choice. |
+| Greedy | Wealth, Tech, Fairness, Peace, Reach | Wealth 7 | Each win: +1 Wealth, and one time in four −1 Fairness. Can pay 1 Wealth for +15% on one choice. |
 | Kind | Fairness, Trust, Unity, Health, Tech | Fairness 7 | Once per run, a stat about to hit 0 is saved at 1. |
 | Gambler (unlocks at Industry) | Life, Peace, Tech, Wealth, Reach | none | +1 to the biggest effect of each win. Goes wrong twice as often. |
 | Watcher (unlocks at the present) | Life, Peace, Tech, Wisdom, Reach | all start at 4, Wisdom 6 | Sees one extra jump option. +20 energy. |
@@ -151,3 +151,21 @@ Old v0.20 baseline (700 runs each, before the sim fix): careful player 7.5 avera
 ### Villagers and energy warnings
 - An empty place in your party is filled by villagers (attack 3, health 5). They want paying: 1 People (or Health, or the nearest stat you track) per band, 1 more per band that falls, at most 3 a fight.
 - Energy warnings: low when you have less than stopping at most moments needs (about 60% of the moments ahead × 3); almost out at 9 or less. Running out ends the run, like a stat at 0.
+
+## 14. The early game by way to play [data/early.js, js/19-ways.js]
+
+- **Your way's own moments**: each way has 3 moments of its own, from first life to the first farms (21 in all, real events: e.g. Builder's first stone tools, Greedy's obsidian swap, Kind's toothless elder at Dmanisi, Gardener's first flowers, Peacekeeper's first known war, Watcher's Lebombo bone, Gambler's crossing to Australia). Other ways never see them. The jump list always offers your next one, jumping to it costs 1 + skipped moments (instead of 3 +), and skipping one costs nothing.
+- **A shuffled start**: each run deals 4 of 6 early-life moments (Oxygen, Snowball Earth, Great Dying, Fish with legs, The seas lose their breath, First mammals) and 2 of 4 first-humans moments (Walking upright, Leaving Africa, Wooden spears, Painting the cave walls). First life, Animals everywhere, The asteroid, First fire and Toba always happen.
+- **Special choice** (one per way): the third choice of each own moment, and an extra choice at about one in three shared moments (not disasters, fights, moments that could end humanity, cults or finals). Shown with a dashed border and the way's star.
+  - Builder, **Invest**: pay now (usually Wealth −1); it pays more (e.g. Wealth +2, Tech +1, People +1) when you reach the next age.
+  - Greedy, **Take now, pay later**: a gain now (e.g. Wealth +2, Tech +1); the bill (Wealth −2) when you reach the next age.
+  - Kind, **Protect**: shields your weakest stat (at the moment it works) from its next loss.
+  - Gardener, **Prepare**: the next disaster that hits you (met, skipped, or a lost fight's toll) does no harm.
+  - Peacekeeper, **Settle it**: two small gains; it can’t go wrong.
+  - Watcher, **Look ahead**: +5 energy, and +15% on every choice at your next stop.
+  - Gambler, **Double or nothing**: the best choice here with its gains doubled (max +2 each), 10% less likely; no middle result.
+  - Payouts and bills show under "While you were away". A bill can take a stat to 0.
+- **Firsts**: five tracks (Getting around, Healing, Learning, Weapons, Food), each a list of real firsts with the year they happened (walking upright to the Moon; caring for the sick to vaccines in a year...). Your timeline follows our history, but a choice marked "Also: X moves ahead" pushes that track one step ahead when it works (at most 2), and sets it one step behind when it goes wrong (at most 1). Being ahead gives +5% per step on related moments (behind: −5%). A toast shows each new first as it arrives; the scene shows how people get around (walkers, rafts, canoes, carts, horses, ships, trains, cars, planes, rockets).
+- **The world right now** (dock: World, key W; also in the year's details): people alive, average lifespan, biggest town, other numbers for the age, what people eat, what they do all day, the five firsts, and odd but true habits. People alive shifts 8% per point of People away from 5, lifespan 1.5 years per point of Health (or the nearest stat you track); differences show "ours: ...". Choices that changed history add their own habits (e.g. dinosaurs survived).
+- Greedy's Fairness drain: one win in four (was one in three).
+- Sim (2,800 runs, careful player): average 6.70 (6.52 before). Builder 6.00, Peacekeeper 6.96, Gardener 8.08, Greedy 6.12 (5.93), Kind 6.31, Gambler 7.23, Watcher 6.18 (5.42).

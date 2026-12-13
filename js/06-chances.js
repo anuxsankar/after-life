@@ -1,10 +1,10 @@
 /* After Life: chances, costs, the ladder and how stats change */
 
 /* ---------- time ---------- */
-const cost=(a,b)=>{if(!S||!S.cur)return 3;return 3+avail().filter(e=>e.y>a&&e.y<b&&!S.done.includes(e.id)&&!S.skip.includes(e.id)).reduce((n,e)=>n+(e.w==='small'?1:2),0)};
+const cost=(a,b)=>{if(!S||!S.cur)return 3;return (avail().some(e=>e.way&&e.y===b)?1:3)+avail().filter(e=>e.y>a&&e.y<b&&!S.done.includes(e.id)&&!S.skip.includes(e.id)).reduce((n,e)=>n+(e.way?0:e.w==='small'?1:2),0)};
 const span=(a,b)=>{const d=Math.abs(b-a);return d>=1e9?(+(d/1e9).toFixed(1))+' billion years':d>=1e6?(+(d/1e6).toFixed(d>=1e7?0:1))+' million years':d>=1e4?Math.round(d/1000).toLocaleString('en-US')+' thousand years':Math.round(d).toLocaleString('en-US')+' years'};
 function fmtY(y){if(y<=-10000){const a=-y;if(a>=1e9)return(+(a/1e9).toFixed(1))+' billion years ago';if(a>=1e6)return(+(a/1e6).toFixed(a>=1e7?0:1))+' million years ago';return a.toLocaleString('en-US')+' years ago'}if(y<0)return(-y).toLocaleString('en-US')+' BCE';if(y<1000)return Math.round(y)+' CE';if(y>=1e9)return(+(y/1e9).toFixed(1))+' billion years from now';if(y>=1e6)return(+(y/1e6).toFixed(1))+' million years from now';if(y>=10000)return 'Year '+Math.round(y).toLocaleString('en-US');return Math.round(y)+' CE'}
-const avail=()=>EV.filter(e=>(!e.br||e.br===S.branch)&&(!e.req||e.req(S)));
+const avail=()=>EV.filter(e=>(!e.br||e.br===S.branch)&&(!e.req||e.req(S))&&(!e.way||e.way===S.strat)&&(!e.pool||!S.deal||S.deal.includes(e.id)));
 const curY=()=>S&&S.cur?byId[S.cur].y:-4e9;
 
 /* ---------- the survival ladder ---------- */
@@ -29,7 +29,8 @@ function calc(e,c){const parts=[['Starting chance',c.c]];
  if(heatLvl())parts.push(['The timeline pushing back',-5*heatLvl()]);
  CULTS.forEach(cu=>{if(S.fp.includes(cu.fp)&&cu.up.includes(e.sub))parts.push(['You backed the '+cu.n,15])});
  if(S.streak>=(gifts().includes('united')?1:2))parts.push(['Bad luck lately',10]);
- const W=clamp(Math.round(parts.reduce((a,b)=>a+b[1],0)/5),1,19);const Bf=Math.min(20-W,Math.max(1,Math.round((20-W)/(S.strat==='gambler'?2:4))));
+ if(typeof wayParts==='function')wayParts(e,c,parts);
+ const W=clamp(Math.round(parts.reduce((a,b)=>a+b[1],0)/5),1,19);let Bf=Math.min(20-W,Math.max(1,Math.round((20-W)/(S.strat==='gambler'?2:4))));if(c.sig==='settle')Bf=0;else if(c.sig==='don')Bf=20-W;
  return{p:W*5,parts,bf:Bf*5,W,Bf}}
 function skipChance(e){let p=e.skip.b;[...new Set(e.skip.use.map(mapStat).filter(Boolean))].forEach(k=>p+=statMod(k));return clamp(p,5,97)}
 

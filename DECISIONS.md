@@ -151,3 +151,9 @@ Anu's direction: make consequences clear before the player commits. Keep the vis
 - Anu asked for a difficulty tuning pass. Targets proposed on a decision card (careful player: ~85% reach Industry, ~55% reach 2026, ~12% the galaxy; won fights last 3 to 5 rounds and usually cost a card). Built to the recommended curve while Anu decides.
 - The sim left out reward cards, pushback, used-up charms, the arrival change and the frozen score on running out of energy. Fixed; the real game was easier than reported (careful 7.5, galaxy 24%).
 - Boss health × 2.1 -> × 2.4, boss hits × 1.0 -> × 1.2 (DMGMUL, new). Per boss: Arkhipov 33->30, Petrov 26->29, last day 30->34, leaving Earth 40->46, swarm 42->46, boil 38->35, dimming 40->37, mirror 44->48, seen 42->40. Result: careful 6.5 (Industry 80%, 2026 50%, galaxy 13%), random 4.4. See GAME_RULES 13.
+
+## Dec 13, 2026: the early game differs by way to play
+- Anu: every run starts with the same choices whatever the way, and the start is where most players drop off. Proposal (3 parts) approved as "all three": own moments per way, a shuffled early pool, one special choice per way.
+- Anu added: glimpses of early advancements across the ages (getting around, healing, learning, weapons...) -> "firsts", five tracks of real firsts your choices can push ahead of our history; how people get around also moves across the scene.
+- Anu added: as a player you can't tell what the world is like at any time (how many people, what they eat, what they do, quirks) -> "The world right now" window (dock: World, key W).
+- Claude's calls: own moments cost 1 to reach and nothing to skip (they are extra, and energy ran short in the sim); 4 of 6 early-life moments dealt per run (3 made the game too easy); Greedy's Fairness drain 1 in 4 wins (was 1 in 3) because Greedy was weakest; Watcher's own moments give Life and Peace (what kills Watchers).
