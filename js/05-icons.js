@@ -31,6 +31,10 @@ storm:["..###..",".#####.","#######","...##..","..##...",".####..","...#..."],
 clock:["..###..",".#...#.","#..#..#","#..##.#","#.....#",".#...#.","..###.."]};
 const icCache={};
 function I(n,cls=''){n=String(n).toLowerCase();const k=n+'|'+cls;if(icCache[k])return icCache[k];const b=IC[n];if(!b)return '';let r='';b.forEach((row,y)=>[...row].forEach((c,x)=>{if(c==='#')r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}));return icCache[k]=`<svg class="ic ${cls}" viewBox="0 0 7 7" aria-hidden="true">${r}</svg>`}
+/* an icon centred by its visible shape (half box centre, half weight centre), for icons shown big on their own */
+function Ic(n){const b=IC[String(n).toLowerCase()];if(!b)return '';const P=[];let r='';b.forEach((row,y)=>[...row].forEach((c,x)=>{if(c==='#'){P.push([x,y]);r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}}));
+ const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);const bc=a=>(Math.min(...a)+Math.max(...a)+1)/2,mc=a=>a.reduce((s,v)=>s+v+.5,0)/a.length;const cx=(bc(xs)+mc(xs))/2,cy=(bc(ys)+mc(ys))/2,h=4.5;
+ return `<svg class="ic" viewBox="${(cx-h).toFixed(2)} ${(cy-h).toFixed(2)} ${2*h} ${2*h}" aria-hidden="true">${r}</svg>`}
 /* a stat name with its icon, the only way stat names are shown in the interface */
 const SI=k=>`<span class="si">${I(k)}${SN[k]}</span>`;
 
