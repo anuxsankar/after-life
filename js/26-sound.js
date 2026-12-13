@@ -103,7 +103,7 @@ const stepDur=()=>60/piece.E.bpm/4;
 function startPiece(id,o={}){
  if(!ready())return;
  fadeOutPiece(1.2);
- piece=newPiece(id);piece.fight=!!o.fight;if(o.boss){piece.boss=true;piece.E=Object.assign({},piece.E,{bpm:72})}if(o.ending){piece.ending=o.ending;piece.E=Object.assign({},piece.E,{bpm:o.ending==='bad'?68:78})}const t=ctx.currentTime,bar=stepDur()*16;piece.nextT=t+.08;
+ piece=newPiece(id);piece.fight=!!o.fight;if(o.boss){piece.boss=true;piece.E=Object.assign({},piece.E,{bpm:62})}if(o.ending){piece.ending=o.ending;piece.E=Object.assign({},piece.E,{bpm:o.ending==='bad'?68:78})}const t=ctx.currentTime,bar=stepDur()*16;piece.nextT=t+.08;
  delayIn._d.delayTime.setValueAtTime(stepDur()*3,t);
  piece.bus.gain.setValueAtTime(.0001,t);piece.bus.gain.exponentialRampToValueAtTime(1,t+(o.fadeIn||3));
  LAYERS.forEach(l=>{const g=piece.L[l.id].gain,at=t+(o.ins?o.ins[l.id]??99:l.in)*bar;g.setValueAtTime(0,t);g.setValueAtTime(0,at);g.linearRampToValueAtTime(l.v*(o.boss&&l.id==='era'?.4:1),at+bar*.6)});
@@ -126,7 +126,7 @@ function doStep(s,t){
  try{
   if(i===0)padChord(t,ch,sd*16);
   if(!quiet){
-   drums(i,t,sd,bar);
+   bassLine(i,t,ch.root,p.E.groove,p.L.pad); // bass carries the rhythm; no drums (Anu, Dec 13)
    const pi=p.pat.pluck[s%64];if(pi>=0&&r()<p.E.pluck)waterPluck(t,SCALE[pi]+(p.id==='end'?-12:0),.22,p.L.pluck);
    const vc=p.pat.voice[s%64];if(vc&&r()<Math.max(.3,p.E.pluck)){voiceNote(t,vc.m,sd*.9,.3,p.L.voice,vc.v);if(vc.st)voiceNote(t+sd/2,vc.m,sd*.4,.22,p.L.voice,vc.v)}
    eraTouch(i,t,sd,ch);
@@ -151,10 +151,10 @@ function bossStep(s,t){
  if(i===0){const len=sd*64+3;[38,39,44].forEach((m,k)=>{const o=osc('sawtooth',mtof(m),t);o.detune.value=(k-1)*6;const lp=filt('lowpass',300,8),lfo=osc('sine',.07+k*.03,t),lg=gain(260);lfo.connect(lg);lg.connect(lp.frequency);const g=gain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+3);g.gain.setValueAtTime(.12,t+len-3);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(lp);lp.connect(g);out(g,D,.4);play(o,t,len);play(lfo,t,len)});
   // a slow metallic growl (FM) under it
   const c=osc('sine',mtof(38),t),m=osc('sine',mtof(38)*1.41,t),mi=gain(0),g=gain();mi.gain.setValueAtTime(10,t);mi.gain.linearRampToValueAtTime(140,t+len*.5);mi.gain.linearRampToValueAtTime(10,t+len);m.connect(mi);mi.connect(c.frequency);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+4);g.gain.setValueAtTime(.2,t+len-3);g.gain.exponentialRampToValueAtTime(.0001,t+len);c.connect(g);out(g,D,.3);play(c,t,len);play(m,t,len)}
- // the looping pulse: two notes a step, a 7-beat pattern grouped 3+2+2, filter opening across the cycle
- for(let h=0;h<2;h++){const k=(s*2+h)%14,tt=t+h*sd/2,acc=ACC.includes(k),m=38+PULSE[k]+(i>=48&&k%7===4?12:0),o=osc('sawtooth',mtof(m),tt),o2=osc('square',mtof(m)*1.004,tt),lp=filt('lowpass',300,11),g=gain(),cut=280+i/64*1500;
-  lp.frequency.setValueAtTime(cut*(acc?2.4:1.5),tt);lp.frequency.exponentialRampToValueAtTime(cut*.6,tt+.12);env(g,tt,.003,acc?.2:.11,.16);o.connect(lp);o2.connect(lp);lp.connect(g);out(g,B,.25);play(o,tt,.2);play(o2,tt,.2);
-  if(acc){click(tt,k%7===0?2600:3400,.12,B,.006);if(k===0||k===7){const sb=osc('sine',mtof(26),tt),sg=gain();env(sg,tt,.005,.5,.35);sb.connect(sg);sg.connect(B);play(sb,tt,.4)}}}
+ // the looping pulse (calmer since Anu found it too fast and tense): one note a step, a 7-beat pattern grouped 3+2+2, filter opening across the cycle
+ for(let h=0;h<1;h++){const k=s%14,tt=t+h*sd/2,acc=ACC.includes(k),m=38+PULSE[k]+(i>=48&&k%7===4?12:0),o=osc('sawtooth',mtof(m),tt),o2=osc('square',mtof(m)*1.004,tt),lp=filt('lowpass',300,6),g=gain(),cut=260+i/64*700;
+  lp.frequency.setValueAtTime(cut*(acc?2.4:1.5),tt);lp.frequency.exponentialRampToValueAtTime(cut*.6,tt+.12);env(g,tt,.006,acc?.13:.07,.28);o.connect(lp);o2.connect(lp);lp.connect(g);out(g,B,.25);play(o,tt,.32);play(o2,tt,.32);
+  if(acc){click(tt,k%7===0?2600:3400,.12,B,.006);if(k===0||k===7){const sb=osc('sine',mtof(26),tt),sg=gain();env(sg,tt,.01,.3,.4);sb.connect(sg);sg.connect(B);play(sb,tt,.4)}}}
  // impacts at uneven times, far away
  if(BOSS_HITS.includes(i)){const o=osc('sine',58,t),g=gain();o.frequency.exponentialRampToValueAtTime(27,t+1.4);env(g,t,.01,.85,1.8);o.connect(g);out(g,B,.7);play(o,t,2);
   const n=noise(t,1.2),lp=filt('lowpass',400,.5),g2=gain();env(g2,t,.01,.3,1.1);n.connect(lp);lp.connect(g2);out(g2,B,.8);
@@ -180,12 +180,16 @@ function musicBox(t,m,v,dest){const f=mtof(m);[[1,1],[3,.18],[4.2,.06]].forEach(
 function endStep(s,t){
  const p=piece,i=s%16,bar=Math.floor(s/16)%4,kind=p.ending,set=ECH[kind==='bad'?'bad':'good'],c=set[bar],sd=stepDur(),r=p.r,len=sd*16;
  if(i===0){c.c.forEach(m=>{[['sine',1,.06],['triangle',1,.025]].forEach(([ty,q,a])=>{const o=osc(ty,mtof(m-12),t),g=gain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(a,t+.8);g.gain.setValueAtTime(a,t+len-.3);g.gain.exponentialRampToValueAtTime(.0001,t+len+1);o.connect(g);out(g,p.L.pad,.5);play(o,t,len+1.1)})})}
- if(i===0||i===8){const o=osc('sine',mtof(c.root),t),g=gain();env(g,t,.02,.3,sd*7);o.connect(g);g.connect(p.L.pad);play(o,t,sd*8)}
+ bassLine(i,t,c.root,kind==='bad'?'half':'ending',p.L.pad);
  if(!p.melody){p.melody=[];for(let k=0;k<32;k++)p.melody.push(k%2&&r()<.45?-1:Math.floor(r()*4)+(r()<.3?4:0))}
  if(i%2===0){const k=(Math.floor(s/2))%16+(bar%2)*16,n=p.melody[k%32];if(n>=0){const m=c.c[n%4]+(n>=4?12:0)+(kind==='bad'?0:12);musicBox(t,m,kind==='bad'?.1:.12,p.L.pluck)}}
  if(kind==='best'){if(r()<.12)twinkle(t,p.L.era,.06)}
  else if(r()<.5)click(t+r()*sd,3000+r()*4000,.04,p.L.era,.003);
 }
+/* the bass carries the rhythm instead of drums: a warm, round, plucked bass with its own pattern per era */
+const BASSPAT={lofi:{0:0,3:0,6:7,10:12,14:7},tribal:{0:0,3:7,6:0,8:0,11:7,14:12},trip:{0:0,3:0,7:7,10:12,12:10},drive:{0:0,2:12,4:0,6:12,8:0,10:12,12:7,14:12},boom:{0:0,7:7,8:0,11:12},half:{0:0,11:7},end:{0:0},ending:{0:0,6:7,8:0,11:12,14:7}};
+function bassNote(t,m,v,dest,len=.45){const f=mtof(m),o=osc('triangle',f,t),s2=osc('sine',f/2,t),lp=filt('lowpass',900,3),g=gain();lp.frequency.setValueAtTime(1100,t);lp.frequency.exponentialRampToValueAtTime(180,t+.2);env(g,t,.006,v,len);o.connect(lp);lp.connect(g);const sg=gain(.6);s2.connect(sg);sg.connect(g);g.connect(dest);play(o,t,len+.05);play(s2,t,len+.05)}
+function bassLine(i,t,root,style,dest){const P=BASSPAT[style]||BASSPAT.lofi;if(P[i]==null)return;bassNote(t,root+12+P[i],i===0?.5:.38,dest)}
 function drums(i,t,sd,bar){
  const p=piece,G=GROOVES[p.E.groove],B=p.L.beat,d=p.E.beat,r=p.r,sw=i%2?sd*G.sw:0,tt=t+sw;
  if(G.k.includes(i)&&r()<.7+d*.3)kick(t,.85,B);
@@ -207,7 +211,7 @@ function padChord(t,ch,len){
  const Pd=piece.L.pad,end=piece.id==='end';
  ch.pad.forEach((m,k)=>{[-7,7].forEach(dc=>{const o=osc('sawtooth',mtof(m),t);o.detune.value=dc;const fo=formant(o,k%2?'o':'u'),lp=filt('lowpass',480,.5);o.connect(lp);const g=gain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,t+1.1);g.gain.setValueAtTime(.07,t+len-.2);g.gain.exponentialRampToValueAtTime(.0001,t+len+1.4);fo.connect(g);lp.connect(g);out(g,Pd,.6);play(o,t,len+1.5)})});
  const n=noise(t,len+1),b=filt('bandpass',1300,1.2),g=gain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.05,t+len*.5);g.gain.exponentialRampToValueAtTime(.0001,t+len+1);n.connect(b);b.connect(g);out(g,Pd,.5);
- const bo=osc('sine',mtof(ch.root),t),bt=osc('triangle',mtof(ch.root),t),blp=filt('lowpass',190,.8),bg=gain(),bm=gain(.5);bt.connect(blp);blp.connect(bm);bm.connect(bg);bo.connect(bg);env(bg,t,.12,end?.55:.4,len*.95);bg.connect(Pd);play(bo,t,len+.1);play(bt,t,len+.1);
+ const bo=osc('sine',mtof(ch.root),t),bt=osc('triangle',mtof(ch.root),t),blp=filt('lowpass',190,.8),bg=gain(),bm=gain(.5);bt.connect(blp);blp.connect(bm);bm.connect(bg);bo.connect(bg);env(bg,t,.12,end?.55:.18,len*.95);bg.connect(Pd);play(bo,t,len+.1);play(bt,t,len+.1);
 }
 function eraTouch(i,t,sd,ch){
  const E=piece.L.era,r=piece.r;
