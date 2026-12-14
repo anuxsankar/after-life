@@ -3,7 +3,7 @@
    No background music (Anu, Dec 13: "music is unnecessary"). Music only marks moments:
    - a short era chime (~8 s) when you arrive in a new era: pad, the era's own sound and a bar of its drums, then gone;
    - a boss theme of its own during boss fights (from facing the boss until the fight ends): alien and ominous, no drum loop;
-   - a short sting in the void at the end of time;
+   - a faint tease of the boss theme on the opening 'world has ended' screen;
    - light looping music on the ending screens (major for good endings, minor for humanity ending).
    Music dips under every sound effect. Sound is on by default; music never starts loud.
    Public: window.AL_SND = {fx(name,o), era(eraName), fight(eraName), stop(), unlock(), prefs, setPref(k,v)}.
@@ -105,7 +105,7 @@ function startPiece(id,o={}){
  fadeOutPiece(1.2);
  piece=newPiece(id);piece.fight=!!o.fight;if(o.boss){piece.boss=true;piece.E=Object.assign({},piece.E,{bpm:62})}if(o.ending){piece.ending=o.ending;piece.E=Object.assign({},piece.E,{bpm:o.ending==='bad'?68:78})}const t=ctx.currentTime,bar=stepDur()*16;piece.nextT=t+.08;
  delayIn._d.delayTime.setValueAtTime(stepDur()*3,t);
- piece.bus.gain.setValueAtTime(.0001,t);piece.bus.gain.exponentialRampToValueAtTime(1,t+(o.fadeIn||3));
+ piece.bus.gain.setValueAtTime(.0001,t);piece.bus.gain.exponentialRampToValueAtTime(o.level||1,t+(o.fadeIn||3));
  LAYERS.forEach(l=>{const g=piece.L[l.id].gain,at=t+(o.ins?o.ins[l.id]??99:l.in)*bar;g.setValueAtTime(0,t);g.setValueAtTime(0,at);g.linearRampToValueAtTime(l.v*(o.boss&&l.id==='era'?.4:1),at+bar*.6)});
  if(!timer)timer=setInterval(sched,25);
  clearTimeout(endT);endT=null;
@@ -239,7 +239,6 @@ const FX={
   const o=osc('sine',62,b),olp=filt('lowpass',150,.7),g=gain();o.frequency.exponentialRampToValueAtTime(24,b+2.4);env(g,b,.04,1,2.8);o.connect(olp);olp.connect(g);out(g,sfx,.25);play(o,b,3);
   const n=noise(b,5),lp=filt('lowpass',320,.6),g2=gain();lp.frequency.setValueAtTime(320,b);lp.frequency.exponentialRampToValueAtTime(70,b+4.5);env(g2,b,.08,.75,4.6);n.connect(lp);lp.connect(g2);out(g2,sfx,.45);
   for(let k=0;k<10;k++){const tt=b+.4+Math.random()**1.5*3,f=50+Math.random()*40,oo=osc('sine',f,tt),gg=gain(),fl=filt('lowpass',200,.5);oo.frequency.exponentialRampToValueAtTime(f*.6,tt+.3);env(gg,tt,.01,.12+Math.random()*.15,.4);oo.connect(fl);fl.connect(gg);gg.connect(sfx);play(oo,tt,.5)}
-  for(let k=0;k<9;k++)twinkle(b+3.2+k*.3+Math.random()*.2,sfx,.06);
  },
  warp(t){const L=this.dur??1.4;
   const n=noise(t,L+.2),b=filt('bandpass',200,4),g=gain();b.frequency.setValueAtTime(200,t);b.frequency.exponentialRampToValueAtTime(7000,t+L*.93);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.6,t+L*.9);g.gain.exponentialRampToValueAtTime(.0001,t+L*1.04);n.connect(b);b.connect(g);out(g,sfx,.3);
@@ -297,7 +296,10 @@ function fight(name){const id=MAP[name]||name;if(!SEra[id])return;if(fightOn&&pi
 /* an ending screen: 'good', 'best' or 'bad'; loops until the player leaves */
 function ending(kind){fightOn=false;startPiece('end',{ending:kind,ins:{pad:0,pluck:1,era:1},fadeIn:4})}
 function stop(sec=3){fightOn=false;fadeOutPiece(sec)}
-/* the void at the end of time: one slow phrase */
+/* the world has ended (opening screen): a faint tease of the boss theme, not wonder (Anu, Dec 14).
+   Plays under the story and the choice of how to play; the warp stops it. */
+function bossTease(){if(fightOn)return;lastEra=null;startPiece('end',{boss:true,ins:{pad:0,beat:1,voice:2,pluck:3},level:.4,fadeIn:6})}
+/* (old) the void at the end of time: one slow phrase */
 function voidSting(){if(fightOn)return;lastEra=null;startPiece('end',{ins:{pad:0,era:0,pluck:1},bars:4,out:6,fadeIn:3})}
 function setPref(k,v){P[k]=v;save();if(!ctx)return;const t=ctx.currentTime;
  if(k==='on'){master.gain.setTargetAtTime(v?.9:0,t,.08);if(v)unlock();else stop(.3)}
@@ -309,5 +311,5 @@ function setPref(k,v){P[k]=v;save();if(!ctx)return;const t=ctx.currentTime;
 /* background tabs throttle timers, so pause sound there */
 document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend().catch(()=>{});else ctx.resume().catch(()=>{})});
 
-window.AL_SND={fx,era,fight,ending,voidSting,stop,resetEra:()=>{lastEra=null},unlock,prefs:P,setPref,get on(){return P.on},get playing(){return piece?piece.id+(piece.boss?" boss":piece.ending?" ending-"+piece.ending:""):null},get state(){return ctx?ctx.state:"none"}};
+window.AL_SND={fx,era,fight,ending,voidSting,bossTease,stop,resetEra:()=>{lastEra=null},unlock,prefs:P,setPref,get on(){return P.on},get playing(){return piece?piece.id+(piece.boss?" boss":piece.ending?" ending-"+piece.ending:""):null},get state(){return ctx?ctx.state:"none"}};
 })();
