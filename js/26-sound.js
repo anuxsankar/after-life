@@ -283,6 +283,11 @@ const FX={
   const th=osc('sine',78,land),tg=gain();th.frequency.exponentialRampToValueAtTime(34,land+.35);env(tg,land,.004,.6,.5);th.connect(tg);out(tg,sfx,.3);play(th,land,.6);
   // ripples spreading out in the new time, low and watery
   [50,57,55,62].forEach((m,k)=>waterPluck(land+.08+k*.14,m,.13-k*.02,sfx,false));
+  // wonder (Anu, Dec 14): a breathy choir that opens as you pass through, and glassy notes drifting down into the new time.
+  // Soft and mid-range, never a bright high bell on top.
+  [57,61,64,69].forEach((m,k)=>voiceNote(t+.25+k*.05,m,P+1.4,.05,sfx,'a',1,.5));
+  [81,76,74,69,64].forEach((m,k)=>bell(land+.12+k*.17,mtof(m),.05-k*.006,1.6,sfx,1));
+  const sh=noise(land,1.6),shb=filt('bandpass',2400,6),shg=gain();shb.frequency.setValueAtTime(3200,land);shb.frequency.exponentialRampToValueAtTime(1400,land+1.5);shg.gain.setValueAtTime(.0001,land);shg.gain.exponentialRampToValueAtTime(.05,land+.3);shg.gain.exponentialRampToValueAtTime(.0001,land+1.6);sh.connect(shb);shb.connect(shg);out(shg,sfx,1);
  },
  dice(t){ // o.ticks: seconds of each face change; o.land: when it lands
   (this.ticks||[]).forEach(d=>{click(t+d,1500+Math.random()*2200,.4,sfx,.01);blip(t+d,700+Math.random()*300,500,.03,.06,'sine')});
@@ -312,7 +317,7 @@ const FX={
  decode(t){for(let k=0;k<14;k++){const tt=t+k*.03;blip(tt,1500+Math.random()*2800,1500+Math.random()*2800,.02,.018,'square')}}
 };
 /* how long the music stays dipped under each effect (seconds); 0 = no dip */
-const HOLD={destroy:6,warp:3.6,oracle:3.4,dice:1.2,coin:1.2,rare:1.4,rps:1.3,wrong:1.2,worked:.9,hitFate:.7,hitYou:.4,glitch:.8,jump:1.2,click:0,decode:0,statUp:0,statDown:0,energy:0,card:.3,heal:.3,flat:.4};
+const HOLD={destroy:6,warp:3.6,oracle:3.4,dice:1.2,coin:1.2,rare:1.4,rps:1.3,wrong:1.2,worked:.9,hitFate:.7,hitYou:.4,glitch:.8,jump:2,click:0,decode:0,statUp:0,statDown:0,energy:0,card:.3,heal:.3,flat:.4};
 
 function fx(name,o={}){
  if(!ready()||!FX[name])return;
