@@ -120,7 +120,7 @@ const EV=[
   t:'Two people walk on the Moon while hundreds of millions watch. On the way home, astronauts photograph the whole Earth hanging in the dark.',
   why:'The first step off Earth. Reach decides how far humanity can go later.',
   ch:[{t:'Keep going: Mars by 1990',c:35,use:['tech','reach'],fx:{reach:2,tech:1},bf:{fair:-1}},{t:'Put the photo of Earth everywhere',c:60,use:['peace'],fx:{life:1,peace:1}}]},
- {id:'petrov',y:1983,era:'Cold War and after',sc:'radar',w:'filter',sub:'Conflict',n:'Petrov’s night',skip:{b:70,use:['peace']},clue:'Five missiles is a strange way to start a war.',
+ {id:'petrov',y:1983,era:'Cold War and after',sc:'radar',w:'calamity',loss:{peace:-1,trust:-1},sub:'Conflict',n:'Petrov’s night',skip:{b:70,use:['peace']},clue:'Five missiles is a strange way to start a war.',
   death:'He reports it. The answer goes out. The world ends in 1983.',
   t:'A screen near Moscow shows five American missiles coming. The officer on duty has minutes. The rules say report it.',
   why:'Could end humanity: a nuclear war here ends everything.',
