@@ -160,7 +160,9 @@ Anu's direction: make consequences clear before the player commits. Keep the vis
 
 ## Dec 13-14, 2026: sound
 - All sound is made by code in the browser (Web Audio), no audio files. Reference: "marine electronica" (Oxis): glitchy, watery, breathy.
-- Anu: no background music; music only marks moments: a short era chime on reaching a new era, a boss theme during fights, light looping music on ending screens (major for good endings, minor when humanity ends). No drums in gameplay music; the bass carries the rhythm. No doomsday-clock heartbeat (annoying).
+- Anu: no background music; music only marks moments: a short era chime on reaching a new era, a boss theme during fights, light looping music on ending screens (major for good endings; when humanity ends, the same slow sad piece as the opening). No drums in gameplay music; the bass carries the rhythm. No doomsday-clock heartbeat (annoying).
 - Boss theme: alien and ominous, no drum loop, but a looping 7-beat pulse (without it, "a graveyard"); slowed and softened because fights aren't that tense.
-- Opening "world has ended" screen (Dec 14): a faint tease of the boss theme instead of sparkly, hopeful music; the Earth's destruction is silence in orbit then a muffled low bang, with no sparkles after it.
+- Opening "world has ended" screen (Dec 14, Anu): sad, not wonder, and no chimes. A slow minor piece: soft breathy chords, low bass, a lonely voice sighing, the boss pulse far below. (A faint boss-theme tease came first; Anu found it still had chimes.)
+- Time warp (Dec 14, Anu: "too surface level, not a journey"): deep and low now; a sub swell, a rumbling tunnel and passing whooshes that speed up, a low chord rising, then a soft voice chord and a muffled boom on arrival. No bright bell.
+- Opening: the Earth's destruction is silence in orbit then a muffled low bang, with no sparkles after it.
 - Phones: the breaking Earth no longer splits apart when the screen resizes mid-destruction (address bar or rotation); the intro measures again once the remains have cleared.
