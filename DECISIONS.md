@@ -152,6 +152,12 @@ Anu's direction: make consequences clear before the player commits. Keep the vis
 - The sim left out reward cards, pushback, used-up charms, the arrival change and the frozen score on running out of energy. Fixed; the real game was easier than reported (careful 7.5, galaxy 24%).
 - Boss health × 2.1 -> × 2.4, boss hits × 1.0 -> × 1.2 (DMGMUL, new). Per boss: Arkhipov 33->30, Petrov 26->29, last day 30->34, leaving Earth 40->46, swarm 42->46, boil 38->35, dimming 40->37, mirror 44->48, seen 42->40. Result: careful 6.5 (Industry 80%, 2026 50%, galaxy 13%), random 4.4. See GAME_RULES 13.
 
+## Dec 14, 2026: a richer end screen
+- Anu reached step 10 and the end screen felt thin: "I need to feel rewarded". Asked for art of the world at that time, key moments, population and other data.
+- Built (js/21b-epilogue.js, css/ending.css): 3 animated postcards of the world per future (click or dots to change, auto-advance every 7 s); "The world, in the year X" numbers (people alive, worlds, sun's light caught, Kardashev type, and one or two per future); "What life is like" lines (plus one for your strongest stat); final stats as bars; key moments with their years; a journey strip from first life to the end with a dot per moment; "Your run in numbers".
+- Claude's calls: the far-future numbers are invented but steady, worked out from People, Life, the swarm and the run's own path, so each run reads a little differently. Death screens get the numbers, stats, key moments and journey.
+- Anu added: if humanity ends but the planet survives, show how the planet carried on without us and how it ended. Death screens now get "After us" postcards (cities overgrown, Earth without us, the sun swallowing Earth) and an "After us" timeline from the year humanity ended to the sun becoming a red giant (about 7.6 billion years from now), with the first line matching how humanity ended.
+
 ## Dec 13, 2026: the early game differs by way to play
 - Anu: every run starts with the same choices whatever the way, and the start is where most players drop off. Proposal (3 parts) approved as "all three": own moments per way, a shuffled early pool, one special choice per way.
 - Anu added: glimpses of early advancements across the ages (getting around, healing, learning, weapons...) -> "firsts", five tracks of real firsts your choices can push ahead of our history; how people get around also moves across the scene.
