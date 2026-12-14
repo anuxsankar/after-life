@@ -3,7 +3,7 @@
    No background music (Anu, Dec 13: "music is unnecessary"). Music only marks moments:
    - a short era chime (~8 s) when you arrive in a new era: pad, the era's own sound and a bar of its drums, then gone;
    - a boss theme of its own during boss fights (from facing the boss until the fight ends): alien and ominous, no drum loop;
-   - a short sting in the void at the end of time;
+   - a slow, sad piece on the opening 'world has ended' screen and when humanity ends (no chimes), with the boss pulse far beneath;
    - light looping music on the ending screens (major for good endings, minor for humanity ending).
    Music dips under every sound effect. Sound is on by default; music never starts loud.
    Public: window.AL_SND = {fx(name,o), era(eraName), fight(eraName), stop(), unlock(), prefs, setPref(k,v)}.
@@ -103,9 +103,9 @@ const stepDur=()=>60/piece.E.bpm/4;
 function startPiece(id,o={}){
  if(!ready())return;
  fadeOutPiece(1.2);
- piece=newPiece(id);piece.fight=!!o.fight;if(o.boss){piece.boss=true;piece.E=Object.assign({},piece.E,{bpm:62})}if(o.ending){piece.ending=o.ending;piece.E=Object.assign({},piece.E,{bpm:o.ending==='bad'?68:78})}const t=ctx.currentTime,bar=stepDur()*16;piece.nextT=t+.08;
+ piece=newPiece(id);piece.fight=!!o.fight;if(o.boss){piece.boss=true;piece.E=Object.assign({},piece.E,{bpm:62})}if(o.sad){piece.sad=true;piece.E=Object.assign({},piece.E,{bpm:56})}if(o.ending){piece.ending=o.ending;piece.E=Object.assign({},piece.E,{bpm:o.ending==='bad'?68:78})}const t=ctx.currentTime,bar=stepDur()*16;piece.nextT=t+.08;
  delayIn._d.delayTime.setValueAtTime(stepDur()*3,t);
- piece.bus.gain.setValueAtTime(.0001,t);piece.bus.gain.exponentialRampToValueAtTime(1,t+(o.fadeIn||3));
+ piece.bus.gain.setValueAtTime(.0001,t);piece.bus.gain.exponentialRampToValueAtTime(o.level||1,t+(o.fadeIn||3));
  LAYERS.forEach(l=>{const g=piece.L[l.id].gain,at=t+(o.ins?o.ins[l.id]??99:l.in)*bar;g.setValueAtTime(0,t);g.setValueAtTime(0,at);g.linearRampToValueAtTime(l.v*(o.boss&&l.id==='era'?.4:1),at+bar*.6)});
  if(!timer)timer=setInterval(sched,25);
  clearTimeout(endT);endT=null;
@@ -120,7 +120,7 @@ function fadeOutPiece(sec=4){
 }
 function sched(){if(!piece||!ctx){clearInterval(timer);timer=null;return}while(piece.nextT<ctx.currentTime+.12){doStep(piece.step,piece.nextT);piece.nextT+=stepDur();piece.step++}}
 function doStep(s,t){
- if(piece.boss||piece.ending){curVerb=verbMus;try{piece.boss?bossStep(s,t):endStep(s,t)}finally{curVerb=verbFx}return}
+ if(piece.boss||piece.ending||piece.sad){curVerb=verbMus;try{piece.sad?sadStep(s,t):piece.boss?bossStep(s,t):endStep(s,t)}finally{curVerb=verbFx}return}
  const p=piece,i=s%16,bar=Math.floor(s/16)%4,ch=CHORDS[bar],sd=stepDur(),quiet=t<wrongUntil,r=p.r;
  curVerb=verbMus;
  try{
@@ -177,6 +177,18 @@ function bossStep(s,t){
 const ECH={good:[{root:38,c:[62,66,69,73]},{root:35,c:[62,66,69,71]},{root:31,c:[62,66,67,71]},{root:33,c:[61,64,66,69]}],
  bad:[{root:38,c:[62,65,69,72]},{root:34,c:[62,65,69,70]},{root:41,c:[60,64,65,69]},{root:33,c:[60,64,67,69]}]};
 function musicBox(t,m,v,dest){const f=mtof(m);[[1,1],[3,.18],[4.2,.06]].forEach(([q,a])=>{const o=osc('sine',f*q,t),g=gain();env(g,t,.003,v*a,.9/q);o.connect(g);out(g,dest,.45);play(o,t,1)})}
+/* the world has ended (opening screen) and humanity's end: sad, slow, no chimes or bells (Anu, Dec 14).
+   A breathy minor pad, a deep soft bass, one lonely voice sighing downwards, and far under it the boss pulse, faintly. */
+const SAD=[{root:38,c:[50,53,57,62]},{root:34,c:[50,53,58,62]},{root:31,c:[50,55,58,62]},{root:33,c:[49,52,57,64]}];
+const SIGH=[[69,67],[65,64],[62,64],[61,62]];
+function sadStep(s,t){
+ const p=piece,i=s%16,bar=Math.floor(s/16)%4,c=SAD[bar],sd=stepDur(),len=sd*16;
+ if(i===0){c.c.forEach((m,k)=>[-6,6].forEach(dc=>{const o=osc('sawtooth',mtof(m),t);o.detune.value=dc;const fo=formant(o,k%2?'o':'u'),lp=filt('lowpass',420,.5),g=gain();o.connect(lp);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.06,t+1.6);g.gain.setValueAtTime(.06,t+len-.3);g.gain.exponentialRampToValueAtTime(.0001,t+len+1.8);fo.connect(g);lp.connect(g);out(g,p.L.pad,.7);play(o,t,len+1.9)}));
+  const b=osc('sine',mtof(c.root),t),bg=gain();g2(bg,t,len);b.connect(bg);bg.connect(p.L.pad);play(b,t,len+.5)}
+ if(bar%2===0&&(i===4||i===14)){const pr=SIGH[(Math.floor(s/32))%4],m=i===4?pr[0]:pr[1];voiceNote(t,m,sd*(i===4?9:14),.1,p.L.voice,'u',.9,.6)}
+ if(i%2===0){const k=(s/2)%14,acc=ACC.includes(k),o=osc('sawtooth',mtof(38+PULSE[k]-12),t),lp=filt('lowpass',240,4),g=gain();env(g,t,.01,acc?.05:.025,.3);o.connect(lp);lp.connect(g);g.connect(p.L.beat);play(o,t,.35)}
+}
+function g2(g,t,len){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.6);g.gain.setValueAtTime(.35,t+len-.2);g.gain.exponentialRampToValueAtTime(.0001,t+len+.4)}
 function endStep(s,t){
  const p=piece,i=s%16,bar=Math.floor(s/16)%4,kind=p.ending,set=ECH[kind==='bad'?'bad':'good'],c=set[bar],sd=stepDur(),r=p.r,len=sd*16;
  if(i===0){c.c.forEach(m=>{[['sine',1,.06],['triangle',1,.025]].forEach(([ty,q,a])=>{const o=osc(ty,mtof(m-12),t),g=gain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(a,t+.8);g.gain.setValueAtTime(a,t+len-.3);g.gain.exponentialRampToValueAtTime(.0001,t+len+1);o.connect(g);out(g,p.L.pad,.5);play(o,t,len+1.1)})})}
@@ -239,16 +251,43 @@ const FX={
   const o=osc('sine',62,b),olp=filt('lowpass',150,.7),g=gain();o.frequency.exponentialRampToValueAtTime(24,b+2.4);env(g,b,.04,1,2.8);o.connect(olp);olp.connect(g);out(g,sfx,.25);play(o,b,3);
   const n=noise(b,5),lp=filt('lowpass',320,.6),g2=gain();lp.frequency.setValueAtTime(320,b);lp.frequency.exponentialRampToValueAtTime(70,b+4.5);env(g2,b,.08,.75,4.6);n.connect(lp);lp.connect(g2);out(g2,sfx,.45);
   for(let k=0;k<10;k++){const tt=b+.4+Math.random()**1.5*3,f=50+Math.random()*40,oo=osc('sine',f,tt),gg=gain(),fl=filt('lowpass',200,.5);oo.frequency.exponentialRampToValueAtTime(f*.6,tt+.3);env(gg,tt,.01,.12+Math.random()*.15,.4);oo.connect(fl);fl.connect(gg);gg.connect(sfx);play(oo,tt,.5)}
-  for(let k=0;k<9;k++)twinkle(b+3.2+k*.3+Math.random()*.2,sfx,.06);
  },
- warp(t){const L=this.dur??1.4;
-  const n=noise(t,L+.2),b=filt('bandpass',200,4),g=gain();b.frequency.setValueAtTime(200,t);b.frequency.exponentialRampToValueAtTime(7000,t+L*.93);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.6,t+L*.9);g.gain.exponentialRampToValueAtTime(.0001,t+L*1.04);n.connect(b);b.connect(g);out(g,sfx,.3);
-  [-10,0,10].forEach(dc=>{const o=osc('sawtooth',70,t);o.detune.value=dc;o.frequency.exponentialRampToValueAtTime(1400,t+L*.93);const lp=filt('lowpass',900,1),og=gain();og.gain.setValueAtTime(.0001,t);og.gain.exponentialRampToValueAtTime(.1,t+L*.86);og.gain.exponentialRampToValueAtTime(.0001,t+L*1.02);o.connect(lp);lp.connect(og);og.connect(sfx);play(o,t,L+.1)});
-  bell(t+L,mtof(86),.3,2.2,sfx,1);bell(t+L,mtof(93),.15,2.2,sfx,1);
+ warp(t){ // a deep journey back through time (Anu, Dec 14: the old one was too surface-level and too high)
+  const L=this.dur??1.4,end=t+L,tail=2.4;
+  // a sub that rises and swells, felt more than heard
+  const sb=osc('sine',30,t),sg=gain();sb.frequency.exponentialRampToValueAtTime(72,end);sb.frequency.exponentialRampToValueAtTime(40,end+tail);sg.gain.setValueAtTime(.0001,t);sg.gain.exponentialRampToValueAtTime(.55,end-.1);sg.gain.exponentialRampToValueAtTime(.0001,end+tail);sb.connect(sg);sg.connect(sfx);play(sb,t,L+tail);
+  // the tunnel: rushing air through a resonance that slowly climbs, still low
+  const n=noise(t,L+tail),dl=ctx.createDelay(.05),fb=gain(.72),bp=filt('bandpass',500,.7),tg=gain();dl.delayTime.setValueAtTime(.014,t);dl.delayTime.exponentialRampToValueAtTime(.0045,end);dl.delayTime.exponentialRampToValueAtTime(.009,end+tail);
+  n.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(bp);bp.connect(tg);tg.gain.setValueAtTime(.0001,t);tg.gain.exponentialRampToValueAtTime(.32,end-.15);tg.gain.exponentialRampToValueAtTime(.0001,end+tail*.8);out(tg,sfx,.5);
+  const rl=filt('lowpass',120,.5),rg=gain();rl.frequency.setValueAtTime(120,t);rl.frequency.exponentialRampToValueAtTime(420,end);rl.frequency.exponentialRampToValueAtTime(90,end+tail);rg.gain.setValueAtTime(.0001,t);rg.gain.exponentialRampToValueAtTime(.5,end-.1);rg.gain.exponentialRampToValueAtTime(.0001,end+tail);n.connect(rl);rl.connect(rg);rg.connect(sfx);
+  // ages rushing past, left and right, closer and closer together
+  [.2,.55,.85,1.1,1.3,1.45,1.56].forEach((f,k)=>{const tt=t+f*L/1.6,w=noise(tt,.6),wb=filt('bandpass',350,1.5),wg=gain();wb.frequency.setValueAtTime(350,tt);wb.frequency.exponentialRampToValueAtTime(1100,tt+.18);wb.frequency.exponentialRampToValueAtTime(300,tt+.45);
+   wg.gain.setValueAtTime(.0001,tt);wg.gain.exponentialRampToValueAtTime(.18+k*.03,tt+.18);wg.gain.exponentialRampToValueAtTime(.0001,tt+.5);w.connect(wb);wb.connect(wg);
+   if(ctx.createStereoPanner){const pn=ctx.createStereoPanner(),sd=k%2?1:-1;pn.pan.setValueAtTime(-.9*sd,tt);pn.pan.linearRampToValueAtTime(.9*sd,tt+.5);wg.connect(pn);out(pn,sfx,.3)}else out(wg,sfx,.3)});
+  // a low chord that pulls upward, then settles on arrival
+  [38,45,50].forEach((m,k)=>{const o=osc('sawtooth',mtof(m-5),t);o.detune.value=(k-1)*8;o.frequency.exponentialRampToValueAtTime(mtof(m),end);const lp=filt('lowpass',180,1),g=gain();lp.frequency.setValueAtTime(180,t);lp.frequency.exponentialRampToValueAtTime(700,end);lp.frequency.exponentialRampToValueAtTime(260,end+tail);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,end);g.gain.exponentialRampToValueAtTime(.0001,end+tail);o.connect(lp);lp.connect(g);out(g,sfx,.5);play(o,t,L+tail)});
+  // arrival: a soft, deep breath of a chord instead of a bright bell
+  [50,57,62].forEach((m,k)=>voiceNote(end+k*.06,m,1.8,.08,sfx,'o',.9,.25));
+  const ob=osc('sine',55,end),obg=gain(),obl=filt('lowpass',160,.7);ob.frequency.exponentialRampToValueAtTime(32,end+1.2);env(obg,end,.03,.5,1.4);ob.connect(obl);obl.connect(obg);out(obg,sfx,.4);play(ob,end,1.6);
  },
- jump(t){ // pay energy and skip through time
-  blip(t,1000,280,.28,.22,'sine');
-  const n=noise(t,.8),b=filt('bandpass',300,3),g=gain();b.frequency.setValueAtTime(300,t);b.frequency.exponentialRampToValueAtTime(4000,t+.6);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.55);g.gain.exponentialRampToValueAtTime(.0001,t+.75);n.connect(b);b.connect(g);out(g,sfx,.4);
+ jump(t){ // skipping ahead in time (Anu, Dec 14: wanted its own sound): a low pull that bends down, a deep step through, ripples after
+  const P=.7,land=t+P;
+  // a reversed swell of low air that cuts off as you step through
+  const n=noise(t,P+.05),lp=filt('lowpass',180,1.2),ng=gain();lp.frequency.setValueAtTime(180,t);lp.frequency.exponentialRampToValueAtTime(950,land);ng.gain.setValueAtTime(.0001,t);ng.gain.exponentialRampToValueAtTime(.32,land-.02);ng.gain.linearRampToValueAtTime(.0001,land+.03);n.connect(lp);lp.connect(ng);out(ng,sfx,.25);
+  // time slowing: a low tone that sags like a tape winding down
+  [0,7].forEach((d,k)=>{const o=osc('triangle',mtof(45+d),t);o.detune.value=k?6:-6;o.frequency.exponentialRampToValueAtTime(mtof(33+d),land);const f=filt('lowpass',500,2),g=gain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,land-.1);g.gain.exponentialRampToValueAtTime(.0001,land+.05);o.connect(f);f.connect(g);out(g,sfx,.3);play(o,t,P+.2)});
+  // one pass of air from side to side
+  const w=noise(t+.2,.6),wb=filt('bandpass',300,1.4),wg=gain();wb.frequency.setValueAtTime(300,t+.2);wb.frequency.exponentialRampToValueAtTime(800,t+.55);wg.gain.setValueAtTime(.0001,t+.2);wg.gain.exponentialRampToValueAtTime(.14,t+.5);wg.gain.exponentialRampToValueAtTime(.0001,t+.75);w.connect(wb);wb.connect(wg);
+  if(ctx.createStereoPanner){const pn=ctx.createStereoPanner();pn.pan.setValueAtTime(-.8,t+.2);pn.pan.linearRampToValueAtTime(.8,t+.75);wg.connect(pn);out(pn,sfx,.2)}else out(wg,sfx,.2);
+  // the step through: a deep, soft thud
+  const th=osc('sine',78,land),tg=gain();th.frequency.exponentialRampToValueAtTime(34,land+.35);env(tg,land,.004,.6,.5);th.connect(tg);out(tg,sfx,.3);play(th,land,.6);
+  // ripples spreading out in the new time, low and watery
+  [50,57,55,62].forEach((m,k)=>waterPluck(land+.08+k*.14,m,.13-k*.02,sfx,false));
+  // wonder (Anu, Dec 14): a breathy choir that opens as you pass through, and glassy notes drifting down into the new time.
+  // Soft and mid-range, never a bright high bell on top.
+  [57,61,64,69].forEach((m,k)=>voiceNote(t+.25+k*.05,m,P+1.4,.05,sfx,'a',1,.5));
+  [81,76,74,69,64].forEach((m,k)=>bell(land+.12+k*.17,mtof(m),.05-k*.006,1.6,sfx,1));
+  const sh=noise(land,1.6),shb=filt('bandpass',2400,6),shg=gain();shb.frequency.setValueAtTime(3200,land);shb.frequency.exponentialRampToValueAtTime(1400,land+1.5);shg.gain.setValueAtTime(.0001,land);shg.gain.exponentialRampToValueAtTime(.05,land+.3);shg.gain.exponentialRampToValueAtTime(.0001,land+1.6);sh.connect(shb);shb.connect(shg);out(shg,sfx,1);
  },
  dice(t){ // o.ticks: seconds of each face change; o.land: when it lands
   (this.ticks||[]).forEach(d=>{click(t+d,1500+Math.random()*2200,.4,sfx,.01);blip(t+d,700+Math.random()*300,500,.03,.06,'sine')});
@@ -280,7 +319,7 @@ const FX={
  decode(t){for(let k=0;k<14;k++){const tt=t+k*.03;blip(tt,1500+Math.random()*2800,1500+Math.random()*2800,.02,.018,'square')}}
 };
 /* how long the music stays dipped under each effect (seconds); 0 = no dip */
-const HOLD={destroy:6,warp:2,oracle:3.4,dice:1.2,coin:1.2,rare:1.4,rps:1.3,wrong:1.2,worked:.9,hitFate:.7,hitYou:.4,glitch:.8,jump:.6,click:0,decode:0,statUp:0,statDown:0,energy:0,card:.3,heal:.3,flat:.4};
+const HOLD={destroy:6,warp:3.6,oracle:3.4,dice:1.2,coin:1.2,rare:1.4,rps:1.3,wrong:1.2,worked:.9,hitFate:.7,hitYou:.4,glitch:.8,jump:2,click:0,decode:0,statUp:0,statDown:0,energy:0,card:.3,heal:.3,flat:.4};
 
 function fx(name,o={}){
  if(!ready()||!FX[name])return;
@@ -297,9 +336,13 @@ function era(name){const id=MAP[name]||name;if(!SEra[id]||fightOn||(piece&&piece
 function fight(name){const id=MAP[name]||name;if(!SEra[id])return;if(fightOn&&piece)return;fightOn=true;
  startPiece(id,{ins:{pad:0,beat:0,voice:1,pluck:1,era:2},boss:true,fadeIn:2})}
 /* an ending screen: 'good', 'best' or 'bad'; loops until the player leaves */
-function ending(kind){fightOn=false;startPiece('end',{ending:kind,ins:{pad:0,pluck:1,era:1},fadeIn:4})}
+function ending(kind){fightOn=false;if(kind==='bad')return startPiece('end',{sad:true,ins:{pad:0,voice:1,beat:2},level:.8,fadeIn:4});startPiece('end',{ending:kind,ins:{pad:0,pluck:1,era:1},fadeIn:4})}
 function stop(sec=3){fightOn=false;fadeOutPiece(sec)}
-/* the void at the end of time: one slow phrase */
+/* the world has ended (opening screen): a faint tease of the boss theme, not wonder (Anu, Dec 14).
+   Plays under the story and the choice of how to play; the warp stops it. */
+function bossTease(){sadOpening()} // replaced (Anu, Dec 14): the opening should feel sad
+function sadOpening(){if(fightOn)return;lastEra=null;startPiece('end',{sad:true,ins:{pad:0,voice:1,beat:2},level:.75,fadeIn:5})}
+/* (old) the void at the end of time: one slow phrase */
 function voidSting(){if(fightOn)return;lastEra=null;startPiece('end',{ins:{pad:0,era:0,pluck:1},bars:4,out:6,fadeIn:3})}
 function setPref(k,v){P[k]=v;save();if(!ctx)return;const t=ctx.currentTime;
  if(k==='on'){master.gain.setTargetAtTime(v?.9:0,t,.08);if(v)unlock();else stop(.3)}
@@ -311,5 +354,5 @@ function setPref(k,v){P[k]=v;save();if(!ctx)return;const t=ctx.currentTime;
 /* background tabs throttle timers, so pause sound there */
 document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend().catch(()=>{});else ctx.resume().catch(()=>{})});
 
-window.AL_SND={fx,era,fight,ending,voidSting,stop,resetEra:()=>{lastEra=null},unlock,prefs:P,setPref,get on(){return P.on},get playing(){return piece?piece.id+(piece.boss?" boss":piece.ending?" ending-"+piece.ending:""):null},get state(){return ctx?ctx.state:"none"}};
+window.AL_SND={fx,era,fight,ending,voidSting,bossTease,sadOpening,stop,resetEra:()=>{lastEra=null},unlock,prefs:P,setPref,get on(){return P.on},get playing(){return piece?piece.id+(piece.sad?" sad":piece.boss?" boss":piece.ending?" ending-"+piece.ending:""):null},get state(){return ctx?ctx.state:"none"}};
 })();

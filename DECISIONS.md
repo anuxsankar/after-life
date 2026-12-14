@@ -158,6 +158,15 @@ Anu's direction: make consequences clear before the player commits. Keep the vis
 - Anu added: as a player you can't tell what the world is like at any time (how many people, what they eat, what they do, quirks) -> "The world right now" window (dock: World, key W).
 - Claude's calls: own moments cost 1 to reach and nothing to skip (they are extra, and energy ran short in the sim); 4 of 6 early-life moments dealt per run (3 made the game too easy); Greedy's Fairness drain 1 in 4 wins (was 1 in 3) because Greedy was weakest; Watcher's own moments give Life and Peace (what kills Watchers).
 
+## Dec 13-14, 2026: sound
+- All sound is made by code in the browser (Web Audio), no audio files. Reference: "marine electronica" (Oxis): glitchy, watery, breathy.
+- Anu: no background music; music only marks moments: a short era chime on reaching a new era, a boss theme during fights, light looping music on ending screens (major for good endings; when humanity ends, the same slow sad piece as the opening). No drums in gameplay music; the bass carries the rhythm. No doomsday-clock heartbeat (annoying).
+- Boss theme: alien and ominous, no drum loop, but a looping 7-beat pulse (without it, "a graveyard"); slowed and softened because fights aren't that tense.
+- Opening "world has ended" screen (Dec 14, Anu): sad, not wonder, and no chimes. A slow minor piece: soft breathy chords, low bass, a lonely voice sighing, the boss pulse far below. (A faint boss-theme tease came first; Anu found it still had chimes.)
+- Time warp (Dec 14, Anu: "too surface level, not a journey"): deep and low now; a sub swell, a rumbling tunnel and passing whooshes that speed up, a low chord rising, then a soft voice chord and a muffled boom on arrival. No bright bell.
+- Jumping in time between moments (Dec 14, Anu asked for its own sound): a low pull of air that bends down like time slowing, one pass of air side to side, a deep soft thud as you step through, then low watery ripples. Anu: "missing some wonder", so a soft choir opens as you pass through and glassy notes drift down after landing (mid-range, no bright bell). Different from the opening warp.
+- Opening: the Earth's destruction is silence in orbit then a muffled low bang, with no sparkles after it.
+- Phones: the breaking Earth no longer splits apart when the screen resizes mid-destruction (address bar or rotation); the intro measures again once the remains have cleared.
 ## Dec 14, 2026: playtest notes on fights and cards (v0.22)
 Anu's notes after playing v0.21, built as one batch:
 - Loading placeholders ("skeletons") so the page stops jumping: the moment text takes its full size before it types (grey lines show where words will land); a moment-shaped placeholder fills the screen during a time jump; the dice screen holds space for the result; during a fight round the choice area keeps its size.

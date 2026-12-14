@@ -238,14 +238,14 @@ function loop(now){
     if(u>=SLOW[mode]){if(!slowReal)slowReal=t;const s=t-slowReal;speed=Math.max(.3,1.4*Math.exp(-s*4));if(s>.3){runEnd(t,u);phase='rem';remT=0;toRemains();cv.classList.remove('shake');clear();drawRemains(t,0);draw();return}}
     vt+=dt*speed;runEnd(t,vt-vt0);
   }
-  else if(phase==='rem')drawRemains(t,dt);
+  else if(phase==='rem'){if(measureLater&&remT>=1.6){measureLater=false;measure()}drawRemains(t,dt)}
   draw();if(G)G._drawn=1;
 }
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function start(e){
   if(phase!=='idle'||resumeOffer)return;
   mode=e??world.end;phase='leaving';
-  if(window.AL_SND){AL_SND.fx('destroy',{bang:.9});setTimeout(()=>{if(on&&!ENDONLY)AL_SND.voidSting()},5000)} // sound: js/26-sound.js
+  if(window.AL_SND){AL_SND.fx('destroy',{bang:.9});setTimeout(()=>{if(on&&!ENDONLY)AL_SND.sadOpening()},2600)} // sound: js/26-sound.js
   labels(ENDS[mode],true);decode($('#itr .red'),500);
   ['#ititle','#isub','#ipress','#itl'].forEach(s=>scatter($(s)));
   $$('#itr .lv:not(.red):not(.q)').forEach(el=>scatter(el,300));
@@ -376,7 +376,10 @@ function arrows(){const r=$('#wrow');if(!r)return;$('#iprev').classList.add('on'
 function cyl(){/* flat row (Anu dropped the 3D cylinder, Dec 12): only fade the cards at the edges */const r=$('#wrow');if(!r)return;const mid=r.scrollLeft+r.clientWidth/2,half=r.clientWidth/2;[...r.children].forEach(c=>{const k=Math.abs((c.offsetLeft+c.offsetWidth/2-mid)/half);c.style.removeProperty('--cr');c.style.removeProperty('--cz');const l=c.offsetLeft-r.scrollLeft,vis=Math.max(0,Math.min(l+c.offsetWidth,r.clientWidth)-Math.max(l,0))/c.offsetWidth;c.style.opacity=c.classList.contains('on')||vis>.97?1:.38})}
 $('#iprev').addEventListener('click',()=>$('#wrow').scrollBy({left:-STEP,behavior:'smooth'}));
 $('#inext').addEventListener('click',()=>$('#wrow').scrollBy({left:STEP,behavior:'smooth'}));
-addEventListener('resize',()=>{if(!on)return;measure();if($('#chooser').classList.contains('on'))fit()});$('#wrow').addEventListener('scroll',()=>arrows(),{passive:true});
+/* phones resize while the Earth breaks up (the address bar hides, the screen turns): measuring then would split the
+   planet's pieces between the old and new grids, so wait until the remains have cleared; the canvas just stretches meanwhile */
+let measureLater=false;
+addEventListener('resize',()=>{if(!on)return;if(phase==='leaving'||phase==='end'||(phase==='rem'&&remT<1.6)){measureLater=true;return}measure();if($('#chooser').classList.contains('on'))fit()});$('#wrow').addEventListener('scroll',()=>arrows(),{passive:true});
 $('#wrow').addEventListener('pointermove',e=>{return;const c=e.target.closest('.way');if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;c.style.setProperty('--ry',((x-.5)*16)+'deg');c.style.setProperty('--rx',((.5-y)*12)+'deg');});
 $('#wrow').addEventListener('pointerout',e=>{const c=e.target.closest('.way');if(c&&!c.contains(e.relatedTarget)){c.style.setProperty('--rx','0deg');c.style.setProperty('--ry','0deg')}});
 /* each card keeps its own clock: slow when idle, full speed when hovered or picked */
