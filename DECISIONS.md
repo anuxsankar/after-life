@@ -157,3 +157,10 @@ Anu's direction: make consequences clear before the player commits. Keep the vis
 - Anu added: glimpses of early advancements across the ages (getting around, healing, learning, weapons...) -> "firsts", five tracks of real firsts your choices can push ahead of our history; how people get around also moves across the scene.
 - Anu added: as a player you can't tell what the world is like at any time (how many people, what they eat, what they do, quirks) -> "The world right now" window (dock: World, key W).
 - Claude's calls: own moments cost 1 to reach and nothing to skip (they are extra, and energy ran short in the sim); 4 of 6 early-life moments dealt per run (3 made the game too easy); Greedy's Fairness drain 1 in 4 wins (was 1 in 3) because Greedy was weakest; Watcher's own moments give Life and Peace (what kills Watchers).
+
+## Dec 13-14, 2026: sound
+- All sound is made by code in the browser (Web Audio), no audio files. Reference: "marine electronica" (Oxis): glitchy, watery, breathy.
+- Anu: no background music; music only marks moments: a short era chime on reaching a new era, a boss theme during fights, light looping music on ending screens (major for good endings, minor when humanity ends). No drums in gameplay music; the bass carries the rhythm. No doomsday-clock heartbeat (annoying).
+- Boss theme: alien and ominous, no drum loop, but a looping 7-beat pulse (without it, "a graveyard"); slowed and softened because fights aren't that tense.
+- Opening "world has ended" screen (Dec 14): a faint tease of the boss theme instead of sparkly, hopeful music; the Earth's destruction is silence in orbit then a muffled low bang, with no sparkles after it.
+- Phones: the breaking Earth no longer splits apart when the screen resizes mid-destruction (address bar or rotation); the intro measures again once the remains have cleared.
