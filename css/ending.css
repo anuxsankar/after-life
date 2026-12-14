@@ -53,3 +53,5 @@
 @media(max-width:600px){#ftext .epi-km li{grid-template-columns:1fr;gap:2px}#ftext .epi-stats div{grid-template-columns:72px 1fr 24px}#epiArt{font-size:10px}}
 #ftext .led,#ftext .pers,#ftext .credits{max-width:min(860px,92vw);width:100%}#ftext .led{background:rgba(3,3,3,.7);padding:12px 14px;margin-top:2.2em}#ftext .led h3{letter-spacing:.12em}
 @media(max-width:600px){#ftext .jstrip .tl.mid{display:none}}
+#epiArt .fv{color:#9be07f}#epiArt .fo{color:#ff8a1f}
+#epiArt .fb{color:#6fa8dc}
