@@ -43,7 +43,8 @@ button{font:inherit;color:inherit}
 .bcard .pk{display:flex;justify-content:space-between;padding:6px 10px;font:11px "Departure Mono",monospace;text-transform:uppercase;background:#ff4b3a;color:#070707}
 .bcard .bart{margin:0;padding:14px 0;display:grid;place-items:center;font:20px/1.05 "Departure Mono",monospace;color:#ff8a7a;background:#000}
 .bcard .pn{padding:10px 12px 4px;font:700 19px/1.2 "Departure Mono",monospace}
-.bhp{padding:0 12px 10px;font:12px "Departure Mono",monospace;color:var(--dim)}.bhp b{color:#ff8a7a;font-size:16px}.bbar{display:block;height:8px;background:#2a1512;margin-bottom:6px}.bbar i{display:block;height:100%;background:#ff4b3a;transition:width .4s}
+.bhp{padding:0 12px 10px;font:12px "Departure Mono",monospace;color:var(--dim)}.bhp b{color:#ff8a7a;font-size:16px}.bbar{display:block;height:8px;background:#2a1512;margin-bottom:6px}.bbar{position:relative}.bbar i,.bbar s{position:absolute;left:0;top:0;display:block;height:100%;background:#ff4b3a;transition:width .25s ease-out}.bbar s{background:#ffd2c9;transition:width .5s ease-in .35s}
+#bhpn{display:inline-block}#bhpn.tick{animation:hptick .45s ease-out}@keyframes hptick{0%{transform:scale(1.5);color:#fff}100%{transform:none}}
 .bcard .mv{list-style:none;margin:0;padding:8px 12px;border-top:1px solid #2a2a2a;font-size:13px}.bcard .mv li{padding:4px 0;color:var(--dim)}.bcard .mv li span{display:block;font:10px "Departure Mono",monospace;color:#ff8a7a;text-transform:uppercase}.bcard .mv li b{color:var(--ink);margin-right:5px}
 .bcard .wk{display:grid;gap:6px;padding:10px 12px;border-top:1px solid #2a2a2a;font-size:14px}.bcard .wk small{display:block;font:11px "Departure Mono",monospace;color:var(--dim)}
 .bcard.hit,.plist2.hit{animation:hit .25s}
@@ -1061,3 +1062,48 @@ body[data-scr="boss"] .zone{overflow:clip}
 @keyframes stRise{0%{opacity:0;transform:translateY(0) scale(1)}25%{opacity:1}100%{opacity:0;transform:translateY(-22px) scale(1.6)}}
 @media(prefers-reduced-motion:reduce){[data-stance] .sfx .ic,[data-stance] .sfx .p{animation:none!important}}
 [data-stance="attack"] .sfx .p{width:15px;height:3px}
+/* phone fights (Dec 14): the boss and your three cards stay pinned together at the top, so every hit is in view */
+.mboss{display:none}
+.mboss.hurt,.mboss.lunge,.mboss.shrug,.mboss.bheal,.mboss.hit{position:relative}
+@media(max-width:800px){
+ #bcol{display:none}
+ .fstage{position:sticky;top:0;z-index:20;background:#070707;margin:0 -12px;padding:8px 12px 10px;border-bottom:1px solid #2a2a2a;box-shadow:0 10px 18px -10px #000}
+ .mboss{display:flex;gap:10px;align-items:center;margin-bottom:8px;position:relative}
+   .mboss .mart{margin:0;font:5px/1 "Departure Mono",monospace;color:var(--a);flex:none;width:104px;height:72px;overflow:hidden;display:grid;place-items:center;background:#0d0d0d;border:1px solid #ff4b3a}
+ .mboss .mbi{flex:1;min-width:0}.mboss .mbn{display:block;font:15px "Departure Mono",monospace;color:var(--ink,#e8e6df);margin-bottom:6px}
+ .mboss .bbar{height:10px;margin-bottom:4px}.mboss .mbh{font:12px "Departure Mono",monospace;color:var(--dim)}.mboss .mbh b{color:#ff8a7a;font-size:16px}
+ .mboss.hurt{animation:hurt .4s}.mboss.lunge{animation:lunge .45s cubic-bezier(.2,.8,.2,1)}.mboss.bheal{animation:bheal .7s ease-out}.mboss.shrug{animation:shrug .5s ease-out}
+ .mboss .shld{position:absolute;left:42px;top:50%;transform:translate(-50%,-50%) scale(.5);z-index:6;display:flex;flex-direction:column;align-items:center;pointer-events:none;animation:shld 1.3s ease-out forwards}
+ .mboss .shld pre{margin:0;font:16px/1.05 var(--mono);color:var(--a)}.mboss .shld b,.mboss .shld span{font:12px var(--mono);background:rgba(7,7,7,.85);padding:0 4px}
+ .fstage .frow .pcard .part,.fstage .frow .pcard .pk{display:none}
+ .fstage .frow .pcard.md{height:auto;min-height:0;width:100%;font-size:11px}
+ #stance,#fend,#blog{scroll-margin-top:var(--stageh,250px)}.fstage .frow .pcard .pn{min-height:0;height:auto;padding-bottom:.3em}
+ .fstage .frow .fslot .sl{font-size:10px}.fstage .frow .fslot .sl b{width:16px;height:16px}
+ .fstage .frow .fslot .hpb{height:16px}.fstage .frow .fslot .hpb b{line-height:16px}
+}
+/* skeletons (Dec 14): grey bars hold the space of content that is still coming, so nothing below jumps */
+.skl{display:flex;flex-direction:column;gap:8px;padding:6px 0}.skl i{display:block;height:12px;border-radius:3px;background:linear-gradient(90deg,#161616 0%,#242424 40%,#161616 80%);background-size:300% 100%;animation:skl 1.4s linear infinite}.skl i:nth-child(2){width:86%}.skl i:nth-child(3){width:62%}
+@keyframes skl{from{background-position:100% 0}to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.skl i{animation:none}}
+.stance.playing .nxt span:last-child{color:var(--dim)}
+/* the battle log sits right under your cards at a fixed height, so it never pushes the round choices around */
+.blog.fixed{height:150px;max-height:none;margin-bottom:14px}
+@media(max-width:800px){.blog.fixed{height:132px;font-size:14px}}
+/* card backs (Dec 14): the stat icon sits dead centre inside a card emblem, not a circle */
+.flip .fb2 .bbig{position:absolute;left:50%;top:50%;transform:translate(-50%,-56%);width:108px;height:140px;border:0;border-radius:0;background:none;display:block}
+.flip .fb2 .bbig .bfr{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.flip .fb2 .bbig .bfr path.o{fill:#0b0b0b;stroke:var(--a);stroke-width:2.5;stroke-linejoin:miter}
+.flip .fb2 .bbig .bfr path.i{fill:none;stroke:var(--a);stroke-width:1.2;opacity:.6}
+.flip .fb2 .bbig .bfr path.t{stroke:var(--a);stroke-width:2.5}
+.flip .fb2 .bbig .bfr circle{fill:var(--a)}
+.flip .fb2 .bbig .bic{position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%);color:var(--a);display:block}
+.flip .fb2 .bbig .bic .ic{display:block;width:100%;height:100%}
+.flip .fb2 .bpip{position:absolute;color:var(--a);display:block;line-height:0;padding:4px;background:#0b0b0b;border:1px solid var(--a);border-radius:3px}
+.flip .fb2 .bpip .ic{width:14px;height:14px;display:block}
+.flip .fb2 .bpip.tl{left:8px;top:8px}.flip .fb2 .bpip.br{right:8px;bottom:8px;transform:rotate(180deg)}
+.flip .fb2 span.cbt{position:absolute;left:50%;bottom:14%;transform:translateX(-50%);white-space:nowrap}
+@media(max-width:600px){.flip .fb2 .bbig{width:80px;height:104px}.flip .fb2 .bbig .bic{width:36px;height:36px}}
+#reward .rwsub{margin:-4px 0 10px;text-align:center;color:var(--ink);font-size:16px}#reward .rwsub b{color:var(--a)}
+.story.sk{background:repeating-linear-gradient(180deg,transparent 0 .45em,#151515 .45em 1.15em,transparent 1.15em 1.55em)}
+.skz{display:flex;flex-direction:column;gap:12px}.skz .skl.tg i{width:150px;height:22px}.skz .skl.hh i{width:min(380px,70%);height:30px}
+.skz .skc{border:1px solid var(--line);border-radius:6px;padding:14px 16px;min-height:76px}

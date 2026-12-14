@@ -157,3 +157,17 @@ Anu's direction: make consequences clear before the player commits. Keep the vis
 - Anu added: glimpses of early advancements across the ages (getting around, healing, learning, weapons...) -> "firsts", five tracks of real firsts your choices can push ahead of our history; how people get around also moves across the scene.
 - Anu added: as a player you can't tell what the world is like at any time (how many people, what they eat, what they do, quirks) -> "The world right now" window (dock: World, key W).
 - Claude's calls: own moments cost 1 to reach and nothing to skip (they are extra, and energy ran short in the sim); 4 of 6 early-life moments dealt per run (3 made the game too easy); Greedy's Fairness drain 1 in 4 wins (was 1 in 3) because Greedy was weakest; Watcher's own moments give Life and Peace (what kills Watchers).
+
+## Dec 14, 2026: playtest notes on fights and cards (v0.22)
+Anu's notes after playing v0.21, built as one batch:
+- Loading placeholders ("skeletons") so the page stops jumping: the moment text takes its full size before it types (grey lines show where words will land); a moment-shaped placeholder fills the screen during a time jump; the dice screen holds space for the result; during a fight round the choice area keeps its size.
+- Coin flip sound was too sharp: now a low, muffled spin and a warm two-note clink (js/26-sound.js coin).
+- Card backs: the stat icon now sits exactly in the centre of a card emblem (a tall diamond with notched points and a double line) instead of a circle, with small icons in two corners like a playing card.
+- Danger ahead art now scales to fill the full width of its box (fitArt in js/15-raid.js).
+- See the visions did nothing when the Oracle was opened from the dock. Fixed.
+- Real history repeated the moment text for 23 moments. Rewritten so each fold adds something new (how we know, what happened next, who else was involved). Odd but true lines kept.
+- Card tags "Weak spot ×2" / "Shrugs off ×½" read as the card being weak. Now "▲ Deals 2× damage" / "▼ Deals ½ damage"; boss card says "People cards deal double damage".
+- Fights: the boss's health now drops with each card's hit (a lighter trail shows what was just lost), not all at once at the first hit. The battle log moved right under your cards at a fixed height.
+- Phone fights: the boss (small art, health bar) and your three cards are pinned together at the top of the screen while a fight plays, so every hit is visible.
+- Boss reward: a trophy instead of two "???" cards, headed "You beat X" with "pick 1 of these 2 cards to keep".
+- Open for Anu (decision cards): what losing a world-ending fight should do, and boss spacing / mini-bosses (Petrov comes right after Arkhipov).

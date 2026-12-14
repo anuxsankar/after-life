@@ -254,9 +254,11 @@ const FX={
   (this.ticks||[]).forEach(d=>{click(t+d,1500+Math.random()*2200,.4,sfx,.01);blip(t+d,700+Math.random()*300,500,.03,.06,'sine')});
   const tt=t+(this.land||0);const o=osc('sine',190,tt),g=gain();o.frequency.exponentialRampToValueAtTime(80,tt+.18);env(g,tt,.002,.7,.25);o.connect(g);out(g,sfx,.2);play(o,tt,.3);click(tt,900,.5,sfx,.03);
  },
- coin(t){const L=this.spin??.7;const o1=osc('sine',3100,t),o2=osc('sine',4650,t),am=gain(0),lfo=osc('square',8,t),la=gain(.5);lfo.frequency.exponentialRampToValueAtTime(30,t+L);lfo.connect(la);la.connect(am.gain);
-  const g=gain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.setValueAtTime(.12,t+L*.7);g.gain.exponentialRampToValueAtTime(.0001,t+L);o1.connect(am);o2.connect(am);am.connect(g);out(g,sfx,.3);[o1,o2,lfo].forEach(o=>play(o,t,L+.05));
-  bell(t+L,2600,.22,.5);bell(t+L+.1,2900,.12,.4);bell(t+L+.16,2750,.07,.3)},
+ coin(t){ // softer (Anu, Dec 14: the old one was too sharp): a low, muffled whirr while it spins, then a warm wooden-soft clink
+  const L=this.spin??.7;const lp=filt('lowpass',1600,.7);lp.frequency.setValueAtTime(1600,t);lp.frequency.exponentialRampToValueAtTime(900,t+L);out(lp,sfx,.25);
+  const o1=osc('triangle',620,t),o2=osc('sine',930,t),am=gain(0),lfo=osc('sine',7,t),la=gain(.5);lfo.frequency.exponentialRampToValueAtTime(22,t+L);lfo.connect(la);la.connect(am.gain);
+  const g=gain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.06,t+.05);g.gain.setValueAtTime(.06,t+L*.7);g.gain.exponentialRampToValueAtTime(.0001,t+L);o1.connect(am);o2.connect(am);am.connect(g);g.connect(lp);[o1,o2,lfo].forEach(o=>play(o,t,L+.05));
+  [[0,880,.09],[.09,1046,.05]].forEach(([d,f,v])=>{const tt=t+L+d;const o=osc('sine',f,tt),o3=osc('sine',f*2.01,tt),gg=gain(),g3=gain();env(gg,tt,.006,v,.45);env(g3,tt,.004,v*.18,.18);o.connect(gg);o3.connect(g3);gg.connect(lp);g3.connect(lp);play(o,tt,.55);play(o3,tt,.3)})},
  worked(t){[74,78,81,86].forEach((m,k)=>waterPluck(t+k*.07,m,.28,sfx,false));twinkle(t+.35);twinkle(t+.5)},
  flat(t){waterPluck(t,69,.2,sfx,false);waterPluck(t+.12,67,.16,sfx,false)},
  wrong(t){[62,60,56].forEach((m,k)=>{const tt=t+k*.16;[-25,25].forEach(dc=>{const o=osc('sawtooth',mtof(m),tt);o.detune.value=dc;o.frequency.exponentialRampToValueAtTime(mtof(m-1.5),tt+.3);const lp=filt('lowpass',1800,2),g=gain();lp.frequency.exponentialRampToValueAtTime(400,tt+.35);env(g,tt,.005,.12,.35);o.connect(lp);lp.connect(g);g.connect(crushIn);play(o,tt,.45)})});

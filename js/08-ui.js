@@ -7,8 +7,12 @@ const firstSentence=s=>{const m=String(s||'').match(/^.*?[.!?](\s|$)/);return m?
 /* ---------- typing: big moments type with a little personality; everything else appears at once ---------- */
 let typingNow=null;
 const textKey=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return h.toString(36)};
+/* skeleton placeholders: the shape of what is coming, so the page does not collapse and jump while it loads */
+const SKEL={moment:()=>`<div class="zin skz" aria-hidden="true"><div class="skl tg"><i></i></div><div class="skl hh"><i></i></div><div class="skl"><i></i><i></i><i></i><i></i></div></div>`,move:(n=2)=>`<div class="skz" aria-hidden="true">${'<div class="skc"><div class="skl"><i></i><i></i></div></div>'.repeat(n)}</div>`,result:()=>`<div class="skz" aria-hidden="true"><div class="skl hh"><i></i></div><div class="skl"><i></i><i></i><i></i></div><div class="skc"><div class="skl"><i></i><i></i></div></div></div>`};
 function typeOut(el,text,opt={}){return new Promise(res=>{const key=textKey(text);const seen=PREFS.seenText.includes(key);
  if(RM||!text||(PREFS.fast&&!opt.quick)||(!opt.big&&!opt.slow&&!opt.quick)||(seen&&!opt.always)){el.textContent=text;res();return}
+ /* skeleton (Dec 14): the paragraph takes its full size first, with grey lines where the words will land, so nothing below it moves while it types */
+ {el.textContent=text;const h=el.offsetHeight;el.textContent='';if(h){el.style.minHeight=h+'px';el.classList.add('sk')}const r0=res;res=()=>{el.classList.remove('sk');el.style.minHeight='';r0()}}
  let stop=false;const finish=()=>{stop=true};typingNow=finish;
  const words=text.split(' ');const cand=words.map((w,i)=>[w,i]).filter(([w])=>/^[a-z]{6,}$/.test(w));const slip=opt.big&&cand.length&&Math.random()<.7?cand[Math.floor(Math.random()*cand.length)][1]:-1;
  let out='';const base=opt.quick?7:opt.slow?38:20;
@@ -90,7 +94,7 @@ function openDock(id,keep){S.dockSeen=S.dockSeen||{};closePop();if(id==='party')
  else if(id==='journey'){h=journeyTimeline(S.scr==='trail'?LASTOPTS:null);setTimeout(()=>{const c=document.querySelector('#sheet .jtl .cur');c&&c.scrollIntoView({block:'center'})},60)}}finally{BOXRAW=false}openSheet(`<div class="dsheet">${h}</div>`,{oracle:'The Oracle',world:'2026, in this timeline',journey:'Your journey'}[id],{float:true,k:id,keep,chip:id==='oracle'?coinChip():''})}saveRun();renderDock()}
 function renderDock(){const d=$('#dock');if(!d)return;const run=!!S.strat&&!['start','strat','book','death','end'].includes(S.scr);d.hidden=!run;if(run)d.innerHTML=dockHtml()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dock]');if(b){e.stopPropagation();if(b.classList.contains('dk')&&isFloat()&&sheetEl.dataset.k===b.dataset.dock){closeSheet();return}openDock(b.dataset.dock)}},true);
-document.addEventListener('click',e=>{const b=e.target.closest('#sheet [data-vis]');if(b){e.stopPropagation();const i=+b.dataset.vis;if(i<0)S.oracleOffer=null;else followVision(i);closeSheet();refresh()}const g=e.target.closest('#sheet [data-go]');if(g&&!g.disabled&&S.scr==='trail'){e.stopPropagation();closeSheet();jump(g.dataset.go)}},true);
+document.addEventListener('click',e=>{if(e.target.closest('#sheet [data-ovopen]')){e.stopPropagation();closeSheet();openOracle();return}const b=e.target.closest('#sheet [data-vis]');if(b){e.stopPropagation();const i=+b.dataset.vis;if(i<0)S.oracleOffer=null;else followVision(i);closeSheet();refresh()}const g=e.target.closest('#sheet [data-go]');if(g&&!g.disabled&&S.scr==='trail'){e.stopPropagation();closeSheet();jump(g.dataset.go)}},true);
 /* ---------- Your run: 2026, the ladder, the journey ---------- */
 function headingTowards(){const L=S.lean||{};const tot=Object.values(L).reduce((a,b)=>a+b,0);if(!tot)return null;return Object.keys(BR).sort((a,b)=>(L[b]||0)-(L[a]||0))[0]}
 function nowBox(){if(!S.strat)return '';const F=facts();const ch=F.filter(f=>f.ch);const h=S.branch||headingTowards();const L=S.lean||{};const mx=Math.max(6,...Object.values(L));
@@ -182,11 +186,12 @@ function overlayMoment(d,o){const show=()=>{if(d.classList.contains('shown'))ret
   MOTIF[o.motif](x,t,{W,H,cols,rows,cw,chh,cx:cols/2,cy:eyY/chh,ax:W/2,ay:eyY,shown,col,P});
   if(t>=T.appear){x.font='16px "Departure Mono",monospace';x.fillStyle=col;x.globalAlpha=Math.min(1,(t-T.appear)*3);art.forEach((r,k)=>x.fillText(r,ex,ey+k*eh))}
   x.globalAlpha=1;requestAnimationFrame(f)})(t0)}
-/* the reward's anchor: two cards held up, light pouring from behind them, a shine sweeping across */
-function rewardArt(t){const W=30,H=9,g=Array.from({length:H},()=>Array(W).fill(' '));const cx=15;
- for(let i=0;i<14;i++){const a=-Math.PI*(.08+.84*i/13)+Math.sin(t*1.3+i)*.04,r=10+Math.sin(t*2.4+i*1.7)*1.6;const x=Math.round(cx+Math.cos(a)*r*1.25),y=Math.round(6+Math.sin(a)*r*.5);if(x>=0&&x<W&&y>=0&&y<H&&(i+Math.floor(t*4))%4)g[y][x]=Math.abs(Math.cos(a))>.75?'-':Math.abs(Math.cos(a))<.3?'|':Math.cos(a)>0?'/':'\\'}
- const card=[' .-----. ',' |  *  | ',' | ??? | ',' |  *  | ',' `-----` '];const sh=Math.floor((t*7)%16)-3;
- [[cx-9,2],[cx+0,3]].forEach(([ox,oy],n)=>card.forEach((r,k)=>{for(let i=0;i<r.length;i++){const ch=r[i];if(ch===' ')continue;let c=ch;if(ch==='*'||ch==='?'){const lit=Math.abs(i+n*4-sh)<1.5;c=lit?'#':ch}g[oy+k]&&(g[oy+k][ox+i]=c)}}));
+/* the reward's anchor: a trophy (rewardArt), light sweeping across it */
+/* the boss reward: a trophy, so it reads as "you won" at a glance; light sweeps over it and rays turn around it */
+const TROPHY=["  ___________  "," '._==_==_=_.' "," .-\\:      /-. ","| (|:.     |) |"," '-|:.     |-' ","   \\::.    /   ","    '::. .'    ","      ) (      ","    _.' '._    ","   `\"\"\"\"\"\"\"`   "];
+function rewardArt(t){const W=34,H=10,g=Array.from({length:H},()=>Array(W).fill(' '));const cx=17,cy=4.5;
+ for(let i=0;i<18;i++){const a=i/18*Math.PI*2+t*.5;const r=13+Math.sin(t*2.4+i*1.7)*1.2;const x=Math.round(cx+Math.cos(a)*r),y=Math.round(cy+Math.sin(a)*r*.38);if(x>=0&&x<W&&y>=0&&y<H&&(i+Math.floor(t*4))%3)g[y][x]=(i+Math.floor(t*3))%5?'*':'+'}
+ const ox=cx-7,sh=Math.floor((t*9)%26)-6;TROPHY.forEach((r,k)=>{for(let i=0;i<r.length;i++){const ch=r[i];if(ch===' ')continue;const lit=Math.abs(i-k*.5-sh)<1.2&&ch!=='`';g[k]&&(g[k][ox+i]=lit?'#':ch)}});
  return g.map(r=>r.join('')).join('\n')}
 
 /* changes fly to where they live: a small copy of each gain or cost travels from the line that explains it to its stat (or energy) in the header, so players learn where the bars are */

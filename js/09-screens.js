@@ -53,7 +53,7 @@ async function flip(){const e=byId[S.cur];if(S.coinDone)return;S.coinDone=true;S
 const rollOf=(roll,k)=>roll<=k.W?0:roll>20-k.Bf?2:1;
 async function bet(i,resumeRoll){const e=byId[S.cur],c=e.ch[i];if((S.scr!=='event'||S.flipping)&&!resumeRoll)return;S.newFuture=[];const k=calc(e,c);
  let roll=resumeRoll||1+Math.floor(rnd()*20);S.scr='rolling';S.pending={i,roll,k:{W:k.W,Bf:k.Bf,p:k.p}};saveRun();
- setMove('');panel.innerHTML=`<div class="zin">${tagsHtml(e)}<h1>${esc(e.n)}</h1><p class="muted">You chose: ${esc(c.t)} · ${k.p}%</p>${diceHtml(k)}<div id="rr"></div></div>`;await rollAnim(roll,k);
+ setMove(SKEL.move(1));panel.innerHTML=`<div class="zin">${tagsHtml(e)}<h1>${esc(e.n)}</h1><p class="muted">You chose: ${esc(c.t)} · ${k.p}%</p>${diceHtml(k)}<div id="rr"></div>${SKEL.result()}</div>`;await rollAnim(roll,k);
  if(rollOf(roll,k)!==0&&(S.coins||0)>0&&!e.final){const again=await askReroll(roll,k);if(again){S.coins--;S.rerolled=true;roll=1+Math.floor(rnd()*20);S.pending.roll=roll;saveRun();$('#rr').innerHTML='';$$('#strip i').forEach(x=>x.classList.remove('on'));$('#die').className='die';await rollAnim(roll,k);bar(e.y,e.era)}}
  S.pending=null;resolveBet(e,c,i,k,roll)}
 function askReroll(roll,k){return new Promise(res=>{$('#rr').innerHTML=`<div class="reroll"><p>${rollOf(roll,k)===2?'It went wrong.':'Nothing changed.'} You have ${S.coins} coin${S.coins>1?'s':''}.</p><button class="btn" id="rrYes">${I('coin')}Reroll (1 coin)</button><button class="btn ghost" id="rrNo">Keep this result</button></div>`;$('#rrYes').onclick=()=>res(true);$('#rrNo').onclick=()=>res(false)})}
