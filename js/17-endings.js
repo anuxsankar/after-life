@@ -29,16 +29,18 @@ function renderEnd(){scrollTo(0,0);S.scr='end';if(!S.branch)S.branch=pickBranchA
 
 /* ---------- End this run: history plays on without you, fast, to wherever it ends ---------- */
 let replayFast=false;
-async function endThisRun(kind){const out=kind==='energy';if(!S.strat||!S.cur||['death','end','replay'].includes(S.scr))return;closeMenu();closePop();S.mFrozen=milestone();S.scr='replay';S.endedBy=null;if(out)S.outEnergy=true;else S.earlyEnd=true;replayFast=RM;
+async function endThisRun(kind){const out=kind==='energy';if(!S.strat||!S.cur||['death','end','replay'].includes(S.scr))return;closeMenu();closePop();S.mFrozen=milestone();S.scr='replay';window.__replayAt=performance.now();S.endedBy=null;if(out)S.outEnergy=true;else S.earlyEnd=true;replayFast=RM;
  const rest=avail().filter(e=>e.y>curY()&&!S.done.includes(e.id)&&!S.skip.includes(e.id)&&!e.final);
  setMove('');$('#zMove').hidden=true;const from=curY();
- panel.innerHTML=`<div class="zin"><h1>${out?'Out of energy. Your run is over.':'History plays on without you'}</h1><p class="why">${out?`You reached step ${S.mFrozen} of 10. What follows is only so you can see what happens; it doesn't change your score.`:'Nothing you do now changes it.'} Click or press Space to go faster.</p><ol class="replay" id="rlog"></ol></div>`;
+ panel.innerHTML=`<div class="zin"><h1>${out?'Out of energy. Your run is over.':'History plays on without you'}</h1><p class="why">${out?`You reached step ${S.mFrozen} of 10. What follows is only so you can see what happens; it doesn't change your score.`:'Nothing you do now changes it.'} Press Space or tap “Faster” to speed it up.</p><ol class="replay" id="rlog"></ol><div class="row act" id="rnext"><button class="btn ghost sm" id="rfast">Faster</button></div></div>`;
  const log=$('#rlog');for(const e of rest){if(S.scr!=='replay')return;const before={...S.st};S.log=[];
   const ok=await resolvePassed([e]);S.cur=e.id;bar(e.y,e.era);setScene(e.sc,e.v);renderStats();
   const d=Object.keys(before).filter(k=>tracked(k)&&S.st[k]!==before[k]).map(k=>`${SN[k]} ${S.st[k]>before[k]?'+':'−'}${Math.abs(S.st[k]-before[k])}`).join(', ');
   const li=document.createElement('li');li.className=ok?'':'bad';li.innerHTML=`<span>${esc(fmtY(e.y))}</span> <b>${esc(e.n)}</b> ${ok?(d?esc(d):'got through'):'humanity did not get through'}`;log.appendChild(li);li.scrollIntoView({block:'nearest'});
-  if(!ok){S.endedBy=S.endedBy||'skip';await wait(replayFast?200:900);return renderDeath()}
-  await wait(replayFast?40:e.w==='filter'||isBoss(e)?700:260)}
- if(!S.branch)S.branch=pickBranchAuto();const fin=byId[FINAL[S.branch]];S.cur=fin.id;S.skip.push(fin.id);S.ended=true;S.galaxy=false;S.endedBy=out?'ran out':'early';turn(out?'You ran out of energy and history played out without you':'You ended the run and let history play out',1);await glitchOut();renderEnd()}
-document.addEventListener('click',()=>{if(S&&S.scr==='replay')replayFast=true});
-addEventListener('keydown',e=>{if(S&&S.scr==='replay'&&(e.key===' '||e.key==='Enter')){e.preventDefault();replayFast=true}});
+  if(!ok){S.endedBy=S.endedBy||'skip';await replayDone('See how it ended');return renderDeath()}
+  await wait(replayFast?60:e.w==='filter'||isBoss(e)?1300:650)}
+ if(!S.branch)S.branch=pickBranchAuto();const fin=byId[FINAL[S.branch]];S.cur=fin.id;S.skip.push(fin.id);S.ended=true;S.galaxy=false;S.endedBy=out?'ran out':'early';turn(out?'You ran out of energy and history played out without you':'You ended the run and let history play out',1);await replayDone('See the ending');await glitchOut();renderEnd()}
+/* the list stays on screen until you are ready: nothing glitches away before you have read it */
+function replayDone(label){return new Promise(res=>{const r=$('#rnext');if(!r)return res();r.innerHTML=`<button class="btn big" id="rgo">${label}</button>`;const b=$('#rgo');b.focus({preventScroll:true});b.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'});b.onclick=()=>res()})}
+document.addEventListener('click',e=>{if(S&&S.scr==='replay'&&e.target.closest&&e.target.closest('#rfast'))replayFast=true});
+addEventListener('keydown',e=>{if(S&&S.scr==='replay'&&performance.now()-(window.__replayAt||0)>500&&(e.key===' ')&&!document.querySelector('#rgo')){e.preventDefault();replayFast=true}});
