@@ -18,7 +18,7 @@ if(quiet)for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(c[y][x]==='s')c[y][x]='d';
 let h='';for(let y=0;y<H;y++){let rc='';for(let xx=0;xx<W;xx++){const k=c[y][xx];if(k!==rc){if(rc)h+='</span>';if(k)h+=`<span class="f${k}">`;rc=k}const ch=g[y][xx];h+=ch==='<'?'&lt;':ch==='>'?'&gt;':ch==='&'?'&amp;':ch}if(rc)h+='</span>';h+='\n'}fart.innerHTML=h}
 let finLast=0;function finLoop(now){if(!finOn)return;requestAnimationFrame(finLoop);if(now-finLast<90)return;finLast=now;finDraw(now/1000)}
 const FCOL={garden:'#9be07f',stars:'#cfd8ff',machines:'#7fe0d4',united:'#f1c27a',death:'#ff4b3a'};
-function showFinale(kind,html){finKind=kind;fin.hidden=false;fin.classList.remove('bare');fin.style.setProperty('--fa',FCOL[kind.replace('-q','')]||'#e8e6df');$('#ftext').innerHTML=html;[...$('#ftext').children].forEach((el,i)=>el.style.animationDelay=(0.4+i*0.55)+'s');$('#ftext').scrollTop=0;finMeasure();finOn=true;if(RM)finDraw(1);else requestAnimationFrame(finLoop);$('#fpeek').textContent='Hide the words'}
+function showFinale(kind,html){finKind=kind;fin.hidden=false;fin.classList.remove('bare');fin.style.setProperty('--fa',FCOL[kind.replace('-q','')]||'#e8e6df');$('#ftext').innerHTML=html;[...$('#ftext').children].forEach((el,i)=>el.style.animationDelay=(0.4+Math.min(i,7)*0.55)+'s');$('#ftext').scrollTop=0;finMeasure();if(window.epiStart)epiStart();finOn=true;if(RM)finDraw(1);else requestAnimationFrame(finLoop);$('#fpeek').textContent='Hide the words'}
 $('#fpeek').addEventListener('click',()=>{fin.classList.toggle('bare');$('#fpeek').textContent=fin.classList.contains('bare')?'Show the words':'Hide the words'});
 /* ---------- today's timeline: a small top 10 kept in this browser ---------- */
 function boardGet(){try{return JSON.parse(localStorage.getItem('afterlife.daily.v1')||'{}')}catch(e){return{}}}
@@ -43,8 +43,10 @@ function finaleHtml(R,kicker,title,story){const nwB=bookCheck();const [code,pn,p
  ${R.gift?`<div class="gift"><b>New gift unlocked: ${esc(R.gift.n)}.</b> ${esc(R.gift.t)} It now helps every run.</div>`:''}
  ${R.unl.map(x=>`<div class="gift">New way to play unlocked: <b>${esc(x.n)}</b>. ${esc(x.rule)}</div>`).join('')}
  ${nwB.length?`<div class="gift">${nwB.length} new secret truth${nwB.length>1?'s':''} written in the book: ${nwB.map(id=>esc(TRUTHS.find(t=>t[0]===id)[1])).join(' ')}</div>`:''}
- ${tp}
+ ${window.epilogueHtml?epilogueHtml(R)+epiKeyMoments(R):tp}
+ ${window.epiJourney?epiJourney(R):''}
  ${diff.length?`<div class="led"><h3>What made this world different</h3><ul>${diff.map(f=>`<li>${esc(fpPlain(f))}</li>`).join('')}</ul></div>`:''}
+ ${window.epiRunHtml?epiRunHtml():''}
  <div class="pers">How you played<b>${esc(pn)}</b>${esc(pl)}<span class="code">${code}</span></div>
  ${credits?`<ul class="credits"><li>The last moments you touched</li>${credits}</ul>`:''}
  ${S.dayKey?`<div class="gift">Today’s timeline, ${S.dayKey}. Everyone playing ${esc(strat().n)} today got the same luck. <button class="btn ghost" id="share">Copy my result</button></div><div class="board" id="board">${boardHtml(R.m)}</div>`:''}

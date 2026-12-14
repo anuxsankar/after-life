@@ -1,0 +1,55 @@
+/* After Life: the epilogue on the end screen (js/21b-epilogue.js). Era colour is --fa, set by showFinale. */
+#ftext .epi-card,#ftext .epi-sec{width:100%;max-width:min(860px,92vw)}
+#ftext .epi-sec{margin-top:2.2em;text-align:left}
+#ftext .epi-sec h3{font:13px "Departure Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--fa);margin:0 0 10px}
+/* postcards: art fills the width, no frame of its own */
+#ftext .epi-card{margin-top:2em;background:#030303;box-shadow:0 0 0 12px #030303;padding:10px 0 12px}
+#epiArt{margin:0;font:12px/1.15 "Departure Mono",monospace;color:var(--fa);white-space:pre;overflow:hidden;text-align:left;cursor:pointer;user-select:none;width:100%}
+#ftext .epi-cap{margin-top:10px;font-size:15px;color:#a3a19a}
+#ftext .epi-cap b{font:400 15px "Departure Mono",monospace;color:#f4f1ea;margin-right:.4em}
+#ftext .epi-dots{display:flex;gap:10px;justify-content:center;margin-top:10px}
+#ftext .epi-dots button{width:28px;height:6px;padding:0;border:0;background:#3d3c39;cursor:pointer}
+#ftext .epi-dots button.on{background:var(--fa)}
+#ftext .epi-dots button:focus-visible{outline:2px solid var(--fa);outline-offset:3px}
+/* the world in numbers */
+#ftext .epi-nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+#ftext .epi-nums .en{background:rgba(3,3,3,.78);border-top:2px solid var(--fa);padding:12px 14px}
+#ftext .epi-nums b{display:block;font:400 clamp(22px,3vw,30px)/1.1 "Departure Mono",monospace;color:#f4f1ea}
+#ftext .epi-nums span{display:block;margin-top:6px;font-size:14px;color:#e8e6df}
+#ftext .epi-nums small{display:block;margin-top:4px;font-size:13px;color:#8d8b85;line-height:1.4}
+/* life then */
+#ftext .epi-life{margin:0;padding:0;list-style:none;background:rgba(3,3,3,.7)}
+#ftext .epi-life li{padding:8px 14px;font-size:16px;color:#e8e6df;border-left:2px solid color-mix(in srgb,var(--fa) 60%,transparent)}
+#ftext .epi-life li+li{margin-top:4px}
+/* final stats */
+#ftext .epi-stats{display:grid;gap:6px;background:rgba(3,3,3,.7);padding:12px 14px}
+#ftext .epi-stats div{display:grid;grid-template-columns:90px 1fr 28px;gap:10px;align-items:center;font-size:14px;color:#e8e6df}
+#ftext .epi-stats i{height:8px;background:linear-gradient(90deg,var(--fa) var(--v),#262523 var(--v))}
+#ftext .epi-stats b{font:400 14px "Departure Mono",monospace;text-align:right}
+/* key moments with their years */
+#ftext .epi-km{margin:0;padding:0;list-style:none;background:rgba(3,3,3,.7)}
+#ftext .epi-km li{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:14px;padding:9px 14px;border-bottom:1px solid #1d1c1a}
+#ftext .epi-km li:last-child{border-bottom:0}
+#ftext .epi-km span{font:13px/1.5 "Departure Mono",monospace;color:var(--fa)}
+#ftext .epi-km p{margin:0;font-size:15px;color:#e8e6df;line-height:1.45}
+/* journey strip */
+#ftext .epi-jr{background:rgba(3,3,3,.7);padding:12px 14px}
+#ftext .jstrip{display:block;overflow:visible}
+#ftext .jstrip .rail{stroke:var(--fa);stroke-width:2}
+#ftext .jstrip .rail.off{stroke:#2a2927;stroke-dasharray:3 4}
+#ftext .jstrip .tick{stroke:#3d3c39}
+#ftext .jstrip .tl{font:11px "Departure Mono",monospace;fill:#8d8b85}
+#ftext .jstrip .tl.end{fill:var(--fa)}
+#ftext .jstrip .j{stroke:#030303;stroke-width:1.5}
+#ftext .jstrip .j.ok{fill:var(--fa)}#ftext .jstrip .j.meh{fill:#a3a19a}#ftext .jstrip .j.bad{fill:#ff4b3a}#ftext .jstrip .j.skip{fill:#3d3c39}
+#ftext .jkey{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0;font-size:13px;color:#a3a19a}
+#ftext .jkey i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+#ftext .jkey i.ok{background:var(--fa)}#ftext .jkey i.meh{background:#a3a19a}#ftext .jkey i.bad{background:#ff4b3a}#ftext .jkey i.sq{border-radius:0;background:#e8e6df}
+/* the run in numbers */
+#ftext .epi-run{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px}
+#ftext .epi-run div{background:rgba(3,3,3,.9);border-top:1px solid #3d3c39;padding:10px 12px}
+#ftext .epi-run b{display:block;font:400 20px "Departure Mono",monospace;color:#f4f1ea}
+#ftext .epi-run span{font-size:13px;color:#a3a19a}
+@media(max-width:600px){#ftext .epi-km li{grid-template-columns:1fr;gap:2px}#ftext .epi-stats div{grid-template-columns:72px 1fr 24px}#epiArt{font-size:10px}}
+#ftext .led,#ftext .pers,#ftext .credits{max-width:min(860px,92vw);width:100%}#ftext .led{background:rgba(3,3,3,.7);padding:12px 14px;margin-top:2.2em}#ftext .led h3{letter-spacing:.12em}
+@media(max-width:600px){#ftext .jstrip .tl.mid{display:none}}
