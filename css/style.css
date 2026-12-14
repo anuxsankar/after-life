@@ -1069,13 +1069,14 @@ body[data-scr="boss"] .zone{overflow:clip}
  #bcol{display:none}
  .fstage{position:sticky;top:0;z-index:20;background:#070707;margin:0 -12px;padding:8px 12px 10px;border-bottom:1px solid #2a2a2a;box-shadow:0 10px 18px -10px #000}
  .mboss{display:flex;gap:10px;align-items:center;margin-bottom:8px;position:relative}
-   .mboss .mart{margin:0;font:5px/1 "Departure Mono",monospace;color:var(--a);flex:none;width:104px;height:72px;overflow:hidden;display:grid;place-items:center;background:#0d0d0d;border:1px solid #ff4b3a}
+   .mboss .mart{margin:0;font:5.5px/1 "Departure Mono",monospace;color:var(--a);flex:none;width:124px;height:84px;overflow:hidden;display:grid;place-items:center;background:#0d0d0d;border:1px solid #ff4b3a}
  .mboss .mbi{flex:1;min-width:0}.mboss .mbn{display:block;font:15px "Departure Mono",monospace;color:var(--ink,#e8e6df);margin-bottom:6px}
  .mboss .bbar{height:10px;margin-bottom:4px}.mboss .mbh{font:12px "Departure Mono",monospace;color:var(--dim)}.mboss .mbh b{color:#ff8a7a;font-size:16px}
  .mboss.hurt{animation:hurt .4s}.mboss.lunge{animation:lunge .45s cubic-bezier(.2,.8,.2,1)}.mboss.bheal{animation:bheal .7s ease-out}.mboss.shrug{animation:shrug .5s ease-out}
  .mboss .shld{position:absolute;left:42px;top:50%;transform:translate(-50%,-50%) scale(.5);z-index:6;display:flex;flex-direction:column;align-items:center;pointer-events:none;animation:shld 1.3s ease-out forwards}
  .mboss .shld pre{margin:0;font:16px/1.05 var(--mono);color:var(--a)}.mboss .shld b,.mboss .shld span{font:12px var(--mono);background:rgba(7,7,7,.85);padding:0 4px}
- .fstage .frow .pcard .part,.fstage .frow .pcard .pk{display:none}
+ .fstage .frow .pcard .pk{display:none}
+ .fstage .frow .pcard .part{display:block;font-size:7px;line-height:1.05;padding:4px 0;min-height:0;height:auto;flex:none;text-align:center}
  .fstage .frow .pcard.md{height:auto;min-height:0;width:100%;font-size:11px}
  #stance,#fend,#blog{scroll-margin-top:var(--stageh,250px)}.fstage .frow .pcard .pn{min-height:0;height:auto;padding-bottom:.3em}
  .fstage .frow .fslot .sl{font-size:10px}.fstage .frow .fslot .sl b{width:16px;height:16px}
@@ -1107,3 +1108,40 @@ body[data-scr="boss"] .zone{overflow:clip}
 .story.sk{background:repeating-linear-gradient(180deg,transparent 0 .45em,#151515 .45em 1.15em,transparent 1.15em 1.55em)}
 .skz{display:flex;flex-direction:column;gap:12px}.skz .skl.tg i{width:150px;height:22px}.skz .skl.hh i{width:min(380px,70%);height:30px}
 .skz .skc{border:1px solid var(--line);border-radius:6px;padding:14px 16px;min-height:76px}
+/* Dec 14 round 2: what a play does, on the cards and in the list (no loading bars) */
+.story.sk{background:none}
+.skz{visibility:hidden}
+.sttag{position:absolute;left:50%;top:38%;transform:translateX(-50%);z-index:4;white-space:nowrap;font:11px "Departure Mono",monospace;padding:3px 7px;border:1px solid var(--line2);background:rgba(7,7,7,.92);color:var(--ink);border-radius:3px;pointer-events:none;animation:sttag .25s ease-out}
+.sttag.up{border-color:var(--a);color:var(--a)}.sttag.dn{border-color:#ff8a7a;color:#ff8a7a}
+@keyframes sttag{from{opacity:0;transform:translate(-50%,6px)}}
+.stfx{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 6px}
+.stfx li{font:11.5px "Departure Mono",monospace;color:var(--dim);border:1px solid var(--line);padding:2px 6px;border-radius:3px}
+.stfx li b{font-weight:400;color:var(--ink)}.stfx li.up span{color:var(--a)}.stfx li.dn span{color:#ff8a7a}
+.stance.playing .stfx{margin-top:10px}
+@media(max-width:800px){.sttag{font-size:9px;padding:2px 4px;top:30%}}
+
+@media(max-width:800px){.sttag{position:static;display:block;transform:none;margin:4px 5px 5px;text-align:center;white-space:normal;top:auto;left:auto}}
+@media(max-width:800px){.fstage .frow{align-items:stretch}.fstage .frow .fslot{display:flex;flex-direction:column}.fstage .frow .fslot .pcard{flex:1}}
+/* the Face it brief */
+.face{border:1px solid var(--hot);border-radius:6px;background:linear-gradient(color-mix(in srgb,var(--hot) 8%,transparent),transparent 60%);padding:14px 16px;display:flex;flex-direction:column;gap:14px}
+.face .fhead{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:center}
+.face .fart{display:block;margin:0;background:#000;color:var(--hot);white-space:pre;overflow:hidden;font:5px/1 var(--mono);text-align:center;padding:6px 0;border:1px solid #3a1a16;border-radius:4px}
+.face .finfo p{margin:0}.face .fmv{margin:8px 0}.face .wkx{font-size:14px}
+.face .fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.face .fgrid>div{border-top:1px solid var(--line2);padding-top:8px}.face .fgrid p{margin:4px 0 0;font-size:14px;line-height:1.45}
+.face .fcta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.face .fcta .btn.fightgo{font-size:18px;padding:14px 34px}
+@media(max-width:800px){.face .fhead{grid-template-columns:1fr}.face .fart{max-width:260px;justify-self:center;width:100%}.face .fgrid{grid-template-columns:1fr}.face .fcta .fgw{flex:1 1 100%}}
+.face .fmv{list-style:none;padding:0}.face .finfo>.eyebrow{font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--hot)}
+/* Menu (Dec 14): quick settings first, then this run, then folded sections with one key fact each */
+#menu .mtop{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}#menu .mtop h2{margin:0;font:16px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}#menu .mtop .x{margin:0}
+#menu .pane>.mquick{border:1px solid #242424;border-radius:6px;padding:10px 12px;background:#101010;display:flex;flex-direction:column;gap:6px;margin:6px 0 8px}
+#menu .mquick #mSound h3{display:none}#menu .mquick #mSound{padding:0;border:0}#menu .mquick .chk{margin:0}
+#menu .pane>details.mf{border-top:1px solid #1e1e1e;padding:0}
+#menu details.mf>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 0}
+#menu details.mf>summary::-webkit-details-marker{display:none}
+#menu details.mf>summary::after{content:"+";margin-left:auto;font:14px var(--mono);color:var(--dim);width:20px;text-align:center}
+#menu details.mf[open]>summary::after{content:"−"}
+#menu .mft{font:13px var(--mono);text-transform:uppercase;color:var(--ink)}
+#menu .mfp{font-size:13px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#menu .mfb{padding:0 0 14px}

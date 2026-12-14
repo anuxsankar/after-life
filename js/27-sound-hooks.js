@@ -54,7 +54,7 @@ const pct=v=>Math.round(v*100);
 const soundHtml=()=>`<div id="mSound"><h3>Sound</h3><label class="chk"><input type="checkbox" id="mSndOn" ${A.prefs.on?'checked':''}> Sound on <span class="small muted">(press S anytime)</span></label>
  <label class="snd"><span>Music</span><input type="range" id="mSndMusic" min="0" max="100" value="${pct(A.prefs.music)}" aria-label="Music volume"></label>
  <label class="snd"><span>Effects</span><input type="range" id="mSndFx" min="0" max="100" value="${pct(A.prefs.fx)}" aria-label="Sound effects volume"></label></div>`;
-wrap('renderMenu',(o,a)=>{const r=o(...a);const mp=document.querySelector('#menuPane');if(mp&&!mp.querySelector('#mSound'))mp.insertAdjacentHTML('beforeend',soundHtml());return r});
+wrap('renderMenu',(o,a)=>{const r=o(...a);const mp=document.querySelector('#menuPane');if(mp&&!mp.querySelector('#mSound'))(mp.querySelector('#mQuick')||mp).insertAdjacentHTML(mp.querySelector('#mQuick')?'afterbegin':'beforeend',soundHtml());return r});
 const mp=document.querySelector('#menuPane');
 if(mp){mp.addEventListener('input',e=>{const t=e.target;if(t.id==='mSndMusic')A.setPref('music',t.value/100);else if(t.id==='mSndFx'){A.setPref('fx',t.value/100);clearTimeout(t._p);t._p=setTimeout(()=>A.fx('statUp'),120)}});
  mp.addEventListener('change',e=>{if(e.target.id==='mSndOn')A.setPref('on',e.target.checked)})}

@@ -172,3 +172,13 @@ Anu's notes after playing v0.21, built as one batch:
 - Boss reward: a trophy instead of two "???" cards, headed "You beat X" with "pick 1 of these 2 cards to keep".
 - DECIDED (Anu, decision card): losing a world-ending fight = "Still standing means the end". If the disaster has more than a tenth of its health left when the fight ends, humanity ends; a near-win (10% or less) survives, badly hurt (weak stat −2, another −2). Was 25% with −2/−1.
 - DECIDED (Anu, decision card): "Spread out + mini-bosses". Petrov becomes a mini-boss; new mini-bosses at Bronze Age collapse, Rome falls, The great flu and The crash. 2 cards, 3 rounds, can't end humanity, only fallen cards are used up, not gates. Claude's calls: which moments, their numbers (base 12 to 14), Petrov becomes a "disaster you can only soften" when skipped, Toba 24 -> 22. Sim (400 runs): careful 6.2 (was 6.55), mini-bosses won about 90%, cards at a big boss 8.7 (was 7.7).
+
+## Dec 14, 2026 (later): preview notes, round 2
+- Anu: "loading screens everywhere was not the answer" (dice and fight rounds looked like the site was slow; on phone the grey lines stayed until the words finished). Placeholders now only hold space invisibly; no grey bars anywhere.
+- Fight plays: hovering a play (Attack / Protect / Heal) tags each of your cards with what it does (Hits ×1.5, Shields others · takes ½, Heals ×2...); the tags stay on while the round plays, the round panel lists them, and the battle log says "Attack: +50%" / "Heal: twice as much".
+- Phone fight stage: card art back (small), equal card heights, play tags under the cards.
+- Face it: now a fight brief (boss art, first 3 moves, weak spot, your cards and forecast, if you win / if you lose) with the animated fight button.
+- End this run: the list plays slower, the click that ended the run no longer fast-forwards it, and it waits on "See how it ended" / "See the ending" before the glitch.
+- Menu: quick settings at the top (sound, text speed), then This run, then folded sections with one key fact each (fold state remembered).
+- Phone way cards: sit lower with a bottom margin; on short screens the intro scrolls instead of cutting the cards.
+- Sound notes (no chimes on the world-ended screen, a sadder ending, deeper time warp) and the "planet carries on after humanity" ending went to the sound and end-screen threads.
