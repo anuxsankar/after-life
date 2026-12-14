@@ -18,11 +18,11 @@ const rep=await p.evaluate(async({RUNS,ONLY,POLICY})=>{
  EV.forEach(e=>{R.visits[e.id]=0;R.skipped[e.id]=0});
  const bossRes=(e,res)=>{const x=R.boss[e.id]=R.boss[e.id]||{win:0,close:0,lose:0,auto:0};x[res]++};
  function fightBoss(e){const B=bossOf(e);const party=bestParty(B);const F=simFight(B,party);bossRes(e,F.res);R.cards.push(fighters().length);
-  S.cards=S.cards.filter(c=>!party.includes(c)||c.keep);S.done.push(e.id);S.bossBoost=0;
+  S.cards=S.cards.filter(c=>!party.includes(c)||c.keep||(B.mini&&F.cs[party.indexOf(c)].hp>0));S.done.push(e.id);S.bossBoost=0;
   {const fl=F.cs.filter(x=>x.c.fill);if(fl.length&&(F.res!=='lose'||!B.fatal))applyFx({[payK()]:-Math.min(3,fl.length+fl.filter(x=>x.hp<=0).length)},1)}
-  if((F.res!=='lose'||!B.fatal)&&!e.final){const pr=drawPair(F.res==='win');if(pr.length)S.cards.push(pr[Math.floor(Math.random()*pr.length)])}
+  if((F.res!=='lose'||!B.fatal)&&!e.final){const pr=drawPair(F.res==='win'&&!B.mini);if(pr.length)S.cards.push(pr[Math.floor(Math.random()*pr.length)])}
   if(F.res==='win'){const ps=party.map(c=>c.k);const sc=e.ch.map(c=>(c.use||[]).map(mapStat).filter(k=>ps.includes(k)).length);const c=e.ch[sc.indexOf(Math.max(...sc))];applyFx(c.fx,1);if(c.fp&&!S.fp.includes(c.fp))S.fp.push(c.fp);return true}
-  if(!B.fatal){applyFx(F.res==='close'?softLoss(e.loss):e.loss,F.res==='close'?1:2,'The disaster hit');return true}
+  if(!B.fatal){applyFx(F.res==='close'?softLoss(lossOf(e)):lossOf(e),F.res==='close'?1:2,'The disaster hit');return true}
   if(F.res==='close'){applyFx({[B.wk]:-2},1);const o=TR().filter(k=>k!==B.wk).sort((a,b)=>S.st[b]-S.st[a])[0];applyFx({[o]:-1},1);return true}
   return false}
  async function runOne(sid){

@@ -55,6 +55,9 @@ No build step. It runs as static files (GitHub Pages, or open index.html locally
 - Real conspiracy topics only lightly and playfully, never endorsed.
 - Short replies; lead with the result.
 
+## v0.22 (Dec 14, 2026): playtest fixes for fights and cards
+See DECISIONS.md "Dec 14". New: SKEL placeholders + typeOut reserves space (js/08-ui.js), fitArt for Danger ahead art, per-hit fight snapshots (l.s in fightRound) and the phone fight stage .fstage/#mboss (js/15-raid.js), trophy rewardArt (js/08-ui.js), card back emblem BFRAME.
+
 ## v0.21 (Dec 13, 2026): early game by way to play, sound, difficulty
 Released together: playtest fixes (v0.20.2), the difficulty pass (DECISIONS Dec 13), the early game by way to play with firsts, the world right now and new scene art (GAME_RULES 14), and sound (GAME_RULES 15: no background music, era chimes, boss theme, ending music, effects, all made live with Web Audio).
 

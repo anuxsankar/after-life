@@ -138,3 +138,9 @@ body.endonly #ititle{font-size:clamp(30px,5vw,64px)}
  #wdetail{width:calc(100vw - 24px);max-height:none}
 }
 .way>span.d{min-height:2.6em}
+/* phone (Dec 14): the way cards sit below the story with breathing room and a bottom margin; on short screens the page scrolls instead of cutting the cards off */
+@media(max-width:760px){
+ #intro{overflow-y:auto;-webkit-overflow-scrolling:touch}
+ body:not(.picked) #chooser{top:max(318px,calc(100dvh - 424px));bottom:auto;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+ body.picked #chooser.on{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+}

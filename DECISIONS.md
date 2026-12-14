@@ -157,3 +157,28 @@ Anu's direction: make consequences clear before the player commits. Keep the vis
 - Anu added: glimpses of early advancements across the ages (getting around, healing, learning, weapons...) -> "firsts", five tracks of real firsts your choices can push ahead of our history; how people get around also moves across the scene.
 - Anu added: as a player you can't tell what the world is like at any time (how many people, what they eat, what they do, quirks) -> "The world right now" window (dock: World, key W).
 - Claude's calls: own moments cost 1 to reach and nothing to skip (they are extra, and energy ran short in the sim); 4 of 6 early-life moments dealt per run (3 made the game too easy); Greedy's Fairness drain 1 in 4 wins (was 1 in 3) because Greedy was weakest; Watcher's own moments give Life and Peace (what kills Watchers).
+
+## Dec 14, 2026: playtest notes on fights and cards (v0.22)
+Anu's notes after playing v0.21, built as one batch:
+- Loading placeholders ("skeletons") so the page stops jumping: the moment text takes its full size before it types (grey lines show where words will land); a moment-shaped placeholder fills the screen during a time jump; the dice screen holds space for the result; during a fight round the choice area keeps its size.
+- Coin flip sound was too sharp: now a low, muffled spin and a warm two-note clink (js/26-sound.js coin).
+- Card backs: the stat icon now sits exactly in the centre of a card emblem (a tall diamond with notched points and a double line) instead of a circle, with small icons in two corners like a playing card.
+- Danger ahead art now scales to fill the full width of its box (fitArt in js/15-raid.js).
+- See the visions did nothing when the Oracle was opened from the dock. Fixed.
+- Real history repeated the moment text for 23 moments. Rewritten so each fold adds something new (how we know, what happened next, who else was involved). Odd but true lines kept.
+- Card tags "Weak spot ×2" / "Shrugs off ×½" read as the card being weak. Now "▲ Deals 2× damage" / "▼ Deals ½ damage"; boss card says "People cards deal double damage".
+- Fights: the boss's health now drops with each card's hit (a lighter trail shows what was just lost), not all at once at the first hit. The battle log moved right under your cards at a fixed height.
+- Phone fights: the boss (small art, health bar) and your three cards are pinned together at the top of the screen while a fight plays, so every hit is visible.
+- Boss reward: a trophy instead of two "???" cards, headed "You beat X" with "pick 1 of these 2 cards to keep".
+- DECIDED (Anu, decision card): losing a world-ending fight = "Still standing means the end". If the disaster has more than a tenth of its health left when the fight ends, humanity ends; a near-win (10% or less) survives, badly hurt (weak stat −2, another −2). Was 25% with −2/−1.
+- DECIDED (Anu, decision card): "Spread out + mini-bosses". Petrov becomes a mini-boss; new mini-bosses at Bronze Age collapse, Rome falls, The great flu and The crash. 2 cards, 3 rounds, can't end humanity, only fallen cards are used up, not gates. Claude's calls: which moments, their numbers (base 12 to 14), Petrov becomes a "disaster you can only soften" when skipped, Toba 24 -> 22. Sim (400 runs): careful 6.2 (was 6.55), mini-bosses won about 90%, cards at a big boss 8.7 (was 7.7).
+
+## Dec 14, 2026 (later): preview notes, round 2
+- Anu: "loading screens everywhere was not the answer" (dice and fight rounds looked like the site was slow; on phone the grey lines stayed until the words finished). Placeholders now only hold space invisibly; no grey bars anywhere.
+- Fight plays: hovering a play (Attack / Protect / Heal) tags each of your cards with what it does (Hits ×1.5, Shields others · takes ½, Heals ×2...); the tags stay on while the round plays, the round panel lists them, and the battle log says "Attack: +50%" / "Heal: twice as much".
+- Phone fight stage: card art back (small), equal card heights, play tags under the cards.
+- Face it: now a fight brief (boss art, first 3 moves, weak spot, your cards and forecast, if you win / if you lose) with the animated fight button.
+- End this run: the list plays slower, the click that ended the run no longer fast-forwards it, and it waits on "See how it ended" / "See the ending" before the glitch.
+- Menu: quick settings at the top (sound, text speed), then This run, then folded sections with one key fact each (fold state remembered).
+- Phone way cards: sit lower with a bottom margin; on short screens the intro scrolls instead of cutting the cards.
+- Sound notes (no chimes on the world-ended screen, a sadder ending, deeper time warp) and the "planet carries on after humanity" ending went to the sound and end-screen threads.
