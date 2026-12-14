@@ -270,9 +270,19 @@ const FX={
   [50,57,62].forEach((m,k)=>voiceNote(end+k*.06,m,1.8,.08,sfx,'o',.9,.25));
   const ob=osc('sine',55,end),obg=gain(),obl=filt('lowpass',160,.7);ob.frequency.exponentialRampToValueAtTime(32,end+1.2);env(obg,end,.03,.5,1.4);ob.connect(obl);obl.connect(obg);out(obg,sfx,.4);play(ob,end,1.6);
  },
- jump(t){ // pay energy and skip through time
-  blip(t,1000,280,.28,.22,'sine');
-  const n=noise(t,.8),b=filt('bandpass',300,3),g=gain();b.frequency.setValueAtTime(300,t);b.frequency.exponentialRampToValueAtTime(4000,t+.6);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.55);g.gain.exponentialRampToValueAtTime(.0001,t+.75);n.connect(b);b.connect(g);out(g,sfx,.4);
+ jump(t){ // skipping ahead in time (Anu, Dec 14: wanted its own sound): a low pull that bends down, a deep step through, ripples after
+  const P=.7,land=t+P;
+  // a reversed swell of low air that cuts off as you step through
+  const n=noise(t,P+.05),lp=filt('lowpass',180,1.2),ng=gain();lp.frequency.setValueAtTime(180,t);lp.frequency.exponentialRampToValueAtTime(950,land);ng.gain.setValueAtTime(.0001,t);ng.gain.exponentialRampToValueAtTime(.32,land-.02);ng.gain.linearRampToValueAtTime(.0001,land+.03);n.connect(lp);lp.connect(ng);out(ng,sfx,.25);
+  // time slowing: a low tone that sags like a tape winding down
+  [0,7].forEach((d,k)=>{const o=osc('triangle',mtof(45+d),t);o.detune.value=k?6:-6;o.frequency.exponentialRampToValueAtTime(mtof(33+d),land);const f=filt('lowpass',500,2),g=gain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,land-.1);g.gain.exponentialRampToValueAtTime(.0001,land+.05);o.connect(f);f.connect(g);out(g,sfx,.3);play(o,t,P+.2)});
+  // one pass of air from side to side
+  const w=noise(t+.2,.6),wb=filt('bandpass',300,1.4),wg=gain();wb.frequency.setValueAtTime(300,t+.2);wb.frequency.exponentialRampToValueAtTime(800,t+.55);wg.gain.setValueAtTime(.0001,t+.2);wg.gain.exponentialRampToValueAtTime(.14,t+.5);wg.gain.exponentialRampToValueAtTime(.0001,t+.75);w.connect(wb);wb.connect(wg);
+  if(ctx.createStereoPanner){const pn=ctx.createStereoPanner();pn.pan.setValueAtTime(-.8,t+.2);pn.pan.linearRampToValueAtTime(.8,t+.75);wg.connect(pn);out(pn,sfx,.2)}else out(wg,sfx,.2);
+  // the step through: a deep, soft thud
+  const th=osc('sine',78,land),tg=gain();th.frequency.exponentialRampToValueAtTime(34,land+.35);env(tg,land,.004,.6,.5);th.connect(tg);out(tg,sfx,.3);play(th,land,.6);
+  // ripples spreading out in the new time, low and watery
+  [50,57,55,62].forEach((m,k)=>waterPluck(land+.08+k*.14,m,.13-k*.02,sfx,false));
  },
  dice(t){ // o.ticks: seconds of each face change; o.land: when it lands
   (this.ticks||[]).forEach(d=>{click(t+d,1500+Math.random()*2200,.4,sfx,.01);blip(t+d,700+Math.random()*300,500,.03,.06,'sine')});
@@ -302,7 +312,7 @@ const FX={
  decode(t){for(let k=0;k<14;k++){const tt=t+k*.03;blip(tt,1500+Math.random()*2800,1500+Math.random()*2800,.02,.018,'square')}}
 };
 /* how long the music stays dipped under each effect (seconds); 0 = no dip */
-const HOLD={destroy:6,warp:3.6,oracle:3.4,dice:1.2,coin:1.2,rare:1.4,rps:1.3,wrong:1.2,worked:.9,hitFate:.7,hitYou:.4,glitch:.8,jump:.6,click:0,decode:0,statUp:0,statDown:0,energy:0,card:.3,heal:.3,flat:.4};
+const HOLD={destroy:6,warp:3.6,oracle:3.4,dice:1.2,coin:1.2,rare:1.4,rps:1.3,wrong:1.2,worked:.9,hitFate:.7,hitYou:.4,glitch:.8,jump:1.2,click:0,decode:0,statUp:0,statDown:0,energy:0,card:.3,heal:.3,flat:.4};
 
 function fx(name,o={}){
  if(!ready()||!FX[name])return;
