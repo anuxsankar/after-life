@@ -178,13 +178,21 @@ function drawFight(){const F=FIGHT,e=F.e,B=F.B;panel.innerHTML=`${tagsHtml(e)}<h
 function stageH(){const st=document.querySelector('.fstage');if(st&&st.offsetParent)document.documentElement.style.setProperty('--stageh',(st.offsetHeight+12)+'px')}
 function updFight(hps){const F=FIGHT;if(!F)return;document.querySelectorAll('#frow .fslot').forEach(el=>{const x0=F.cs[+el.dataset.i];const x={hp:hps?hps[+el.dataset.i]:x0.hp,max:x0.max};el.classList.toggle('ko',x.hp<=0);el.querySelector('.hpb i').style.width=(100*x.hp/x.max)+'%';el.querySelector('.hpb b').textContent=x.hp>0?x.hp+'/'+x.max:'Fallen'})}
 /* the round: fate's own box with its dice, the disaster's next hit beside it; the cards show the rest */
-function fateBox(roll,coin){return `<span class="fl">Fate</span><span class="die${roll<0?' bad':roll>0?' good':''}" id="fdie" aria-label="Fate ${sgn(roll)}">${sgn(roll)}</span><span class="ft">${roll?`${sgn(roll)} to your hit`:'No change'}<small>this round</small></span>${coin?`<button id="refate">${I('coin')}Reroll · 1 coin</button>`:''}`}
+/* fate dice: a 3D cube with the six fate faces (−2..+3). Rolls with real tumbles and lands on its face. */
+const FACEROT=[[0,0],[0,-90],[0,-180],[0,90],[-90,0],[90,0]],FACECL=['f','r','b','l','t','u'];
+const cubeRot=(v,sx=0,sy=0)=>{const r=FACEROT[Math.max(0,FATE.indexOf(v))];return `rotateX(${r[0]+sx-14}deg) rotateY(${r[1]+sy+18}deg)`};
+/* die3(roll,col): col is the dice colour (fate = gold); the d20 can reuse it with the era colour. */
+function die3(roll,col='#ffd166'){return `<span class="die3${roll<0?' bad':roll>0?' good':''}" id="fdie" style="--dc:${col}" aria-label="Fate ${sgn(roll)}"><span class="cube" style="transform:${cubeRot(roll)}">${FATE.map((v,i)=>`<b class="fc ${FACECL[i]}${v<0?' n':v>0?' p':''}">${sgn(v)}</b>`).join('')}</span><i class="shd"></i></span>`}
+function fateBox(roll,coin){return `<span class="fl">Fate</span>${die3(roll)}<span class="ft">${roll?`${sgn(roll)} to your hit`:'No change'}<small>this round</small></span>${coin?`<button id="refate">${I('coin')}Reroll · 1 coin</button>`:''}`}
 function roundAsk(anim){const F=FIGHT;if(!F||F.over)return;const m=F.B.mv[F.r];const roll=F.rolls[F.r]||0;const coin=(S.coins||0)>0&&!F.rr;
  $('#fatebox').innerHTML=fateBox(roll,coin);
  $('#nxbox').innerHTML=`<span class="fl">Round ${F.r+1} of ${F.B.mv.length} · its next move</span><b class="nxn">${esc(m[0])}</b><span class="nxh">${m[1]==='all'?`Hits <b>every card</b> for <b>${m[2]}</b>`:`Hits the card you play for <b>${m[2]}</b>`}</span><span class="nxt muted">Tap a card to play it.${F.started?'':` <button id="chgCards">${I('cards')}Change cards</button>`}</span>`;
  $('#frow').innerHTML=rowHtml();$('#rstrip').innerHTML=resHtml();stageH();if(anim!==false)rollDie(roll);window.kbMark&&kbMark(document.querySelector('#frow .fslot[tabindex]'))}
 /* the dice tumbles through faces, then lands on this round's fate */
-function rollDie(final){const d=$('#fdie');if(!d||RM)return;let n=0;d.classList.add('rolling');const t=setInterval(()=>{d.textContent=sgn(FATE[Math.floor(Math.random()*6)]);if(++n>=9){clearInterval(t);d.textContent=sgn(final);d.classList.remove('rolling');d.classList.add('land');setTimeout(()=>d.classList.remove('land'),400)}},60)}
+function rollDie(final){const d=$('#fdie');if(!d||RM)return;const c=d.querySelector('.cube');const cls=d.className;d.className='die3 rolling';
+ c.style.transition='none';c.style.transform=`rotateX(${Math.random()*360}deg) rotateY(${Math.random()*360}deg)`;void c.offsetWidth;
+ const sx=360*(2+Math.floor(Math.random()*2)),sy=360*(2+Math.floor(Math.random()*2));c.style.transition='transform 1.15s cubic-bezier(.15,.7,.25,1)';c.style.transform=cubeRot(final,sx,sy);
+ setTimeout(()=>{d.className=cls+' land';setTimeout(()=>d.classList.remove('land'),450)},1150)}
 function reFate(){const F=FIGHT;if(!F||F.busy||F.over||F.rr||!(S.coins>0))return;S.coins--;F.rr=1;const o=F.rolls[F.r];F.rolls[F.r]=F.rolls[F.spare++]??FATE[Math.floor(Math.random()*6)];const p=document.createElement('p');p.className='rd2';p.textContent=`You spent a coin: fate ${sgn(o)} becomes ${sgn(F.rolls[F.r])}.`;$('#blog').appendChild(p);fightSave();roundAsk();refresh()}
 /* mid-fight saves: a refresh carries on from the same round with the same rolls */
 function fightSave(){const F=FIGHT;if(!F||!F.started)return;S.fstate={id:F.e.id,r:F.r,hp:F.hp,hps:F.cs.map(x=>x.hp),sl:F.cs.map(x=>x.slot),rolls:F.rolls,spare:F.spare,rr:F.rr||0,ids:F.party.map(c=>c.fill?null:cardId(c))};saveRun()}
