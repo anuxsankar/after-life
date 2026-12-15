@@ -1292,3 +1292,13 @@ body[data-scr="boss"] .zone{overflow:clip}
 .fslot .x2{top:-11px;left:8px;right:auto;font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.04em;padding:2px 7px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .fslot .x2 b{font-size:14px;letter-spacing:0}
 @media(max-width:800px){.fslot .x2{top:-9px;left:4px;right:auto;font-size:9px;padding:1px 5px;gap:3px}.fslot .x2 b{font-size:11px}}
+/* Dec 16: one place to choose cards; reserves are full-size cards; calmer next-attack box */
+.fhd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;min-height:30px}
+.fhd .fl em,.rstrip .rsl em{font-style:normal;text-transform:none;letter-spacing:0;color:var(--faint);margin-left:6px;font-family:var(--sans);font-size:12px}
+.fchoose{float:right;margin:-4px 0 0 10px}
+.rslot{width:auto}.rslot .pcard.res{opacity:.85}.rslot .pcard.res .part{display:block}
+.rslot .pcard.rph{display:grid;place-items:center;border:1px dashed var(--line2);background:none;color:var(--faint);font-family:var(--mono)}
+.rslot .pcard.res{height:19.375em}
+.nxbox{border-color:var(--line);background:#0b0b0a}
+.nxbox .fl{color:var(--dim)}
+@media(max-width:800px){.rrow.frow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rslot .pcard.md{font-size:min(12px,calc((100vw - 70px) / 3 / 13.9))}.fhd{margin-bottom:6px}.fhd .fl em{display:none}}
