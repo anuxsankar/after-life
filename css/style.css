@@ -1145,3 +1145,11 @@ body[data-scr="boss"] .zone{overflow:clip}
 #menu .mft{font:13px var(--mono);text-transform:uppercase;color:var(--ink)}
 #menu .mfp{font-size:13px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #menu .mfb{padding:0 0 14px}
+/* time jump: everything outside the art picks up interference while the art warps (Anu, Dec 15) */
+body.interf #bar,body.interf #side,body.interf #panel,body.interf #move,body.interf .zl{animation:interf .14s steps(2) infinite;text-shadow:2px 0 #ff4b3a66,-2px 0 #7fe0d466}
+body.interf #side,body.interf #panel,body.interf #move{position:relative}
+body.interf #side::after,body.interf #panel::after,body.interf #move::after,body.interf #bar::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#7fe0d40d 0 1px,transparent 1px 3px),linear-gradient(180deg,transparent 0 40%,#e8e6df14 45%,transparent 52%);background-size:100% 100%,100% 300%;animation:band .45s linear infinite;mix-blend-mode:screen}
+@keyframes interf{0%{transform:translateX(0);opacity:1}25%{transform:translateX(-3px) skewX(-1deg);opacity:.75}50%{transform:translateX(2px);opacity:.9}75%{transform:translateX(-1px) skewX(1deg);opacity:.6}}
+@keyframes band{from{background-position:0 0,0 0}to{background-position:0 0,0 -300%}}
+@media(prefers-reduced-motion:reduce){body.interf *{animation:none!important}}
+

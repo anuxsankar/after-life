@@ -204,3 +204,7 @@ Anu's notes after playing v0.21, built as one batch:
 - Corner labels now name the scene and a small living fact (windows lit, animals, fireflies) and the local time this last evening.
 - On a key press the camera tilts up to the sky while things go wrong below (birds scatter, animals bolt, lights flicker, the sea pulls back, fireflies go out), the first sign appears in the sky, then the world ends one of the same four ways and clears to the starry void and "The world as we know it has ended."
 - Code: js/22a-scenes.js (art), js/22-intro.js (scene cycle, camera tilt, endings). The opening music is unchanged.
+
+## Dec 15, 2026: time jump warp plays inside the art
+- Anu: when travelling to a different time, the warp animation should play in the art, and the rest of the screen should glitch like interference.
+- Built: a successful jump now calls doWarp() (js/07-art.js): the art box becomes a tunnel of streaking stars, the old moment falls away and the new one forms. While it plays, body.interf adds jitter, RGB split and moving scan lines to the header, sidebar, panel and move area (css/style.css). Death paths still use the old glitch. Off under reduced motion.

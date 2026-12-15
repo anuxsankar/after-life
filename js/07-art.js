@@ -47,7 +47,7 @@ const SC={
 };
 let sceneKey='void',sceneVar=null,glitch=0,t0=performance.now(),lastF=0;
 function frame(now){requestAnimationFrame(frame);if(now-lastF<80)return;lastF=now;draw((now-t0)/1000);if(typeof drawMini==='function'&&now-lastMini>400){lastMini=now;drawMini((now-t0)/1000)}}
-function draw(t){clear();(SC[sceneKey]||SC.void)(t,sceneVar);if(S&&S.strat&&['event','result','trail','duel','oracle'].includes(S.scr))worldMarks(t);if(S&&S.mood&&['result','trail'].includes(S.scr))moodMarks(t);let amb=S&&S.scr!=='start'?Math.max(0,3-S.st.peace)*.004:0;if(glitch>0||Math.random()<amb){const g=glitch>0?glitch:.25;for(let y=0;y<ROWS;y++){if(Math.random()<g*.5){const off=Math.floor((Math.random()-.5)*g*14);G[y]=G[y].slice(off).concat(G[y].slice(0,off));C[y]=C[y].slice(off).concat(C[y].slice(0,off))}for(let x=0;x<COLS;x++)if(Math.random()<g*.35){G[y][x]='#%&@$!?/\\|<>=+'[Math.floor(Math.random()*14)];C[y][x]=[2,3,4,6][Math.floor(Math.random()*4)]}}}flush()}
+function draw(t){clear();(SC[sceneKey]||SC.void)(t,sceneVar);if(S&&S.strat&&['event','result','trail','duel','oracle'].includes(S.scr))worldMarks(t);if(S&&S.mood&&['result','trail'].includes(S.scr))moodMarks(t);let amb=S&&S.scr!=='start'?Math.max(0,3-S.st.peace)*.004:0;if(glitch>0||Math.random()<amb){const g=glitch>0?glitch:.25;for(let y=0;y<ROWS;y++){if(Math.random()<g*.5){const off=Math.floor((Math.random()-.5)*g*14);G[y]=G[y].slice(off).concat(G[y].slice(0,off));C[y]=C[y].slice(off).concat(C[y].slice(0,off))}for(let x=0;x<COLS;x++)if(Math.random()<g*.35){G[y][x]='#%&@$!?/\\|<>=+'[Math.floor(Math.random()*14)];C[y][x]=[2,3,4,6][Math.floor(Math.random()*4)]}}}if(warpK>=0)warpArt(t);flush()}
 
 /* the scene reacts to your world */
 function worldMarks(t){const L=S.st,y0=curY(),R=ROWS-1,tf=Math.floor(t*4);
@@ -66,4 +66,14 @@ if(S.scars)for(let i=0;i<S.scars;i++)pt(2+i*2,R,'x',2)}
 function moodMarks(t){const good=S.mood==='good',tf=Math.floor(t*3);if(good){for(let i=0;i<Math.floor(COLS/3);i++){const x=Math.floor(hr(i,1,77)*COLS),y=Math.floor(hr(i,2,77)*ROWS);if(G[y][x]===' '&&Math.sin(t*2+i)>.2)pt(x,y,hr(i,tf,5)>.6?'*':'+',1)}for(let x=0;x<COLS;x+=2)if(hr(x,3,79)>.55)pt(x,ROWS-1,Math.sin(t*2+x)>0?'"':',',1)}else{for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){if(G[y][x]!==' '&&hr(x,y,81)<.22){C[y][x]=5}}for(let i=0;i<Math.floor(COLS/6);i++){const x=Math.floor(hr(i,1,83)*COLS),y=ROWS-1-Math.floor(hr(i,2,83)*3);pt(x,y,hr(i,tf,7)>.5?'x':'/',7)}}}
 function setScene(k,v){sceneKey=k;sceneVar=v||null;measure();if(RM)draw(1)}
 function flashScene(){if(RM)return;pre.classList.remove('flash');void pre.offsetWidth;pre.classList.add('flash')}
+/* a time jump: the art becomes a tunnel of streaking stars; the old moment falls away, the new one forms out of it.
+   Meanwhile the rest of the screen picks up interference (body.interf in css/style.css). Anu, Dec 15. */
+let warpK=-1;
+function warpArt(t){const k=warpK,I=Math.sin(Math.PI*k),cx=COLS/2,cy=ROWS/2;
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(hr(x,y,Math.floor(t*20))<I*1.1){G[y][x]=' ';C[y][x]=0}
+  const sp=k<.5?k*2:2-k*2;
+  for(let i=0;i<Math.round(COLS*1.6);i++){const a=hr(i,1,13)*6.283;let z=(hr(i,2,13)-t*(.4+sp*2.2))%1;if(z<=0)z+=1;const r=.06/z,len=1+sp*sp*9*(1-z),ca=Math.cos(a),sa=Math.sin(a);
+    const g=Math.abs(ca)>.92?'-':Math.abs(sa)>.8?'|':ca*sa>0?'\\':'/';for(let j=0;j<len;j++){const rr=r*COLS*.5+j;const x=cx+ca*rr,y=cy+sa*rr*.45;if(x<0||x>=COLS||y<0||y>=ROWS)break;pt(x,y,j===0?'.':g,z<.3?6:z<.6?1:5)}}
+  if(I>.5)for(let i=0;i<8;i++){const an=i/8*6.283+t*4;pt(cx+Math.cos(an)*(2+sp*4)*2,cy+Math.sin(an)*(1+sp*2),'*',6)}}
+function doWarp(ms=1150){return new Promise(r=>{if(RM){r();return}document.body.classList.add('interf');const st=performance.now();const iv=setInterval(()=>{const k=(performance.now()-st)/ms;warpK=Math.min(1,k);if(k>=1){clearInterval(iv);warpK=-1;document.body.classList.remove('interf');r()}},30)})}
 function doGlitch(ms=900){return new Promise(r=>{if(RM){r();return}pre.classList.remove('tear');void pre.offsetWidth;pre.classList.add('tear');const st=performance.now();const iv=setInterval(()=>{const k=(performance.now()-st)/ms;glitch=k<.5?.2+k*1.4:Math.max(0,.9-(k-.5)*1.8);if(k>=1){clearInterval(iv);glitch=0;r()}},40)})}
