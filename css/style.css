@@ -1310,3 +1310,7 @@ body.interf #side::after,body.interf #panel::after,body.interf #move::after,body
 .nxbox{border-color:var(--line);background:#0b0b0a}
 .nxbox .fl{color:var(--dim)}
 @media(max-width:800px){.rrow.frow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rslot .pcard.md{font-size:min(12px,calc((100vw - 70px) / 3 / 13.9))}.fhd{margin-bottom:6px}.fhd .fl em{display:none}}
+
+/* ---------- Dec 16: welcome wallpapers (glyph light) fill the title screen ---------- */
+#iwall{position:fixed;inset:0;width:100%;height:100%;border:0;background:#04050b;z-index:5}
+#intro.walling #iui{visibility:hidden}
