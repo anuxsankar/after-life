@@ -1302,3 +1302,6 @@ body[data-scr="boss"] .zone{overflow:clip}
 .nxbox{border-color:var(--line);background:#0b0b0a}
 .nxbox .fl{color:var(--dim)}
 @media(max-width:800px){.rrow.frow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rslot .pcard.md{font-size:min(12px,calc((100vw - 70px) / 3 / 13.9))}.fhd{margin-bottom:6px}.fhd .fl em{display:none}}
+/* costs share the Works line (Anu): gains in the era colour, costs in gold, side by side */
+.ch .fx .g .dn{color:#f1c27a}
+.ch{padding:10px 14px;gap:4px 12px}.ch .fx{gap:5px}.ch .fx .say{margin-bottom:1px}
