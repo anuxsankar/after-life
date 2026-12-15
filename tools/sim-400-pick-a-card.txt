@@ -1,0 +1,41 @@
+
+After Life simulation: 400 runs, policy best
+
+Average ladder step by way to play (0-10), and how many runs reached each step:
+  builder    5.91   spread 0 0 10 0 11 11 1 6 3 8 8
+  peace      6.09   spread 0 0 9 0 5 4 19 6 1 5 8
+  gardener   7.16   spread 0 0 7 0 0 13 0 10 3 5 19
+  greedy     5.12   spread 0 0 10 0 11 8 18 6 0 2 2
+  kind       7.11   spread 0 0 4 0 1 12 3 4 17 9 7
+  gambler    6.47   spread 0 0 6 0 4 10 12 5 5 6 9
+  watcher    5.65   spread 0 0 10 0 12 10 3 9 1 5 7
+  all        6.21
+
+How runs ended: { stat: 161, ended: 75, fight: 133, 'ran out': 31 }
+Top causes: ended 75, stat:fair 55, fight:toba 53, stat:peace 44, fight:arkhipov 39, ran out 31, stat:life 23, fight:ai 13, stat:wealth 12, stat:people 10, fight:heat 8, stat:trust 7
+Futures: { united: 39, machines: 48, garden: 65, stars: 24 }
+Ran out of energy: 7.8%   average energy left: 41.2   average stops: 19.7   priced choices taken per run: 2.1   fighters at a boss: 13.2
+
+Cards that fell per fight: 0.71   rounds in a won fight: 3.01   cards held at a fight: 13.2
+
+Boss fights (win / close / lose):
+  toba         338 / 9 / 53   win 85%
+  plague       243 / 13 / 74   win 74%
+  flu1918      102 / 3 / 8   win 90%
+  arkhipov     234 / 11 / 39   win 82%
+  petrov       113 / 0 / 5   win 96%
+  crash        39 / 0 / 1   win 98%
+  mirror       16 / 1 / 4   win 76%
+  seen         76 / 7 / 6   win 85%
+  bronze       108 / 3 / 11   win 89%
+  rome         46 / 1 / 9   win 82%
+  lastday      21 / 0 / 0   win 100%
+  ai           26 / 5 / 13   win 59%
+  heat         52 / 3 / 8   win 83%
+  upload       26 / 2 / 2   win 87%
+  boil         38 / 1 / 0   win 97%
+  leave        16 / 3 / 5   win 67%
+  swarmbreak   6 / 0 / 1   win 86%
+  dimming      20 / 3 / 2   win 80%
+
+Never reached (not even skipped): raptor, heron, mingworld, flares, natives

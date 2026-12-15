@@ -62,17 +62,17 @@ applyFx=function(fx,m=1,why,src){if(S&&(S.shield||S.prep)&&fx){const e2=eff(fx);
 
 /* ---------- showing it ---------- */
 function sigLine(e,c){const g=WAYSIG[S.strat];if(!g)return '';let d='';
- if(c.sig==='invest')d=`Pays later: <b>${fxText(c.later)}</b> when you reach ${esc(nextEra(e))}.`;
- else if(c.sig==='take')d=`The bill: <b>${fxText(c.later)}</b> when you reach ${esc(nextEra(e))}.`;
- else if(c.sig==='protect'){const w=TR().slice().sort((a,b)=>S.st[a]-S.st[b])[0];d=`Shields ${SI(w)} (your weakest now) from its next loss.`}
- else if(c.sig==='prepare')d=S.prep?'You are already prepared. This adds nothing more.':'The next disaster that hits you does no harm.';
- else if(c.sig==='settle')d='It can’t go wrong.';
- else if(c.sig==='look')d=`${I('energy')}Energy +5, and +15% on every choice at your next stop.`;
- else if(c.sig==='don')d='It works or it goes wrong. Nothing in between.';
- return `<div class="sig">${I('star')}<b>${esc(g.n)}:</b> <span>${d}</span></div>`}
-function prLine(e,c,i){const pr=prOf(e,c,i);if(!pr)return '';return Object.entries(pr).filter(([t,v])=>v).map(([t])=>{const b=fState(t);if(b.idx<0&&curY()<-3.5e6)return '';const p=(S.prog[t]||0);if(p>=2||!b.next)return '';return `<div class="pr">${I(FIRSTS[t].ic)}Also: ${esc(FIRSTS[t].n)} moves ahead of our history (${esc(b.next[1])})</div>`}).join('')}
+ if(c.sig==='invest')d=`${dHtml(eff(c.later))} <span class="nil">at ${esc(nextEra(e))}</span>`;
+ else if(c.sig==='take')d=`${dHtml(eff(c.later))} <span class="nil">at ${esc(nextEra(e))}</span>`;
+ else if(c.sig==='protect'){const w=TR().slice().sort((a,b)=>S.st[a]-S.st[b])[0];d=`Shields ${SI(w)} from its next loss`}
+ else if(c.sig==='prepare')d=S.prep?'Already prepared. Adds nothing.':'Next disaster does no harm';
+ else if(c.sig==='settle')d='Can’t go wrong';
+ else if(c.sig==='look')d=`${I('energy')}Energy +5 · +15% at your next stop`;
+ else if(c.sig==='don')d='Works or fails. Nothing in between.';
+ return `<div class="r sig"><span class="l">${esc(g.n)}</span><span class="v">${d}</span></div>`}
+function prLine(e,c,i){const pr=prOf(e,c,i);if(!pr)return '';return Object.entries(pr).filter(([t,v])=>v).map(([t])=>{const b=fState(t);if(b.idx<0&&curY()<-3.5e6)return '';const p=(S.prog[t]||0);if(p>=2||!b.next)return '';return ` <span class="pr" title="${esc(FIRSTS[t].n)} moves ahead of our history">${I(FIRSTS[t].ic)}${esc(b.next[1])} sooner</span>`}).join('')}
 const _choiceHtml=choiceHtml;
-choiceHtml=function(e,c,i){let h=_choiceHtml(e,c,i);const x=(c.sig?sigLine(e,c):'')+prLine(e,c,i);if(x)h=h.replace('<div class="w">',x+'<div class="w">');if(c.sig)h=h.replace('class="ch','class="ch sigch');return h};
+choiceHtml=function(e,c,i){let h=_choiceHtml(e,c,i);h=h.replace('<!--works+-->',prLine(e,c,i)).replace('<!--rows+-->',c.sig?sigLine(e,c):'');if(c.sig)h=h.replace('class="ch','class="ch sigch');return h};
 
 /* a toast when a new first appears in your timeline */
 const _renderEvent=renderEvent;
