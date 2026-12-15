@@ -1207,3 +1207,13 @@ body[data-scr="boss"] .zone{overflow:clip}
 @media(max-width:640px){.ch{grid-template-columns:20px minmax(0,1fr) 56px;gap:6px 10px;padding:10px}.ch .odds b{font-size:20px}.ch .fx .r{grid-template-columns:48px minmax(0,1fr);gap:6px}.ch h3{font-size:16px}}
 .ch .fx .pr{display:inline!important}.ch .fx .pr .ic{display:inline-block;vertical-align:-2px;margin-right:.35em}
 @media(max-width:640px){.ch{grid-template-areas:"k t o" ". f f"}.ch .odds{grid-row:1;align-self:start}.ch .fx{grid-column:2/4}}
+/* choice cards explain themselves: the consequence in words, then the numbers */
+.ch .fx{gap:8px}
+.ch .fx .r{grid-template-columns:62px minmax(0,1fr)}
+.ch .fx .r .v{display:block}
+.ch .fx .r .vs{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.ch .fx .r .vs>span{display:inline-flex;align-items:center;gap:.35em;white-space:nowrap}
+.ch .fx .say{margin:0 0 3px;font:400 14.5px/1.45 var(--sans);color:var(--ink)}
+.ch .fx .r.who .vs{white-space:normal;color:var(--ink);font-size:14px}
+@media(max-width:640px){.ch .fx .r{grid-template-columns:1fr;gap:2px}.ch .fx .say{font-size:14px}}
+.ch .fx .vs:empty{display:none}.ch .fx .say:last-child{margin:0}
