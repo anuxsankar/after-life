@@ -1250,3 +1250,41 @@ body[data-scr="boss"] .zone{overflow:clip}
 .ch .fx .w .dn,.ch .fx .w .dn[data-k]{color:var(--dim)}
 @media(max-width:640px){.ch h3{font-size:17px}}
 .ch .fx .pr{color:var(--dim)}
+/* Dec 16: fate's hand throws an ASCII die; next attack stands out; reserves get card spaces */
+.rnow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.fatebox,.nxbox{padding:12px 14px;min-height:0}
+.fatebox{display:flex;flex-direction:column;gap:6px;border-color:color-mix(in srgb,#ffd166 40%,var(--line))}
+.fatebox .fl{color:#ffd166}
+.fscene{margin:0;font:12px/1.1 var(--mono);color:var(--dim);white-space:pre;overflow:hidden}
+.fscene i{font-style:normal}.fscene .h{color:var(--ink)}.fscene .t{color:var(--line2)}
+.fscene .d{color:#ffd166}.fscene .d.bad{color:var(--red)}.fscene .d.good{color:#ffd166}
+.fatebox.land .fscene .d{text-shadow:0 0 10px color-mix(in srgb,#ffd166 60%,transparent)}
+.fres{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:auto}
+.fres .ft{font-size:14px;color:var(--dim);transition:opacity .2s}.fres .ft b{font:700 20px var(--mono);color:var(--ink);margin-right:4px}
+.fres .ft.good b{color:#ffd166}.fres .ft.bad b{color:var(--red)}
+.fatebox.rolling .ft{opacity:0}
+.fatebox #refate{grid-column:auto;margin-left:auto}
+.nxbox{gap:6px;border-color:color-mix(in srgb,var(--red) 45%,var(--line));background:color-mix(in srgb,var(--red) 6%,#0b0b0a)}
+.nxbox .fl{color:var(--red)}
+.nxbox .nxn{font:20px var(--mono);color:var(--ink)}
+.nxbox .nxh{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--dim)}.nxbox .nxh b{color:var(--ink);font-weight:500}
+.nxbox .nxd{display:inline-flex;align-items:center;gap:5px;font:700 22px var(--mono);color:var(--red);margin-left:auto}
+.nxbox .nxt{font-size:14px;color:var(--dim);margin-top:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rstrip{display:block;margin-top:14px}
+.rstrip .rsl{display:block;margin-bottom:6px}.rstrip .rsl em{font-style:normal;text-transform:none;letter-spacing:0;color:var(--faint);margin-left:6px;font-family:var(--sans);font-size:12px}
+.rrow{display:flex;gap:14px;flex-wrap:wrap}
+.rslot{display:flex;flex-direction:column;gap:4px;width:150px}
+.rslot .rl{font:10.5px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--faint)}
+.rslot.up .rl{color:var(--ink)}
+.rslot .pcard.res{opacity:.82;border-style:dashed}.rslot.up .pcard.res{opacity:1}
+.rslot .pcard.res .part{display:none}
+.rslot.out{opacity:.4}.rslot.out .pn{text-decoration:line-through}
+.rslot .rempty{border:1px dashed var(--line2);border-radius:6px;min-height:120px;display:grid;place-items:center;color:var(--faint);font:12px var(--mono)}
+@media(max-width:800px){.rnow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}.fatebox,.nxbox{padding:8px}
+ .fscene{font-size:min(10px,calc((50vw - 34px) / 34 / .62))}.fres .ft{font-size:12px}.fres .ft b{font-size:16px}.fatebox #refate{font-size:12px;padding:2px 6px;min-height:26px;margin-left:0}
+ .nxbox .nxn{font-size:15px}.nxbox .nxh{font-size:12.5px;gap:6px}.nxbox .nxd{font-size:17px}.nxbox .nxt{font-size:12px}
+ .rrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rslot{width:auto}.rslot .pcard.res{font-size:min(10px,calc((100vw - 70px) / 3 / 13.9))}.rslot .rempty{min-height:90px}}
+.fatebox{align-items:stretch;text-align:left}.fatebox .fl{text-align:left}
+.fscene{font-size:13.5px;align-self:center}
+@media(max-width:800px){.fatebox .ft{display:inline}.fscene{font-size:min(10px,calc((50vw - 34px) / 34 / .62))}}
+.rslot .pcard.res{min-height:0;height:auto}.rslot .pcard.res .pst{margin-top:6px}

@@ -133,7 +133,7 @@ document.addEventListener('pointerup',e=>{if(!DRAG)return;const D=DRAG;DRAG=null
 document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('.board .dc');if(!d||d._nodrop)return;tapCard(d.dataset.cid)});
 document.addEventListener('keydown',e=>{const d=e.target.closest&&e.target.closest('.board .dc');if(d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tapCard(d.dataset.cid)}});
 /* the forecast plays the fight out with a careful pick each round and no help from fate */
-function forecastHtml(B,party,e,short){const NS=slotsOf(B);const P=(party||[]).slice(0,NS);while(P.length<NS)P.push(null);const RS=(party||[]).slice(NS);while(RS.length<resOf(B))RS.push(null);const f=simFight(B,P.concat(RS).map(c=>c||FILLER),B.mv.map(()=>0));
+function forecastHtml(B,party,e,short){const NS=slotsOf(B);const P=(party||[]).slice(0,NS);while(P.length<NS)P.push(null);const RS=(party||[]).slice(NS);while(RS.length<resOf(B))RS.push(null);const f=simFight(B,P.map(c=>c||FILLER).concat(RS.filter(Boolean)),B.mv.map(()=>0));
  const v=f.res==='win'?['good','likely to win']:f.res==='close'?['flat','too close to call']:['bad','likely to lose'];if(short)return `<b class="${v[0]}">${v[1]}</b>`;
  const fell=f.cs.filter(x=>!x.c.fill&&x.hp<=0).length;const nv=P.filter(c=>!c).length;
  return `<b class="${v[0]}">${v[1][0].toUpperCase()+v[1].slice(1)}</b>${f.res==='win'?(fell?`, but ${fell} card${fell>1?'s':''} may fall`:', and your cards should all come home'):''}.${nv?` Villagers fill ${nv} empty place${nv>1?'s':''}.`:''}`}
@@ -149,7 +149,7 @@ function autoFill(B){const P=partyFor(B);formIdx(B).forEach((k,n)=>{const c=P[n]
 /* the fight screen: your cards are picked for you (change them before the first round), then each round you tap one */
 function renderBoss(keep){if(!keep)scrollTo(0,0);setMove('');const e=byId[S.cur];const B=bossOf(e);setScene(e.sc,e.v);
  const sv=S.fstate&&S.fstate.id===e.id?S.fstate:null;let P;
- if(sv)P=sv.ids.map(id=>id&&fighters().find(c=>c.id===id)||FILLER);else{autoFill(B);P=partyFor(B).map(c=>c||FILLER)}
+ if(sv)P=sv.ids.map(id=>id&&fighters().find(c=>c.id===id)||FILLER);else{autoFill(B);P=partyFor(B).map((c,j)=>c||(j<slotsOf(B)?FILLER:null)).filter(Boolean)}
  FIGHT=newFight(B,P,fateRolls(e));FIGHT.e=e;FIGHT.party=P;
  if(sv){const F=FIGHT;F.r=sv.r;F.hp=sv.hp;F.rolls=sv.rolls;F.spare=sv.spare;F.rr=sv.rr;F.started=true;F.cs.forEach((x,i)=>{x.hp=sv.hps[i];if(sv.sl)x.slot=sv.sl[i]})}
  S.scr='fighting';if(!keep)S.fights=(S.fights||0)+(sv?0:1);saveRun();drawFight();
@@ -173,26 +173,33 @@ function fcard(x,i){const F=FIGHT,c=x.c;const live=x.hp>0&&!F.over;const w2=mult
  return `<div class="fslot${x.hp<=0?' ko':''}${w2?' wk2':''}" data-i="${i}"${live?' tabindex="0" role="button"':''} aria-label="${esc(c.n)}. ${live?'Play this card.':'Fallen.'}">${w2?'<span class="x2" title="Its weak spot: this card hits twice as hard">×2</span>':''}${bigCard(c,c.fill?'md filler':'md')}<div class="hpb"><i style="width:${100*x.hp/x.max}%"></i><b>${x.hp>0?x.hp+'/'+x.max:'Fallen'}</b></div>${o}</div>`}
 const rowHtml=()=>inPlay(FIGHT).map(x=>fcard(x,FIGHT.cs.indexOf(x))).join('');
 /* reserves wait below your cards; fallen cards that were replaced are listed there too */
-function resHtml(){const F=FIGHT;const R=F.cs.filter(x=>x.slot==null);if(!R.length)return '';return `<span class="rsl">Reserves</span>${R.map(x=>`<span class="rsv${x.hp<=0?' out':''}">${x.c.k?SI(x.c.k):I('people')}<b>${esc(x.c.n)}</b><em>${x.hp>0?`Hit ${x.atk} · Health ${x.hp}`:'Fallen'}</em></span>`).join('')}`}
+function resHtml(){const F=FIGHT;const R=F.cs.filter(x=>x.slot==null);const n=resOf(F.B);if(!n)return '';let first=true;
+ const slots=Array.from({length:Math.max(n,R.length)},(_,j)=>{const x=R[j];if(!x)return `<div class="rslot empty"><span class="rl">Reserve ${j+1}</span><div class="rempty">Empty</div></div>`;const up=x.hp>0&&first;if(up)first=false;
+  return `<div class="rslot${x.hp<=0?' out':''}${up?' up':''}"><span class="rl">${x.hp<=0?'Fallen':up?'Steps in next':'Reserve '+(j+1)}</span>${bigCard(x.c,'sm res')}</div>`}).join('');
+ return `<span class="rsl">Reserves <em>step in when a card falls</em></span><div class="rrow">${slots}</div>`}
 function drawFight(){const F=FIGHT,e=F.e,B=F.B;panel.innerHTML=`${tagsHtml(e)}<h1>${esc(B.name)}</h1>${historyFold(e)?`<div class="bhist">${historyFold(e)}</div>`:''}<div class="arena2"><div class="acol" id="bcol">${bossCard(e,B,F)}</div><div class="acol wide"><div class="fstage"><div class="mboss" id="mboss" aria-hidden="true"><pre class="mart" data-boss="${baId(e.id)?e.id:''}"></pre><div class="mbi"><b class="mbn">${esc(B.name)}</b><span class="bbar"><s style="width:${100*F.hp/F.max}%"></s><i style="width:${100*F.hp/F.max}%"></i></span><span class="mbh"><b class="bhpn">${F.hp}</b>/${F.max} health</span></div></div><div class="rnow" id="rnow"><div class="fatebox" id="fatebox"></div><div class="nxbox" id="nxbox"></div></div><div class="frow" id="frow">${rowHtml()}</div></div><div class="rstrip" id="rstrip">${resHtml()}</div><div class="blog fixed" id="blog"></div><div id="fend"></div></div></div>`}
 function stageH(){const st=document.querySelector('.fstage');if(st&&st.offsetParent)document.documentElement.style.setProperty('--stageh',(st.offsetHeight+12)+'px')}
 function updFight(hps){const F=FIGHT;if(!F)return;document.querySelectorAll('#frow .fslot').forEach(el=>{const x0=F.cs[+el.dataset.i];const x={hp:hps?hps[+el.dataset.i]:x0.hp,max:x0.max};el.classList.toggle('ko',x.hp<=0);el.querySelector('.hpb i').style.width=(100*x.hp/x.max)+'%';el.querySelector('.hpb b').textContent=x.hp>0?x.hp+'/'+x.max:'Fallen'})}
 /* the round: fate's own box with its dice, the disaster's next hit beside it; the cards show the rest */
-/* fate dice: a 3D cube with the six fate faces (−2..+3). Rolls with real tumbles and lands on its face. */
-const FACEROT=[[0,0],[0,-90],[0,-180],[0,90],[-90,0],[90,0]],FACECL=['f','r','b','l','t','u'];
-const cubeRot=(v,sx=0,sy=0)=>{const r=FACEROT[Math.max(0,FATE.indexOf(v))];return `rotateX(${r[0]+sx-14}deg) rotateY(${r[1]+sy+18}deg)`};
-/* die3(roll,col): col is the dice colour (fate = gold); the d20 can reuse it with the era colour. */
-function die3(roll,col='#ffd166'){return `<span class="die3${roll<0?' bad':roll>0?' good':''}" id="fdie" style="--dc:${col}" aria-label="Fate ${sgn(roll)}"><span class="cube" style="transform:${cubeRot(roll)}">${FATE.map((v,i)=>`<b class="fc ${FACECL[i]}${v<0?' n':v>0?' p':''}">${sgn(v)}</b>`).join('')}</span><i class="shd"></i></span>`}
-function fateBox(roll,coin){return `<span class="fl">Fate</span>${die3(roll)}<span class="ft">${roll?`${sgn(roll)} to your hit`:'No change'}<small>this round</small></span>${coin?`<button id="refate">${I('coin')}Reroll · 1 coin</button>`:''}`}
+/* fate: Fate's own hand (the same ASCII hands as Challenge Fate, data/lore.js HANDF) throws an ASCII die
+   across a little table, in the game's line-art style. handScene() draws one frame; rollDie(final) plays the throw. */
+const DIEF={face:v=>[".-----.",`| ${(sgn(v)+'  ').slice(0,3)} |`,"'-----'"],t1:[" .---. ","/ ? /|"," '---' "],t2:["  /\\   "," <  >  ","  \\/   "]};
+const SCW=34,SCH=8,HX=17;
+function handScene(hand,hy,die,dx,dy,cls){const g=Array.from({length:SCH},()=>Array(SCW).fill(null));
+ HANDF[hand].forEach((l,y)=>[...l].forEach((c,x)=>{const yy=y+hy;if(c!==' '&&yy>=0&&yy<SCH&&x+HX<SCW)g[yy][x+HX]={c,k:'h'}}));
+ if(die)die.forEach((l,y)=>[...l].forEach((c,x)=>{const yy=y+dy,xx=x+dx;if(c!==' '&&yy>=0&&yy<SCH&&xx>=0&&xx<SCW)g[yy][xx]={c,k:'d'}}));
+ g[SCH-1]=g[SCH-1].map((v,x)=>v||(x<HX?{c:'_',k:'t'}:null));
+ return g.map(r=>{let o='',cur=null;r.forEach(v=>{const k=v?v.k:'';if(k!==cur){if(cur)o+='</i>';if(k)o+=`<i class="${k}${k==='d'?' '+cls:''}">`;cur=k}o+=v?esc(v.c):' '});if(cur)o+='</i>';return o}).join('\n')}
+const restScene=roll=>handScene('paper',1,DIEF.face(roll),2,4,roll<0?'bad':roll>0?'good':'');
+function fateBox(roll,coin){return `<span class="fl">Fate throws</span><pre class="fscene" id="fdie" aria-label="Fate rolled ${sgn(roll)}">${restScene(roll)}</pre><div class="fres"><span class="ft ${roll<0?'bad':roll>0?'good':''}"><b>${roll?sgn(roll):'0'}</b> ${roll?'to your hit this round':'no change this round'}</span>${coin?`<button id="refate">${I('coin')}Reroll · 1 coin</button>`:''}</div>`}
+function rollDie(final){const d=$('#fdie');if(!d||RM)return;const box=d.closest('.fatebox');box.classList.add('rolling');const cls=final<0?'bad':final>0?'good':'';
+ const F=[['rock',1,null],['rock',0,null],['rock',1,null],['rock',0,null],['rock',1,null],['paper',1,DIEF.t1,12,1],['paper',1,DIEF.t2,9,0],['paper',1,DIEF.t1,6,1],['paper',1,DIEF.t2,4,3],['paper',1,DIEF.t1,3,2],['paper',1,DIEF.t2,2,4],['paper',1,DIEF.face(final),2,4]];
+ let i=0;const step=()=>{if(!document.body.contains(d))return;if(i<F.length){const f=F[i];d.innerHTML=handScene(f[0],f[1],f[2],f[3],f[4],i===F.length-1?cls:'');i++;setTimeout(step,i<=5?110:i<F.length?75+i*5:160)}else{d.innerHTML=restScene(final);box.classList.remove('rolling');box.classList.add('land');setTimeout(()=>box.classList.remove('land'),500)}};step()}
 function roundAsk(anim){const F=FIGHT;if(!F||F.over)return;const m=F.B.mv[F.r];const roll=F.rolls[F.r]||0;const coin=(S.coins||0)>0&&!F.rr;
  $('#fatebox').innerHTML=fateBox(roll,coin);
- $('#nxbox').innerHTML=`<span class="fl">Round ${F.r+1} of ${F.B.mv.length} · its next move</span><b class="nxn">${esc(m[0])}</b><span class="nxh">${m[1]==='all'?`Hits <b>every card</b> for <b>${m[2]}</b>`:`Hits the card you play for <b>${m[2]}</b>`}</span><span class="nxt muted">Tap a card to play it.${F.started?'':` <button id="chgCards">${I('cards')}Change cards</button>`}</span>`;
+ $('#nxbox').innerHTML=`<span class="fl">Round ${F.r+1} of ${F.B.mv.length} · next attack</span><b class="nxn">${esc(m[0])}</b><span class="nxh"><span>${m[1]==='all'?`Hits <b>every card</b>`:`Hits <b>the card you play</b>`}</span><span class="nxd">${I('danger')}${m[2]}</span></span><span class="nxt">Tap a card to play it.${F.started?'':` <button id="chgCards">${I('cards')}Change cards</button>`}</span>`;
  $('#frow').innerHTML=rowHtml();$('#rstrip').innerHTML=resHtml();stageH();if(anim!==false)rollDie(roll);window.kbMark&&kbMark(document.querySelector('#frow .fslot[tabindex]'))}
 /* the dice tumbles through faces, then lands on this round's fate */
-function rollDie(final){const d=$('#fdie');if(!d||RM)return;const c=d.querySelector('.cube');const cls=d.className;d.className='die3 rolling';
- c.style.transition='none';c.style.transform=`rotateX(${Math.random()*360}deg) rotateY(${Math.random()*360}deg)`;void c.offsetWidth;
- const sx=360*(2+Math.floor(Math.random()*2)),sy=360*(2+Math.floor(Math.random()*2));c.style.transition='transform 1.15s cubic-bezier(.15,.7,.25,1)';c.style.transform=cubeRot(final,sx,sy);
- setTimeout(()=>{d.className=cls+' land';setTimeout(()=>d.classList.remove('land'),450)},1150)}
 function reFate(){const F=FIGHT;if(!F||F.busy||F.over||F.rr||!(S.coins>0))return;S.coins--;F.rr=1;const o=F.rolls[F.r];F.rolls[F.r]=F.rolls[F.spare++]??FATE[Math.floor(Math.random()*6)];const p=document.createElement('p');p.className='rd2';p.textContent=`You spent a coin: fate ${sgn(o)} becomes ${sgn(F.rolls[F.r])}.`;$('#blog').appendChild(p);fightSave();roundAsk();refresh()}
 /* mid-fight saves: a refresh carries on from the same round with the same rolls */
 function fightSave(){const F=FIGHT;if(!F||!F.started)return;S.fstate={id:F.e.id,r:F.r,hp:F.hp,hps:F.cs.map(x=>x.hp),sl:F.cs.map(x=>x.slot),rolls:F.rolls,spare:F.spare,rr:F.rr||0,ids:F.party.map(c=>c.fill?null:cardId(c))};saveRun()}
