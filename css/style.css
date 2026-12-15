@@ -1145,3 +1145,24 @@ body[data-scr="boss"] .zone{overflow:clip}
 #menu .mft{font:13px var(--mono);text-transform:uppercase;color:var(--ink)}
 #menu .mfp{font-size:13px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #menu .mfb{padding:0 0 14px}
+
+/* ---------- Dec 15: pick-a-card fights ---------- */
+.rnow{margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);background:#0b0b0a}
+.rnow p{margin:0}.rnow .rn1{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.rnow .rtn{font:20px var(--mono);color:var(--a)}.rnow .rtn small{font-size:13px;color:var(--dim)}
+.rnow .die{display:inline-grid;place-items:center;width:34px;height:34px;border:2px solid var(--ink);font:700 16px var(--mono);flex:none}
+.rnow .die.good{border-color:var(--a);color:var(--a)}.rnow .die.bad{border-color:var(--red);color:var(--red)}
+.rnow .die.roll{animation:dieroll .5s ease-out}@keyframes dieroll{0%{transform:rotate(-200deg) scale(.6)}100%{transform:none}}
+.rnow .rft{font-size:15px;color:var(--dim)}.rnow .rn2{font-size:16px}.rnow .rn2 b{color:var(--ink)}
+.rnow .lnk{display:inline-flex;gap:.35em;align-items:center;min-height:32px}
+.fslot[tabindex]{cursor:pointer}.fslot[tabindex]:hover .pcard,.fslot[tabindex]:focus-visible .pcard{outline:2px solid var(--a);outline-offset:3px}
+.fslot .fo{display:block;text-align:center;font:13px var(--mono);color:var(--dim);padding:4px 2px;border:1px solid var(--line);background:#0d0d0c}
+.fslot .fo b{color:var(--ink)}.fslot .fo.win{border-color:var(--a);color:var(--a)}.fslot .fo.win b{color:var(--a)}
+.fslot .fo em{font-style:normal;color:var(--red)}.fslot .fo.dies{border-color:color-mix(in srgb,var(--red) 50%,var(--line))}
+.pcard .pst small .abt{color:var(--dim)}
+.face .frule{margin:.4em 0 0;color:var(--dim)}
+@media(max-width:800px){.rnow{padding:8px 10px;margin:0 0 8px}.rnow .rn1{margin-bottom:4px;gap:8px}.rnow .rtn{font-size:16px}.rnow .die{width:28px;height:28px;font-size:14px}.rnow .rft,.rnow .rn2{font-size:14px}.fslot .fo{font-size:11px;padding:3px 1px}}
+@media(prefers-reduced-motion:reduce){.rnow .die.roll{animation:none}}
+#refate,#chgCards{font:13px var(--sans);padding:3px 10px;min-height:30px;border:1px solid var(--line2);background:none;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:.4em}
+#refate:hover,#chgCards:hover{border-color:var(--a);color:var(--a)}
+.fslot .fo small{font-size:.85em;color:var(--a)}

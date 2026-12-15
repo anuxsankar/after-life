@@ -6,15 +6,15 @@ function setMove(html){moveEl.innerHTML=html||'';$('#zMove').hidden=!html}
 function onMainClick(e){const fl=e.target.closest('.flip[data-pick]');if(fl&&S.foundKept==null){keepCard(+fl.dataset.pick);return}
  const t=e.target.closest('button');if(!t||t.disabled)return;
  if(t.dataset.ch!=null)bet(+t.dataset.ch);else if(t.dataset.go)jump(t.dataset.go);
- else if(t.dataset.stance)playRound(t.dataset.stance);else if(t.id==='faceBoss')renderBoss();else if(t.id==='fight')tryFight();else if(t.id==='fcGo')fight();else if(t.id==='fcEquip')equipBack();else if(t.id==='coin')flip();
+ else if(t.id==='faceBoss')renderBoss();else if(t.id==='coin')flip();
  else if(t.id==='pay'){S.paid=true;S.delta={};S.why=[];applyFx({wealth:-1},1,'You paid for luck');renderStats();renderEventBody(false)}
  else if(t.dataset.rps){duelMove(t.dataset.rps)}else if(t.dataset.stake){duelStart(t.dataset.stake)}else if(t.id==='duel')renderDuel();
  else if(t.dataset.keep!=null)keepCard(+t.dataset.keep);else if((t.id==='toTrail'||t.id==='finish')&&S.foundTrophy&&S.found&&S.foundKept==null){openReward(byId[S.cur].n)}else if(t.id==='toTrail'){keepCard(0,true);renderTrail()}else if(t.id==='finish')renderEnd()}
 panel.addEventListener('click',onMainClick);moveEl.addEventListener('click',onMainClick);
 panel.addEventListener('keydown',e=>{if(e.target.dataset&&e.target.dataset.pick!=null&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(S.foundKept==null)keepCard(+e.target.dataset.pick)}});
-/* number keys pick choices, jumps and stances; Enter presses the main button */
+/* number keys pick choices, jumps and the card to play in a fight; Enter presses the main button */
 addEventListener('keydown',e=>{if($('#oracleov'))return;if($('#reward')){if((e.key==='1'||e.key==='2')&&S.foundKept==null){keepCard(+e.key-1);rewardPicked()}return}if(e.metaKey||e.ctrlKey||e.altKey||e.target.closest('input,textarea')||!$('#menu').hidden||(!$('#sheet').hidden&&!$('#sheet').classList.contains('float'))||document.body.classList.contains('introOn'))return;
- if(/^[1-5]$/.test(e.key)){const sel=S.scr==='event'?'#move .ch':S.scr==='trail'?'.trail .tr':S.scr==='fighting'?'[data-stance]':S.scr==='duel'?'.rps,[data-stake]':null;if(!sel)return;const b=$$(sel)[+e.key-1];if(b&&!b.disabled){e.preventDefault();b.click()}}
+ if(/^[1-5]$/.test(e.key)){const sel=S.scr==='event'?'#move .ch':S.scr==='trail'?'.trail .tr':S.scr==='fighting'?'#frow .fslot':S.scr==='duel'?'.rps,[data-stake]':null;if(!sel)return;const b=$$(sel)[+e.key-1];if(b&&!b.disabled){e.preventDefault();b.click()}}
 });/* Enter and Space: js/25-keys.js */
 
 /* ---------- the moment ---------- */

@@ -55,6 +55,9 @@ No build step. It runs as static files (GitHub Pages, or open index.html locally
 - Real conspiracy topics only lightly and playfully, never endorsed.
 - Short replies; lead with the result.
 
+## v0.23 (Dec 15, 2026): "pick a card" fights
+See DECISIONS.md "Dec 15" and GAME_RULES 8. js/15-raid.js: fightRound(F,i) plays card i; outcome(F,i) is what a card would do this round (shown on the card, used by autoPick and the sim); fate rolls seeded per disaster (fateRolls, S.fseed) and saved mid-fight (fightSave, S.fstate); renderBoss() is now the fight screen itself (autoFill picks cards, partyFor(B) = the cards a fight would use); abil(c) gives Rare+ cards Blocks half / Heals 3 / Hits twice. Sim: tools/sim-400-pick-a-card.txt.
+
 ## v0.22 (Dec 14, 2026): playtest fixes for fights and cards
 See DECISIONS.md "Dec 14". New: SKEL placeholders + typeOut reserves space (js/08-ui.js), fitArt for Danger ahead art, per-hit fight snapshots (l.s in fightRound) and the phone fight stage .fstage/#mboss (js/15-raid.js), trophy rewardArt (js/08-ui.js), card back emblem BFRAME.
 

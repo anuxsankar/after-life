@@ -197,3 +197,21 @@ Anu's notes after playing v0.21, built as one batch:
 - Menu: quick settings at the top (sound, text speed), then This run, then folded sections with one key fact each (fold state remembered).
 - Phone way cards: sit lower with a bottom margin; on short screens the intro scrolls instead of cutting the cards.
 - Sound notes (no chimes on the world-ended screen, a sadder ending, deeper time warp) and the "planet carries on after humanity" ending went to the sound and end-screen threads.
+
+## Dec 15, 2026: "pick a card" fights (v0.23)
+
+Anu asked to look at how deck-builders handle card fights and simplify ours so new players get it fast, with room to add techniques later. Study page with a playable mock: https://claude.ai/artifact/8cGcKMgncKbxPDg2Q5WwAD (8 games compared: Slay the Spire, Balatro, Inscryption, Dicey Dungeons, Monster Train, Luck be a Landlord, Cobalt Core, Backpack Hero).
+- Found: a v0.22 fight asked a new player to learn about 17 ideas. New core has about 7.
+- New rule: each round, tap one card. It hits first, then takes the disaster's hit. Weak stat hits ×2.
+- DECIDED (Anu): standing cards come home after a fight ("that makes the strategy"). Replaces Dec 9 "cards are used up after a fight": now only fallen cards are used up, in every fight.
+- DECIDED (Anu): fate dice. Each round a dice (−2 to +3) is rolled before you pick, so luck is something you plan around. A coin rerolls it. Rolls are fixed when the fight starts, so reloading can't change them.
+- Abilities on existing cards, only Rare or better (Anu: "okay good"): Blocks half, Heals 3, Hits twice. No mid-fight changes to the cards you brought.
+- Anu: "rework all the fight screens ... simplify the instructions, and reduce unnecessary clicks and info". Built:
+  - Face it goes straight into the fight (the separate party screen is gone). Your cards are picked for you (your picks first, then your best others); "Change cards" until the first card is played.
+  - One tap per round: each card shows what it would do ("Hits 9 ×2 · takes 4 · falls"). No forecast paragraph, no play buttons, no swap step.
+  - The round panel is two lines: round and fate dice, then the disaster's next hit.
+  - Boss card: health, weak spot, every round's move (next marked). Removed: shrugs off, brace and heal turns, changing weak spot, front/middle/back places, Guard/Striker/Helper.
+  - Cards say Hit and Health (were Attack and Defence). Dock button and sheet renamed "Cards".
+  - Help text ("How fights work") is three short paragraphs.
+- Retuned with the sim (HPMUL 2.4 -> 1.6, DMGMUL 1.2 -> 1.3, small fights × 1.35, Toba 20, Arkhipov 34): careful player 6.3, bosses won 59 to 98%.
+- Later layers proposed, not built: boss twists (one per boss, shown up front), each way to play bends the fight once, play two cards a round for players who want more.

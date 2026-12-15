@@ -1,4 +1,4 @@
-/* After Life: headless balance simulation (v0.20).
+/* After Life: headless balance simulation (v0.23: pick-a-card fights).
    Plays many runs with the real game data and rule functions (calc, cost, applyFx, simFight, bestParty,
    trailOpts with boss gates, resolvePassed, pickBranchAuto...) inside a headless browser, with a simple
    automatic player. Only the screen flow is re-created here, in runOne() below.
@@ -10,7 +10,7 @@ const RUNS=+(process.argv[2]||1000),ONLY=process.argv[3]||'all',POLICY=process.a
 (async()=>{
 const b=await pw.chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME,args:['--no-sandbox']}:{});
 const p=await b.newPage();await p.route(/fonts\.(googleapis|gstatic)|jsdelivr|fontsource/,r=>r.abort());
-await p.addInitScript(()=>{localStorage.clear()});
+await p.addInitScript(({h,d})=>{localStorage.clear();if(h)globalThis.__HPMUL=h;if(d)globalThis.__DMGMUL=d},{h:process.env.HPMUL,d:process.env.DMGMUL});
 await p.goto('file://'+path.resolve(__dirname,'../index.html'));await p.waitForTimeout(300);
 const rep=await p.evaluate(async({RUNS,ONLY,POLICY})=>{
  hideIntro();const strats=STRATS.map(s=>s.id).filter(id=>ONLY==='all'||id===ONLY);
@@ -18,7 +18,7 @@ const rep=await p.evaluate(async({RUNS,ONLY,POLICY})=>{
  EV.forEach(e=>{R.visits[e.id]=0;R.skipped[e.id]=0});
  const bossRes=(e,res)=>{const x=R.boss[e.id]=R.boss[e.id]||{win:0,close:0,lose:0,auto:0};x[res]++};
  function fightBoss(e){const B=bossOf(e);const party=bestParty(B);const F=simFight(B,party);bossRes(e,F.res);R.cards.push(fighters().length);
-  S.cards=S.cards.filter(c=>!party.includes(c)||c.keep||(B.mini&&F.cs[party.indexOf(c)].hp>0));S.done.push(e.id);S.bossBoost=0;
+  S.cards=S.cards.filter(c=>{const i=party.indexOf(c);return i<0||c.keep||F.cs[i].hp>0});R.fell=R.fell||[];R.fell.push(F.cs.filter(x=>!x.c.fill&&x.hp<=0).length);R.rounds=R.rounds||[];if(F.res==='win')R.rounds.push(F.r);S.done.push(e.id);S.bossBoost=0;
   {const fl=F.cs.filter(x=>x.c.fill);if(fl.length&&(F.res!=='lose'||!B.fatal))applyFx({[payK()]:-Math.min(3,fl.length+fl.filter(x=>x.hp<=0).length)},1)}
   if((F.res!=='lose'||!B.fatal)&&!e.final){const pr=drawPair(F.res==='win'&&!B.mini);if(pr.length)S.cards.push(pr[Math.floor(Math.random()*pr.length)])}
   if(F.res==='win'){const ps=party.map(c=>c.k);const sc=e.ch.map(c=>(c.use||[]).map(mapStat).filter(k=>ps.includes(k)).length);const c=e.ch[sc.indexOf(Math.max(...sc))];applyFx(c.fx,1);if(c.fp&&!S.fp.includes(c.fp))S.fp.push(c.fp);return true}
@@ -58,7 +58,7 @@ console.log(`\nAfter Life simulation: ${rep.runs} runs, policy ${POLICY}\n`);
 let tot=0,n=0;console.log('Average ladder step by way to play (0-10), and how many runs reached each step:');for(const[k,v]of Object.entries(rep.byStrat)){tot+=v.sum;n+=v.runs;console.log(`  ${k.padEnd(10)} ${(v.sum/v.runs).toFixed(2)}   spread ${v.dist.join(' ')}`)}console.log(`  all        ${(tot/n).toFixed(2)}`);
 console.log('\nHow runs ended:',rep.ends);console.log('Top causes:',Object.entries(rep.killers).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([k,v])=>`${k} ${v}`).join(', '));console.log('Futures:',rep.futures);
 console.log(`Ran out of energy: ${(100*rep.energyOut/rep.runs).toFixed(1)}%   average energy left: ${avg(rep.energyLeft).toFixed(1)}   average stops: ${avg(rep.steps).toFixed(1)}   priced choices taken per run: ${(rep.priced/rep.runs).toFixed(1)}   fighters at a boss: ${avg(rep.cards).toFixed(1)}`);
-console.log('\nBoss fights (win / close / lose):');for(const[k,v]of Object.entries(rep.boss)){const n=v.win+v.close+v.lose;console.log(`  ${k.padEnd(12)} ${v.win} / ${v.close} / ${v.lose}   win ${n?Math.round(100*v.win/n):0}%`)}
+console.log(`\nCards that fell per fight: ${avg(rep.fell||[]).toFixed(2)}   rounds in a won fight: ${avg(rep.rounds||[]).toFixed(2)}   cards held at a fight: ${avg(rep.cards).toFixed(1)}`);console.log('\nBoss fights (win / close / lose):');for(const[k,v]of Object.entries(rep.boss)){const n=v.win+v.close+v.lose;console.log(`  ${k.padEnd(12)} ${v.win} / ${v.close} / ${v.lose}   win ${n?Math.round(100*v.win/n):0}%`)}
 const never=Object.keys(rep.visits).filter(k=>!rep.visits[k]&&!rep.skipped[k]);
 console.log('\nNever reached (not even skipped):',never.join(', ')||'none');
 fs.writeFileSync(path.resolve(__dirname,'sim-report.json'),JSON.stringify(rep,null,1));await b.close()})();
