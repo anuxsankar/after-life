@@ -192,8 +192,8 @@ body.onstart #tl,body.onstart #hstats{display:none}
 #stage{padding:10px max(14px,2vw) 28px;border-right:1px solid var(--line)}
 .zl{font:12px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--faint);margin:10px 0 8px;font-weight:400}
 .zone{border:1px solid var(--line);border-radius:4px;background:#0a0a09;overflow:hidden}
-#scene{margin:0;font:13px/1.15 var(--mono);color:color-mix(in srgb,var(--a) 55%,#6e6c67);padding:8px 0 4px;overflow:hidden;white-space:pre;user-select:none;text-align:center;border-bottom:1px solid var(--line)}
-#scene.short{padding:4px 0 2px}
+#scene{margin:0;font:13px/1.15 var(--mono);color:color-mix(in srgb,var(--a) 55%,#6e6c67);padding:0;background:#04050b;line-height:0;overflow:hidden;white-space:pre;user-select:none;text-align:center;border-bottom:1px solid var(--line)}
+#scene.short{padding:0}#scene canvas{display:block;margin:0 auto}
 #scene.tear{animation:tear .12s steps(2) 6}@keyframes tear{0%{transform:translateX(-3px) skewX(-2deg)}100%{transform:translateX(3px) skewX(2deg)}}
 .c1{color:var(--a)}.c2{color:var(--fire)}.c3{color:var(--water)}.c4{color:var(--ent)}.c5{color:color-mix(in srgb,var(--a) 35%,#6e6c67)}.c6{color:#f4f1ea}.c7{color:var(--hot)}
 #panel{padding:12px 18px 14px}
