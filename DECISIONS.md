@@ -197,3 +197,10 @@ Anu's notes after playing v0.21, built as one batch:
 - Menu: quick settings at the top (sound, text speed), then This run, then folded sections with one key fact each (fold state remembered).
 - Phone way cards: sit lower with a bottom margin; on short screens the intro scrolls instead of cutting the cards.
 - Sound notes (no chimes on the world-ended screen, a sadder ending, deeper time warp) and the "planet carries on after humanity" ending went to the sound and end-screen threads.
+
+## Dec 15, 2026: welcome scenes instead of the Earth close-up (preview, not live yet)
+- Anu: the Earth was a good idea, but the opening should connect with what is happening on Earth. The title screen now shows ground-level scenes of one last evening, one after another with a short glitch between them: a river valley, a small town, mountains over a lake, a herd on the grassland, a beach at sunset, a forest at dusk. Each is seeded (different every world) and laid out for the screen size, so phones get their own composition.
+- Small signs of life in each: farm smoke and lit windows, windows going on and off and a car passing, a cabin by the lake, elephants walking across the sun, people walking the shore and a child's kite, a deer and fireflies.
+- Corner labels now name the scene and a small living fact (windows lit, animals, fireflies) and the local time this last evening.
+- On a key press the camera tilts up to the sky while things go wrong below (birds scatter, animals bolt, lights flicker, the sea pulls back, fireflies go out), the first sign appears in the sky, then the world ends one of the same four ways and clears to the starry void and "The world as we know it has ended."
+- Code: js/22a-scenes.js (art), js/22-intro.js (scene cycle, camera tilt, endings). The opening music is unchanged.
