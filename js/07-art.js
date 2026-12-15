@@ -29,10 +29,11 @@ function flush(t=0){const x=ART.cx,d=ART.dpr,w=ART.w,h=ART.h,ox=ART.ox,oy=ART.oy
   /* ground: near-black, lifted by a soft haze of the era colour low in the frame */
   x.fillStyle='#04050b';x.fillRect(0,0,w,h);const e=ART.era||[232,230,223];
   let gr=x.createRadialGradient(w*.5,h*1.05,0,w*.5,h*1.05,Math.max(w*.6,h*1.4));gr.addColorStop(0,rgbS(e,.09));gr.addColorStop(.55,rgbS(e,.025));gr.addColorStop(1,rgbS(e,0));x.fillStyle=gr;x.fillRect(0,0,w,h);
+  if(typeof GL!=='undefined')GL.drawHalos(x);
   /* glyphs: runs of one colour drawn together */
   x.font=ART.font;x.textBaseline='top';const P=ART.pal;
   for(let r=0;r<ROWS;r++){const row=G[r],cr=C[r],yy=oy+r*lh;let s0=0;
-    for(let c=1;c<=COLS;c++){if(c===COLS||cr[c]!==cr[s0]){let str=row.slice(s0,c).join('');if(str.trim()){x.fillStyle=P[cr[s0]]||P[0];x.fillText(str,ox+s0*cw,yy)}s0=c}}}
+    for(let c=1;c<=COLS;c++){if(c===COLS||cr[c]!==cr[s0]){let str=row.slice(s0,c).join('');if(str.trim()){x.fillStyle=typeof cr[s0]==='string'?cr[s0]:(P[cr[s0]]||P[0]);x.fillText(str,ox+s0*cw,yy)}s0=c}}}
   if(warpK>=0)warpLight(x,w,h);
   /* bloom: quarter-size blurred copy added back with 'lighter' */
   if(!RM){const g=ART.gx,gw=ART.gl.width,gh=ART.gl.height;g.globalCompositeOperation='source-over';g.filter='none';g.clearRect(0,0,gw,gh);g.filter='blur(2px)';g.drawImage(ART.cv,0,0,gw,gh);g.filter='none';
