@@ -36,7 +36,7 @@ function flush(t=0){const x=ART.cx,d=ART.dpr,w=ART.w,h=ART.h,ox=ART.ox,oy=ART.oy
   if(warpK>=0)warpLight(x,w,h);
   /* bloom: quarter-size blurred copy added back with 'lighter' */
   if(!RM){const g=ART.gx,gw=ART.gl.width,gh=ART.gl.height;g.globalCompositeOperation='source-over';g.filter='none';g.clearRect(0,0,gw,gh);g.filter='blur(2px)';g.drawImage(ART.cv,0,0,gw,gh);g.filter='none';
-    x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='lighter';x.globalAlpha=.7;x.drawImage(ART.gl,0,0,ART.cv.width,ART.cv.height);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.setTransform(d,0,0,d,0,0)}
+    x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='lighter';x.globalAlpha=.5;x.drawImage(ART.gl,0,0,ART.cv.width,ART.cv.height);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.setTransform(d,0,0,d,0,0)}
   artHud(x,w,h,t);
   /* edge vignette so the art sinks into the page */
   gr=x.createLinearGradient(0,0,w,0);gr.addColorStop(0,'rgba(4,5,11,.9)');gr.addColorStop(.06,'rgba(4,5,11,0)');gr.addColorStop(.94,'rgba(4,5,11,0)');gr.addColorStop(1,'rgba(4,5,11,.9)');x.fillStyle=gr;x.fillRect(0,0,w,h)}
