@@ -1218,3 +1218,7 @@ body[data-scr="boss"] .zone{overflow:clip}
 @media(max-width:640px){.ch .fx .r{grid-template-columns:1fr;gap:2px}.ch .fx .say{font-size:14px}}
 .ch .fx .vs:empty{display:none}.ch .fx .say:last-child{margin:0}
 .ch .fx .r .v>.vs{display:flex}.ch .fx .r .v>.vs:empty{display:none}
+/* the dilemma: the real question behind the choices */
+.dilemma{max-width:720px;box-sizing:border-box;margin:2px 0 10px;padding:2px 0 2px 14px;border-left:2px solid var(--a)}
+.dilemma .l{display:block;font:11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--a);margin-bottom:3px}
+.dilemma p{margin:0;font:400 16px/1.45 var(--sans);color:var(--ink)}
