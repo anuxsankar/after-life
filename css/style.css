@@ -1288,3 +1288,7 @@ body[data-scr="boss"] .zone{overflow:clip}
 .fscene{font-size:13.5px;align-self:center}
 @media(max-width:800px){.fatebox .ft{display:inline}.fscene{font-size:min(10px,calc((50vw - 34px) / 34 / .62))}}
 .rslot .pcard.res{min-height:0;height:auto}.rslot .pcard.res .pst{margin-top:6px}
+/* weak spot: a labelled strip across the top of the card, not a bare ×2 */
+.fslot .x2{top:-11px;left:8px;right:auto;font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.04em;padding:2px 7px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.fslot .x2 b{font-size:14px;letter-spacing:0}
+@media(max-width:800px){.fslot .x2{top:-9px;left:4px;right:auto;font-size:9px;padding:1px 5px;gap:3px}.fslot .x2 b{font-size:11px}}
