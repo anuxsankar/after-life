@@ -1217,3 +1217,4 @@ body[data-scr="boss"] .zone{overflow:clip}
 .ch .fx .r.who .vs{white-space:normal;color:var(--ink);font-size:14px}
 @media(max-width:640px){.ch .fx .r{grid-template-columns:1fr;gap:2px}.ch .fx .say{font-size:14px}}
 .ch .fx .vs:empty{display:none}.ch .fx .say:last-child{margin:0}
+.ch .fx .r .v>.vs{display:flex}.ch .fx .r .v>.vs:empty{display:none}
