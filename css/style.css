@@ -1147,22 +1147,63 @@ body[data-scr="boss"] .zone{overflow:clip}
 #menu .mfb{padding:0 0 14px}
 
 /* ---------- Dec 15: pick-a-card fights ---------- */
-.rnow{margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);background:#0b0b0a}
-.rnow p{margin:0}.rnow .rn1{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
-.rnow .rtn{font:20px var(--mono);color:var(--a)}.rnow .rtn small{font-size:13px;color:var(--dim)}
-.rnow .die{display:inline-grid;place-items:center;width:34px;height:34px;border:2px solid var(--ink);font:700 16px var(--mono);flex:none}
-.rnow .die.good{border-color:var(--a);color:var(--a)}.rnow .die.bad{border-color:var(--red);color:var(--red)}
-.rnow .die.roll{animation:dieroll .5s ease-out}@keyframes dieroll{0%{transform:rotate(-200deg) scale(.6)}100%{transform:none}}
-.rnow .rft{font-size:15px;color:var(--dim)}.rnow .rn2{font-size:16px}.rnow .rn2 b{color:var(--ink)}
-.rnow .lnk{display:inline-flex;gap:.35em;align-items:center;min-height:32px}
+.rnow{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:10px;margin:0 0 12px}
+.fatebox,.nxbox{border:1px solid var(--line);background:#0b0b0a;padding:10px 12px;min-height:104px;box-sizing:border-box}
+.fatebox{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:4px 12px;align-items:center;border-color:color-mix(in srgb,var(--a) 45%,var(--line))}
+.fatebox .fl{grid-column:1/-1}.fl{font:11px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--dim);display:block}
+.fatebox .die{width:56px;height:56px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:8px;font:700 22px var(--mono);box-shadow:inset 0 0 0 3px #0b0b0a,inset 0 0 0 4px #2a2926;grid-row:2}
+.fatebox .die.good{border-color:var(--a);color:var(--a)}.fatebox .die.bad{border-color:var(--red);color:var(--red)}
+.fatebox .die.rolling{animation:dtumble .18s linear infinite;color:var(--dim);border-color:var(--dim)}@keyframes dtumble{0%{transform:rotate(0)}50%{transform:rotate(14deg) translateY(-3px)}100%{transform:rotate(0)}}
+.fatebox .die.land{animation:dland .4s ease-out}@keyframes dland{0%{transform:scale(1.25)}100%{transform:none}}
+.fatebox .ft{font-size:15px;line-height:1.25}.fatebox .ft small{display:block;color:var(--dim);font-size:13px}
+.fatebox #refate{grid-column:1/-1}
+.nxbox{display:flex;flex-direction:column;gap:3px}.nxbox .nxn{font:18px var(--mono);color:var(--ink)}.nxbox .nxh{font-size:15px}.nxbox .nxh b{color:var(--ink)}.nxbox .nxt{font-size:14px;margin-top:auto}
+#refate,#chgCards{font:13px var(--sans);padding:3px 10px;min-height:30px;border:1px solid var(--line2);background:none;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:.4em;width:max-content}
+#refate:hover,#chgCards:hover{border-color:var(--a);color:var(--a)}
 .fslot[tabindex]{cursor:pointer}.fslot[tabindex]:hover .pcard,.fslot[tabindex]:focus-visible .pcard{outline:2px solid var(--a);outline-offset:3px}
-.fslot .fo{display:block;text-align:center;font:13px var(--mono);color:var(--dim);padding:4px 2px;border:1px solid var(--line);background:#0d0d0c}
-.fslot .fo b{color:var(--ink)}.fslot .fo.win{border-color:var(--a);color:var(--a)}.fslot .fo.win b{color:var(--a)}
-.fslot .fo em{font-style:normal;color:var(--red)}.fslot .fo.dies{border-color:color-mix(in srgb,var(--red) 50%,var(--line))}
+.fslot .x2{position:absolute;z-index:4;top:-8px;right:-6px;font:700 15px var(--mono);background:var(--a);color:#070707;padding:2px 7px;border-radius:3px;box-shadow:0 2px 0 #000}
+.fslot.wk2 .pcard{box-shadow:0 0 0 2px var(--a)}
+.fo2{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);height:54px;overflow:hidden}
+.fo2>span{display:flex;flex-direction:column;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;line-height:1.05;background:#0d0d0c}
+.fo2>span+span{border-left:1px solid var(--line)}
+.fo2 i{font:normal 10px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+.fo2 b{font:700 20px var(--mono);color:var(--ink)}.fo2 small{font:10px var(--mono);color:var(--dim);max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.fo2.off{opacity:.35}
+.fo2.win{border-color:var(--a)}.fo2.win .d{background:color-mix(in srgb,var(--a) 18%,#0d0d0c)}.fo2.win .d i,.fo2.win .d b{color:var(--a)}
+.fo2.dies .t{background:color-mix(in srgb,var(--red) 18%,#0d0d0c)}.fo2.dies .t i,.fo2.dies .t b{color:var(--red)}
+.rstrip{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:10px;min-height:30px;font-size:13px}
+.rstrip .rsl{font:11px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--dim)}
+.rsv{display:inline-flex;align-items:center;gap:6px;border:1px dashed var(--line2);padding:3px 8px;white-space:nowrap}.rsv b{font-weight:600}.rsv em{font-style:normal;color:var(--dim)}
+.rsv.out{opacity:.45;text-decoration:line-through}
+.slots3.resv .pcard.sm{min-height:0}
 .pcard .pst small .abt{color:var(--dim)}
 .face .frule{margin:.4em 0 0;color:var(--dim)}
-@media(max-width:800px){.rnow{padding:8px 10px;margin:0 0 8px}.rnow .rn1{margin-bottom:4px;gap:8px}.rnow .rtn{font-size:16px}.rnow .die{width:28px;height:28px;font-size:14px}.rnow .rft,.rnow .rn2{font-size:14px}.fslot .fo{font-size:11px;padding:3px 1px}}
-@media(prefers-reduced-motion:reduce){.rnow .die.roll{animation:none}}
-#refate,#chgCards{font:13px var(--sans);padding:3px 10px;min-height:30px;border:1px solid var(--line2);background:none;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:.4em}
-#refate:hover,#chgCards:hover{border-color:var(--a);color:var(--a)}
-.fslot .fo small{font-size:.85em;color:var(--a)}
+@media(max-width:800px){.rnow{grid-template-columns:minmax(0,118px) minmax(0,1fr);gap:6px;margin:0 0 8px}.fatebox,.nxbox{padding:6px 8px;min-height:84px}.fatebox{grid-template-columns:auto;gap:3px}.fatebox .die{width:40px;height:40px;font-size:16px;grid-row:auto}.fatebox .ft{display:none}.fatebox #refate{font-size:12px;padding:2px 6px;min-height:26px}
+ .nxbox .nxn{font-size:15px}.nxbox .nxh,.nxbox .nxt{font-size:13px}.fo2{height:44px}.fo2 b{font-size:16px}.fo2 i,.fo2 small{font-size:9px}.fslot .x2{font-size:12px;top:-6px;right:-4px}.rsv{font-size:12px;padding:2px 6px}.rsv em{display:none}}
+@media(prefers-reduced-motion:reduce){.fatebox .die.rolling,.fatebox .die.land{animation:none}}
+
+/* ---------- Dec 15: choice cards, cleaned up. Title + chance, then short labelled rows. ---------- */
+.choices{max-width:720px;gap:8px}
+.ch{display:grid;grid-template-columns:22px minmax(0,1fr) 84px;grid-template-areas:"k t o" ". f o";gap:6px 12px;align-items:start;padding:12px 14px}
+.ch>.key{grid-area:k;font:11px var(--mono);color:var(--dim);border:1px solid var(--line2);border-radius:2px;padding:1px 0;text-align:center;margin-top:3px}
+.ch h3{grid-area:t;display:block;font:500 17px/1.3 var(--sans)}
+.ch .odds{grid-area:o;grid-row:1/3;grid-column:3;align-self:start;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.ch .odds b{font:400 26px/1 var(--mono);color:var(--a)}
+.ch .odds .tri{width:100%;margin:0;height:5px}
+.ch .fx{grid-area:f;margin:0;display:grid;gap:4px;font-size:14px;color:var(--ink)}
+.ch .fx .r{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;align-items:baseline}
+.ch .fx .r .l{font:11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+.ch .fx .r .v{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.ch .fx .r .v>span{display:inline-flex;align-items:center;gap:.35em;white-space:nowrap}
+.ch .fx .g .up{color:var(--a)}.ch .fx .dn{color:var(--hot)}.ch .fx .c .dn{color:#f1c27a}
+.ch .fx .w .dn{color:var(--ink)}.ch .fx .w .dn[data-k]{color:var(--ink)}
+.ch .fx .nil{color:var(--dim)}
+.ch .fx .pr{color:var(--ink);white-space:normal!important}
+.ch .fx .r.sig .l{color:var(--a)}
+.ch .fx .kill,.ch .fx .leads{display:flex;gap:6px;align-items:center;font-size:13.5px}
+.ch .fx .kill{color:var(--hot)}.ch .fx .leads{color:var(--a)}
+.ch .sub,.ch .bd,.ch .odds .l,.ch .odds small{display:none}
+.coinline{max-width:720px;box-sizing:border-box}.warnbox{max-width:720px;box-sizing:border-box}
+@media(max-width:640px){.ch{grid-template-columns:20px minmax(0,1fr) 56px;gap:6px 10px;padding:10px}.ch .odds b{font-size:20px}.ch .fx .r{grid-template-columns:48px minmax(0,1fr);gap:6px}.ch h3{font-size:16px}}
+.ch .fx .pr{display:inline!important}.ch .fx .pr .ic{display:inline-block;vertical-align:-2px;margin-right:.35em}
+@media(max-width:640px){.ch{grid-template-areas:"k t o" ". f f"}.ch .odds{grid-row:1;align-self:start}.ch .fx{grid-column:2/4}}

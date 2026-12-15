@@ -214,4 +214,9 @@ Anu asked to look at how deck-builders handle card fights and simplify ours so n
   - Cards say Hit and Health (were Attack and Defence). Dock button and sheet renamed "Cards".
   - Help text ("How fights work") is three short paragraphs.
 - Retuned with the sim (HPMUL 2.4 -> 1.6, DMGMUL 1.2 -> 1.3, small fights × 1.35, Toba 20, Arkhipov 34): careful player 6.3, bosses won 59 to 98%.
+- Round 2 (Anu's first play of v0.23: "fate needs its own area", "×2 hard to find", "status line expanded when hit", "I had no chance to fight back"):
+  - DECIDED (Anu, card): reserves step in. Bring 3 fighting cards + 2 reserves (small fights 2 + 1); when one falls, the next reserve takes its place. Anu: reserves are cards the player picks; villagers only fill empty places, so they never appear out of nowhere and can't spawn endlessly.
+  - Fate gets its own box with a rolling dice; the next move has its own box beside it. Each card's Deals/Takes panel is a fixed size; weak-spot cards wear a ×2 badge.
+  - Retuned: HPMUL 1.6 -> 1.8, Toba 20 -> 18. Sim: careful 6.21, 0.71 cards fall per fight, won fights 3.0 rounds.
+- Your move cleanup (Anu: "I am never reading the grey text ... retain only useful info, keep the layout narrow and clean, group similar info"): each choice card is now its title, its chance (number + bar), and short labelled rows: Works / Costs / the way's special row / Fails. Removed from view: the grey one-line outcome, the chance breakdown, "x% nothing · y% wrong" and "who pays" (all moved into the card's tooltip). "Also: X moves ahead of our history" became a chip in the Works row ("School for every child sooner"). Cards are at most 720px wide. Coin flip line shortened to "Free coin flip." + Flip.
 - Later layers proposed, not built: boss twists (one per boss, shown up front), each way to play bends the fight once, play two cards a round for players who want more.
