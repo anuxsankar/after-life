@@ -175,7 +175,7 @@ const N={
  /* the forest: three ranks of spruce under a moon, mist drifting between them, motes of light in the dark */
  forest(t){const hz=ROWS-1,mx=COLS*.2,my=R(ROWS*.2);sky(t,F(COLS/8),R(ROWS*.5),33);halo(mx,my,3,1,.9,t);disc(mx,my,1,6);
   const L=[[sm?3:5,1.1,5,'▓',.9],[sm?4:7,.9,5,'█',.7],[sm?6:ROWS-3,.6,0,'█',.55]];
-  L.forEach(([h0,dens,c,fill,gap],l)=>{const gy=hz-(2-l)*(sm?1:2);for(let i=0,x=-2;x<COLS+3;i++){const h=Math.max(2,R(h0*(.7+hr(i,l,33)*.5)));spruce(x,gy,h,c,fill);x+=R((h*.55+1)*(1/dens)+hr(i,l+5,33)*3)}
+  L.forEach(([h0,dens,c,fill,gap],l)=>{const gy=hz-(2-l)*(sm?1:2);for(let i=0,x=-2;x<COLS+3;i++){const h=Math.max(2,R(h0*(.7+hr(i,l,33)*.5)));if(hr(i,l,77)<.2+.8*wd('life',1.4))spruce(x,gy,h,c,fill);else{pt(x,gy-1,'▂',c);pt(x+1,gy-1,'▁',5)}x+=R((h*.55+1)*(1/dens)+hr(i,l+5,33)*3)}
    if(l<2)for(let x=0;x<COLS;x++){const y=gy-1-(l?0:1),v=Math.sin(x*.07+t*.25*(l?1:-1)+l*3)+Math.sin(x*.19-t*.15);if(v>.9)pt(x,y,'─',5);else if(v>.5&&hr(x,y,F(t))>.5)pe(x,y,'-',5)}});
   for(let i=0;i<F(COLS/6);i++){const x=hr(i,1,91)*COLS+Math.sin(t*.4+i)*3,y=ROWS*.45+hr(i,2,91)*ROWS*.5+Math.sin(t*.6+i*1.3)*1.2,f=Math.sin(t*1.2+i*2.7);if(f>-.2)pt(x,y,f>.75?'•':'·',f>.75?1:5)}
   ground(hz,'▀',5)},

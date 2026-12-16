@@ -5,6 +5,9 @@
    2. every bright white body (a sun, a moon, a lamp) becomes a hero light: density glyphs spread around it on empty
       cells, white at the core, the era colour further out, with a soft halo drawn under the glyphs.
    Scenes built for the bible already (first life, Toba) are skipped. */
+/* world dials: scenes read the run so the art reacts to your choices. wd('life') is 0..1 from the Life bar (5 = .5);
+   k stretches it (k>1 reaches full sooner). Outside a run every dial sits at the middle. */
+function wd(stat,k=1){const v=S&&S.st&&S.st[stat]!=null?S.st[stat]:5;return Math.max(0,Math.min(1,v/10*k))}
 (function(){
 const SOLID=new Set('█▓▒▀▄▌▐▟▙▛▜▖▗▘▝▚▞■▬▂▃▅▆▇'),RAMP=' .:-=+*#%@',CUT='#1a1d26';
 const SKIP=new Set(['vents','volcano']);

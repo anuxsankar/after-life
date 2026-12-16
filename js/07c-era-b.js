@@ -56,7 +56,7 @@ const N={
   for(let x=0,i=0;x<COLS+4;i++){const w=7+F(hr(i,1,17)*5),h=Math.min(g-4,3+F(hr(i,2,17)*2.5)),top=g-h,gab=hr(i,3,17)>.4;
    blank(x,top,x+w-1,g-1);
    for(let y=top;y<g;y++){pt(x,y,'│',5);pt(x+w-1,y,'│',5);for(let j=1;j<w-1;j++){if((x+j+y)%2)pt(x+j,y,'·',5);
-    if(j%3===2&&(y-top)%2===1&&y<g-1){const on=lit(i*97+j*7+y,t,pl?.1:.5);pt(x+j,y,on?'▪':'▫',on?(hr(i,j,9)<.65?2:1):5)}}}
+    if(j%3===2&&(y-top)%2===1&&y<g-1){const on=lit(i*97+j*7+y,t,pl?.1:.15+.6*wd('people'));pt(x+j,y,on?'▪':'▫',on?(hr(i,j,9)<.65?2:1):5)}}}
    const dx=x+F(w/2);pt(dx,g-1,pl&&hr(i,5,17)>.45?'×':'▌',pl&&hr(i,5,17)>.45?2:5);
    if(gab){pt(x,top-1,'╱',5);pt(x+w-1,top-1,'╲',5);hline(x+1,x+w-2,top-1,'░',5);pt(x+1,top-2,'╱',5);pt(x+w-2,top-2,'╲',5);hline(x+2,x+w-3,top-2,'▁',5)}
    else{pt(x,top-1,'┌',5);hline(x+1,x+w-2,top-1,'─',5);pt(x+w-1,top-1,'┐',5)}
