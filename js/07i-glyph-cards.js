@@ -12,7 +12,7 @@ const mix=(a,b,k)=>a.map((v,i)=>R(v+(b[i]-v)*k));
 const ARTS=[];
 class Art{
   constructor(cv,o){this.cv=cv;this.x=cv.getContext('2d');this.o=o;this.gl=document.createElement('canvas');this.gx=this.gl.getContext('2d');this.t=o.t0??hr(ARTS.length,1,9)*10;ARTS.push(this);this.size()}
-  setEra(h){this.era=rgb(h);const g=[110,108,103];this.pal=[rgba(mix(g,this.era,.55)),rgba(this.era),'#ff8a3d','#6fb3ff','#c9c6bd',rgba(mix(g,this.era,.3),.7),'#f4f1ea','#ff4b3a','#3a3936']}
+  setEra(h){this.era=rgb(h);const g=[110,108,103];this.pal=[rgba(mix(g,this.era,.55)),rgba(this.era),'#ff8a3d','#6fb3ff','#c9c6bd',rgba(mix(g,this.era,.3),.7),'#f4f1ea','#ff4b3a','#3a3936',rgba(mix([4,5,11],this.era,.6)),'#15171e']}
   size(){const o=this.o,w=Math.max(120,this.cv.clientWidth||this.cv.parentNode.clientWidth),fs=o.fs||13;this.fs=fs;this.lh=o.lh||Math.round(fs*1.15);
     this.x.font=fs+'px "Departure Mono",monospace';this.cw=this.x.measureText('M'.repeat(10)).width/10||fs*.6;
     this.W=Math.max(10,F((w-8)/this.cw));this.H=typeof o.rows==='function'?o.rows(this):o.rows;const pad=o.pad??16;
