@@ -108,6 +108,7 @@ const FILM={
     a.lab(cx,g-6,W-3,0,nar?'"FIRE IS HUNGRY"':'"FIRE IS HUNGRY. ONE DAY IT WILL EAT THE WORLD."')}]]
 };
 window.FILM=FILM;
+window.FILMKIT={glow,disc,cut,ridge,stars,sea,person,bubbles,CUT,deep};
 /* cut-outs catch the light: every top edge of a solid shape gets a lit rim, sides facing the open sky a fainter one */
 function rim(){const lit=rgbS(mixRgb(ART.era||[200,200,200],[10,11,16],.3)),side=rgbS(mixRgb(ART.era||[200,200,200],[10,11,16],.62));const E=[];
   for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){if(C[y][x]!==CUT)continue;if(y===0||C[y-1][x]!==CUT&&G[y-1][x]===' ')E.push([x,y,lit]);else if((x>0&&G[y][x-1]===' ')||(x<COLS-1&&G[y][x+1]===' '))E.push([x,y,side])}
