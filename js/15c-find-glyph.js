@@ -72,8 +72,9 @@ function mountOracle(el){el.removeAttribute('data-oart');el.dataset.goart='1';el
   const col=getComputedStyle(document.documentElement).getPropertyValue('--a').trim()||'#7fe0d4';
   GART.mount(cv,{era:col,rows:7,fs:10,pad:4,bloom:.6,labels:false,draw:(a,t)=>{const W=a.W,H=a.H,cx=W/2,cy=H/2-.5,blink=(t*.25)%1>.96;
    for(let k=0;k<3;k++){const r=((t*.6+k/3)%1)*W*.45;for(let q=0;q<TAU;q+=.05)a.pe(cx+Math.cos(q)*r,cy+Math.sin(q)*r*.42,r<W*.3?':':'·',5)}
-   const ew=W*.3,eh=blink?.4:H*.38;for(let y=-F(eh)-1;y<=eh+1;y++)for(let x=-ew;x<=ew;x++){const lim=eh*(1-(x/ew)**2);if(Math.abs(y)<=lim)a.pt(cx+x,cy+y,Math.abs(Math.abs(y)-lim)<1?'▓':' ',0)}
-   if(!blink){const lx=Math.sin(t*.7)*ew*.25,ir=H*.3;for(let y=-ir;y<=ir;y++)for(let x=-ir*2;x<=ir*2;x++){const d=Math.hypot(x/2,y)/ir;if(d<=1)a.pt(cx+lx+x,cy+y,d<.35?'█':d<.7?'▓':'▒',d<.35?6:1)}a.halo(cx+lx,cy,ir*1.8,1,.5)}}})}
+   const ew=Math.min(W*.3,H*3.2),eh=blink?.3:H*.42,RP=' .:-=+*#%@';
+   for(let x=-ew;x<=ew;x+=.5){const lim=eh*(1-(x/ew)**2);a.pt(cx+x,cy-lim,x*x<ew*ew*.9?'▄':'·',0);a.pt(cx+x,cy+lim,x*x<ew*ew*.9?'▀':'·',0)}
+   if(!blink){const lx=Math.sin(t*.7)*ew*.25,ir=Math.max(1.2,H*.3);for(let y=-ir;y<=ir;y++)for(let x=-ir*2.2;x<=ir*2.2;x++){const d=Math.hypot(x/2.2,y)/ir;if(d>1)continue;const lim=eh*(1-((lx+x)/ew)**2);if(Math.abs(y)>=lim-.2)continue;const v=d<.3?.2:1-d*.7;a.pt(cx+lx+x,cy+y,d<.3?'█':RP[Math.max(2,Math.min(9,Math.floor(v*10)))],d<.3?10:v>.6?6:1)}a.halo(cx+lx,cy,ir*1.8,1,.5)}}})}
 function scan(){document.querySelectorAll('pre[data-cart]').forEach(mountCard);document.querySelectorAll('pre[data-oart]').forEach(mountOracle)}
 new MutationObserver(ms=>{if(ms.some(m=>m.addedNodes.length))scan()}).observe(document.body,{childList:true,subtree:true});scan();
 

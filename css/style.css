@@ -1338,5 +1338,5 @@ body.interf #side::after,body.interf #panel::after,body.interf #move::after,body
 /* ---------- Dec 16: find cards, charms, villagers and the Oracle's eye in glyph light (js/15c-find-glyph.js) ---------- */
 .pcard .part.glyph{position:relative;display:block;padding:0;background:#04050b;overflow:hidden}
 .pcard .part.glyph canvas.fgl{position:absolute;inset:0;width:100%;display:block}
-.oart.glyph{width:100%!important;max-width:320px;margin:0 auto 8px!important;font-size:0!important;line-height:0;display:block!important;border-radius:6px;overflow:hidden}
+.oart.glyph{width:100%!important;max-width:none!important;margin:0 auto 8px!important;font-size:0!important;line-height:0;display:block!important;border-radius:6px;overflow:hidden}
 .oart.glyph canvas.ogl{display:block;width:100%}
