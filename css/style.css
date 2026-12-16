@@ -1317,3 +1317,13 @@ body.interf #side::after,body.interf #panel::after,body.interf #move::after,body
 /* costs share the Works line (Anu): gains in the era colour, costs in gold, side by side */
 .ch .fx .g .dn{color:#f1c27a}
 .ch{padding:10px 14px;gap:4px 12px}.ch .fx{gap:5px}.ch .fx .say{margin-bottom:1px}
+/* phone: reserves use the same compact card as the fighting cards */
+@media(max-width:800px){
+ .rrow.frow .pcard .pk{display:none}
+ .rrow.frow .pcard .part{display:block;font-size:7px;line-height:1.05;padding:4px 0;min-height:0;height:auto;flex:none;text-align:center}
+ .rrow.frow .pcard.md,.rslot .pcard.res{height:auto;min-height:0;width:100%;font-size:11px}
+ .rrow.frow .pcard .pn{min-height:0;height:auto;padding-bottom:.3em}
+ .rslot .pcard.rph{min-height:150px}
+ .rstrip .rsl em{display:none}
+}
+@media(max-width:800px){.rrow.frow{align-items:stretch}.rslot .pcard{flex:1}}

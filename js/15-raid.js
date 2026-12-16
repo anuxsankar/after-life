@@ -99,7 +99,7 @@ function fightRound(F,i){const B=F.B,L=[];const P=o=>{o.s={bhp:F.hp,hps:F.cs.map
 function autoPick(F){let best=-1,bs=-1e9;F.cs.forEach((x,i)=>{if(x.hp<=0||x.slot==null)return;const o=outcome(F,i);let s;if(o.win)s=1e4-(x.c.fill?0:x.atk);else{s=o.d*3;o.hits.forEach(h=>{s-=h.after<=0?(h.y.c.fill?3:h.y.atk*2+h.y.max*.8):2*h.t/h.y.max})}if(s>bs){bs=s;best=i}});return best}
 function simFight(B,party,rolls){const F=newFight(B,party,rolls);while(!F.over){const i=autoPick(F);if(i<0)break;F.log.push(...fightRound(F,i))}if(!F.res)F.res=F.hp<=0?'win':F.hp/F.max<=CLOSE?'close':'lose';return F}
 /* the best cards for a fight: weak-spot cards and strong hitters first */
-function bestParty(B,n=sizeOf(B)){const C=fighters().slice();const sc=c=>{const m=c.k&&c.k===B.wk?2:1;return fAtk(c)*m*1.4+fDef(c)*.6+(abil(c)?2:0)};const top=C.sort((a,b)=>sc(b)-sc(a)).slice(0,n);while(top.length<n)top.push(FILLER);return top}
+function bestParty(B,n=sizeOf(B)){const C=fighters().slice();const sc=c=>{const m=c.k&&c.k===B.wk?2:1;return fAtk(c)*m*1.4+fDef(c)*.6+(abil(c)?2:0)};const top=C.sort((a,b)=>sc(b)-sc(a)).slice(0,n);while(top.length<Math.min(n,slotsOf(B)))top.push(FILLER);return top}
 function partyIdx(B,n=3){const C=S.cards||[];return bestParty(B,n).filter(c=>!c.fill).map(c=>C.indexOf(c))}
 
 /* ---------- boss card ---------- */

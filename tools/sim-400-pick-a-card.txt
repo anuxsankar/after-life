@@ -2,40 +2,40 @@
 After Life simulation: 400 runs, policy best
 
 Average ladder step by way to play (0-10), and how many runs reached each step:
-  builder    5.91   spread 0 0 10 0 11 11 1 6 3 8 8
-  peace      6.09   spread 0 0 9 0 5 4 19 6 1 5 8
-  gardener   7.16   spread 0 0 7 0 0 13 0 10 3 5 19
-  greedy     5.12   spread 0 0 10 0 11 8 18 6 0 2 2
-  kind       7.11   spread 0 0 4 0 1 12 3 4 17 9 7
-  gambler    6.47   spread 0 0 6 0 4 10 12 5 5 6 9
-  watcher    5.65   spread 0 0 10 0 12 10 3 9 1 5 7
-  all        6.21
+  builder    5.59   spread 0 0 13 0 9 12 5 2 1 10 6
+  peace      6.81   spread 0 0 5 0 2 5 16 8 5 7 9
+  gardener   7.21   spread 0 0 7 0 0 11 0 9 6 9 15
+  greedy     5.49   spread 0 1 9 0 10 10 13 3 0 5 6
+  kind       7.12   spread 0 0 4 0 3 9 2 9 14 6 10
+  gambler    7.30   spread 0 0 5 0 3 5 6 8 3 17 10
+  watcher    5.39   spread 0 0 14 0 12 10 2 5 0 6 8
+  all        6.41
 
-How runs ended: { stat: 161, ended: 75, fight: 133, 'ran out': 31 }
-Top causes: ended 75, stat:fair 55, fight:toba 53, stat:peace 44, fight:arkhipov 39, ran out 31, stat:life 23, fight:ai 13, stat:wealth 12, stat:people 10, fight:heat 8, stat:trust 7
-Futures: { united: 39, machines: 48, garden: 65, stars: 24 }
-Ran out of energy: 7.8%   average energy left: 41.2   average stops: 19.7   priced choices taken per run: 2.1   fighters at a boss: 13.2
+How runs ended: { stat: 129, fight: 144, 'ran out': 48, ended: 79 }
+Top causes: ended 79, fight:toba 51, ran out 48, stat:fair 44, fight:arkhipov 42, stat:peace 42, stat:life 16, fight:seen 12, fight:ai 10, stat:people 8, fight:heat 8, fight:mirror 7
+Futures: { garden: 78, stars: 15, united: 43, machines: 61 }
+Ran out of energy: 12.0%   average energy left: 39.6   average stops: 20.3   priced choices taken per run: 2.2   fighters at a boss: 13.3
 
-Cards that fell per fight: 0.71   rounds in a won fight: 3.01   cards held at a fight: 13.2
+Cards that fell per fight: 0.75   rounds in a won fight: 3.00   cards held at a fight: 13.3
 
 Boss fights (win / close / lose):
-  toba         338 / 9 / 53   win 85%
-  plague       243 / 13 / 74   win 74%
-  flu1918      102 / 3 / 8   win 90%
-  arkhipov     234 / 11 / 39   win 82%
-  petrov       113 / 0 / 5   win 96%
-  crash        39 / 0 / 1   win 98%
-  mirror       16 / 1 / 4   win 76%
-  seen         76 / 7 / 6   win 85%
-  bronze       108 / 3 / 11   win 89%
-  rome         46 / 1 / 9   win 82%
-  lastday      21 / 0 / 0   win 100%
-  ai           26 / 5 / 13   win 59%
-  heat         52 / 3 / 8   win 83%
-  upload       26 / 2 / 2   win 87%
-  boil         38 / 1 / 0   win 97%
-  leave        16 / 3 / 5   win 67%
-  swarmbreak   6 / 0 / 1   win 86%
-  dimming      20 / 3 / 2   win 80%
+  toba         333 / 15 / 51   win 83%
+  plague       252 / 15 / 62   win 77%
+  flu1918      109 / 3 / 11   win 89%
+  arkhipov     244 / 6 / 42   win 84%
+  heat         65 / 2 / 8   win 87%
+  petrov       133 / 0 / 2   win 99%
+  crash        54 / 1 / 1   win 96%
+  rome         45 / 0 / 2   win 96%
+  leave        9 / 1 / 3   win 69%
+  swarmbreak   7 / 1 / 0   win 88%
+  seen         86 / 10 / 12   win 80%
+  mirror       17 / 1 / 7   win 68%
+  boil         36 / 0 / 1   win 97%
+  bronze       103 / 5 / 13   win 85%
+  lastday      23 / 1 / 0   win 96%
+  ai           43 / 6 / 10   win 73%
+  upload       41 / 1 / 4   win 89%
+  dimming      33 / 5 / 6   win 75%
 
-Never reached (not even skipped): raptor, heron, mingworld, flares, natives
+Never reached (not even skipped): raptor, heron, flares
