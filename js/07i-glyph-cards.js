@@ -104,7 +104,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.2,(now-last)/1
   for(let i=ARTS.length-1;i>=0;i--){const a=ARTS[i];if(!a.cv.isConnected){ARTS.splice(i,1);continue}if(onScreen(a.cv))a.frame(acc)}acc=0}
 function start(){if(running)return;running=true;requestAnimationFrame(loop)}
 /* a canvas laid out after mounting (a sheet opening, a phone turning) re-measures, so the art never stretches */
-const RO=typeof ResizeObserver!=='undefined'?new ResizeObserver(es=>{for(const e of es){const a=e.target._art;if(a&&Math.abs(e.target.clientWidth-a.w)>2){a.size();a.frame(0)}}}):null;
+const RO=typeof ResizeObserver!=='undefined'?new ResizeObserver(es=>{for(const e of es){if(!e.target.isConnected){RO.unobserve(e.target);continue}const a=e.target._art;if(a&&Math.abs(e.target.clientWidth-a.w)>2){a.size();a.frame(0)}}}):null;
 function mount(cv,o){const a=new Art(cv,o);cv._art=a;if(RO)RO.observe(cv);a.frame(0);start();return a}
 addEventListener('resize',()=>ARTS.forEach(a=>{if(a.cv.isConnected)a.size()}));
 if(document.fonts)document.fonts.ready.then(()=>ARTS.forEach(a=>{if(a.cv.isConnected){a.size();a.frame(0)}}));

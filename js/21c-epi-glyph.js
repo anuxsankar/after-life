@@ -49,4 +49,10 @@ window.epiStart=function(){const cv=$('#epiArt');if(!cv||cv.tagName!=='CANVAS')r
  const col=getComputedStyle(document.getElementById('fin')||document.body).getPropertyValue('--fa').trim()||'#7fe0d4';
  GART.mount(cv,{era:col,fs:12,pad:4,bloom:.7,rows:innerWidth<600?12:17,labels:a=>a.W>=60,draw:(a,t)=>{const k=EPI.i%set.length;if(k!==FL){FL=k}set[k](a,t);rim(a)},speed:()=>1});
  if(RM)return;clearInterval(window.__epiT);window.__epiT=setInterval(()=>{if(!document.body.contains(cv)){clearInterval(window.__epiT);return}if(!EPI.hold&&performance.now()-EPI.flip>7000)epiShow(EPI.i+1)},500)};
+/* the full-screen picture behind the ending's words: the first postcard of that future, large and dim */
+const _show=window.showFinale;
+if(_show){window.showFinale=function(kind,html){_show(kind,html);try{const fin=document.getElementById('fin');const old=document.getElementById('fcv');if(old)old.parentNode.removeChild(old);const cv=document.createElement('canvas');cv.id='fcv';cv.setAttribute('aria-hidden','true');fin.insertBefore(cv,fin.firstChild);
+  const k=String(kind).replace('-q',''),set=k==='death'?P.after:(P[k]||P.stars),pic=set[0],col=(typeof FCOL!=='undefined'&&FCOL[k])||'#e8e6df';
+  GART.mount(cv,{era:col,fs:13,pad:0,bloom:.6,rows:Math.max(20,Math.floor(innerHeight/15)),labels:()=>false,draw:(a,t)=>{pic(a,t);rim(a)},speed:()=>RM?0:.6})}catch(e){}}}
+window.finDraw=function(){};window.finMeasure=function(){};
 })();
