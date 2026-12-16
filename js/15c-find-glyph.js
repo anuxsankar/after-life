@@ -67,7 +67,8 @@ function rim(a){const W=a.W,H=a.H,C=a.C,lit=u=>u===1||u===6||u===2;const E=[];fo
 
 function mountCard(el){const k=el.dataset.cart;const f=FIND[k]||FIND.relic;el.removeAttribute('data-cart');el.dataset.gcart=k;el.classList.add('glyph');el.textContent='';
   const cv=document.createElement('canvas');cv.className='fgl';el.appendChild(cv);const card=el.closest('.pcard')||el;const small=card.classList.contains('sm')||card.closest('.slots');
-  GART.mount(cv,{era:f[0],fs:10,pad:3,bloom:.6,labels:a=>!small&&a.w>=170,rows:a=>Math.max(4,F(((el.clientHeight||90)-6)/a.lh)),draw:(a,t)=>{f[1](a,t);rim(a)},speed:()=>card.matches(':hover')?1.5:1})}
+  const FM=window.FINDMOTIF,nm=(card.querySelector('.pn')||{}).textContent||'',mo=FM&&k!=='charm'&&k!=='filler'?FM.motifOf(nm):null,rr=(card.className.match(/r-(rare|epic|legendary)/)||[])[1],gd=FM&&rr?FM.GROUND[rr]:null;
+  GART.mount(cv,{era:f[0],fs:10,pad:3,bloom:rr==='legendary'?.8:.6,labels:a=>!mo&&!small&&a.w>=170,rows:a=>Math.max(4,F(((el.clientHeight||90)-6)/a.lh)),draw:(a,t)=>{if(gd)gd(a,t);if(mo)FM.M[mo](a,t);else f[1](a,t);rim(a)},speed:()=>card.matches(':hover')?1.5:1})}
 function mountOracle(el){el.removeAttribute('data-oart');el.dataset.goart='1';el.classList.add('glyph');el.textContent='';const cv=document.createElement('canvas');cv.className='ogl';el.appendChild(cv);
   const col=getComputedStyle(document.documentElement).getPropertyValue('--a').trim()||'#7fe0d4';
   GART.mount(cv,{era:col,rows:7,fs:10,pad:4,bloom:.6,labels:false,draw:(a,t)=>{const W=a.W,H=a.H,cx=W/2,cy=H/2-.5,blink=(t*.25)%1>.96;
