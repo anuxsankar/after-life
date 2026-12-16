@@ -419,6 +419,8 @@ let wallOk=false,wallT=0;
 function unmountWall(){const f=$('#iwall');if(f)f.parentNode.removeChild(f);IN.classList.remove('walling')}
 addEventListener('message',e=>{const d=e.data;if(!on||!d||!d.al)return;
   if(d.al==='ready'){wallOk=true;return}
+  if(ENDONLY&&d.al==='ended'){ENDONLY.done=1;return}
+  if(ENDONLY&&d.al==='skip'){ENDONLY.skip=1;return}
   if(d.al==='start'){if(window.AL_SND){AL_SND.fx('destroy',{bang:1.3});setTimeout(()=>{if(on&&phase==='wall')AL_SND.sadOpening()},4600)}}
   if(d.al==='ended'&&phase==='wall'){['#ititle','#isub','#ipress','#itl'].forEach(s=>setLive($(s),' '));$$('#itr .lv').forEach(el=>setLive(el,' '));unmountWall();
     parts=[];rem=[];phase='rem';remT=0;textGo=false;clear();measure()}});
@@ -427,7 +429,14 @@ function measureGame(){try{window.measure()}catch(e){}}
 window.showIntro=showIntro;window.hideIntro=hideIntro;
 /* when humanity ends in a run, the same world-ending plays: the Earth, then one of the four endings, then the void */
 let ENDONLY=null;
-async function playWorldEnd(m,head,sub){if(RM)return;ENDONLY={};on=true;IN.hidden=false;document.body.classList.add('introOn','endonly');resumeOffer=null;resetMine();reset(Math.floor(Math.random()*1e9));
+async function playWorldEnd(m,head,sub){if(RM)return;ENDONLY={};on=true;IN.hidden=false;document.body.classList.add('introOn','endonly');resumeOffer=null;
+ /* the new way: the same blast as the welcome wallpapers, with the ending's words over it */
+ {wallOk=false;const f=document.createElement('iframe');f.id='iwall';f.title='The end';f.src='welcome/index.html?embed=1&end=1&h='+encodeURIComponent(head||'')+'&s='+encodeURIComponent(sub||'');
+  IN.classList.add('walling');IN.appendChild(f);f.addEventListener('load',()=>{try{f.contentWindow.focus()}catch(e){}});
+  const t0=performance.now();while(!wallOk&&performance.now()-t0<5000)await wait(50);
+  if(wallOk){const t1=performance.now();while(!ENDONLY.skip&&!ENDONLY.done&&performance.now()-t1<20000)await wait(40);
+   ENDONLY=null;IN.style.transition='opacity .5s';IN.style.opacity=0;await wait(500);hideIntro();IN.style.opacity='';IN.style.transition='';document.body.classList.remove('endonly');return}
+  unmountWall()}resetMine();reset(Math.floor(Math.random()*1e9));
  setLive($('#ititle'),head);setLive($('#isub'),sub);setLive($('#ipress'),' ');decode($('#ititle'),700);decode($('#isub'),900);$('#iresume').hidden=true;
  if(!looping){looping=true;requestAnimationFrame(loop)}
  const t0=performance.now();while(performance.now()-t0<1500&&!ENDONLY.skip)await wait(40);

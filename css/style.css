@@ -1343,3 +1343,6 @@ body.interf #side::after,body.interf #panel::after,body.interf #move::after,body
 
 /* a run in progress: the wallpaper still plays, with the Continue box on top of it */
 #intro.walling #iresume:not([hidden]){visibility:visible;position:fixed;z-index:6;top:auto;bottom:24%;left:50%;right:auto;transform:translateX(-50%);padding:14px 18px;background:rgba(4,5,11,.82);border:1px solid rgba(232,230,223,.14);border-radius:10px;max-width:min(92vw,520px)}
+
+/* the world-ending blast plays full screen: hide the dock over it */
+body.endonly #dock{display:none!important}

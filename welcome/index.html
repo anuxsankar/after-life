@@ -33,6 +33,7 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);mar
 #scn button.on{color:#05060f;background:#7fe0d4;border-color:transparent}
 @media(max-width:760px){.ro{font-size:11px}#press{bottom:96px;font-size:13px;padding:10px 16px}}
 .emb #scn,.emb #again{display:none!important}
+html.endm #press,html.endm #sub{display:none!important}
 </style>
 </head>
 <body>
@@ -151,7 +152,7 @@ function drawArt(){ctx.drawImage(art,0,0,WW,WH)}
 const gl=document.createElement('canvas'),gx=gl.getContext('2d');
 function glow(a){gl.width=Math.ceil(WW/4);gl.height=Math.ceil(WH/4);if(canBlur)gx.filter='blur(2px)';gx.drawImage(art,0,0,gl.width,gl.height);ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a;ctx.drawImage(gl,0,0,WW,WH);ctx.restore()}
 /* the logotype, revealed block by block, left to right, as the camera settles */
-function drawLogo(now){lx.clearRect(0,0,innerWidth,innerHeight);if(!R0)return;const {px}=LG,gap=0,sh=0;const v=[];
+function drawLogo(now){lx.clearRect(0,0,innerWidth,innerHeight);if(!R0||ENDM)return;const {px}=LG,gap=0,sh=0;const v=[];
   for(const b of LB){const rt=R0.t0+(RM?0:.35+(b.x-LG.x0)/LG.w*.9+b.h*.35),a=now-rt;if(a<0)continue;let x=b.x,y=b.y,col=LP().fill;
     if(a<.3){col=rgba(LP().g,1);if(hash(b.i,b.j,Math.floor(now*24))<.5)continue;x+=Math.round((hash(b.j,b.i,Math.floor(now*24))-.5)*px*1.2)}
     else if(!RM){/* alive: a slow wave runs through the letters, a few pixels wander off and come back, a row sometimes slips */
@@ -446,17 +447,19 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function type(el,s){el.textContent='';for(const c of s){el.textContent+=c;await wait(RM?0:c==='.'?300:34)}}
 /* one touch: a ring finds the name while the camera pulls back; then, far away, a light */
 let run=0;
-const EMB=new URLSearchParams(location.search).has('embed');if(EMB){document.documentElement.classList.add('emb');try{parent.postMessage({al:'ready'},'*')}catch(e){}}
+const EMB=new URLSearchParams(location.search).has('embed');const QP=new URLSearchParams(location.search),ENDM=EMB&&QP.has('end');if(ENDM)document.documentElement.classList.add('endm');if(EMB){document.documentElement.classList.add('emb');try{parent.postMessage({al:'ready'},'*')}catch(e){}}
 async function start(cx,cy){if(phase!=='idle')return;const my=++run;if(EMB)parent.postMessage({al:'start'},'*');cx=cx??innerWidth/2;cy=cy??innerHeight*.6;R0={x:cx+OX,y:cy+OY,sx:cx,sy:cy,t0:performance.now()/1000};phase='title';document.getElementById('press').style.opacity=0;
+  if(ENDM){const e1=document.getElementById('e1'),e2=document.getElementById('e2');await type(e1,QP.get('h')||'');await type(e2,QP.get('s')||'');await wait(1800);if(my!==run)return;e1.textContent='';e2.textContent=''}else{
   await wait(RM?300:1700);if(my!==run)return;document.getElementById('sub').style.opacity=1;
-  await wait(RM?1500:2600);if(my!==run)return;
+  await wait(RM?1500:2600);if(my!==run)return}
   const r=rng(seed^7);{const D=XS[SCN];E={x:D&&D.ex?D.ex():WW*(.5+(r()<.5?-1:1)*(.08+r()*.14)),y:D&&D.ey?D.ey():hz*ch}}
   phase='boom';boomT=performance.now()/1000;document.getElementById('sub').style.opacity=0;document.getElementById('how').innerHTML='<span class="red">'+SCENES[SCN].how+'</span>';
   await wait(BLAST*1000);if(my!==run)return;document.getElementById('how').innerHTML='<span class="red">all at once</span>';
   await wait((AFTER-BLAST)*1000+1500);if(my!==run)return;if(SCN==='city')document.getElementById('ppl').textContent='0';if(EMB){parent.postMessage({al:'ended'},'*');return}await type(document.getElementById('e1'),'The world as we know it has ended.');await wait(600);if(my!==run)return;if(EMB){parent.postMessage({al:'ended'},'*');return}await type(document.getElementById('e2'),'Nothing survived. Except you.');document.getElementById('again').classList.add('on')}
 function reset(){run++;beats=0;phase='idle';R0=E=FLS=null;seed=Math.floor(Math.random()*1e9);applyScene();measure();document.getElementById('press').style.opacity='';document.getElementById('sub').style.opacity=0;document.getElementById('e1').textContent='';document.getElementById('e2').textContent='';document.getElementById('how').textContent='unknown';document.getElementById('again').classList.remove('on')}
 document.getElementById('again').addEventListener('click',e=>{e.stopPropagation();reset()});
-addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;start()});addEventListener('click',e=>start(e.clientX,e.clientY));
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(ENDM){parent.postMessage({al:'skip'},'*');return}start()});addEventListener('click',e=>{if(ENDM){parent.postMessage({al:'skip'},'*');return}start(e.clientX,e.clientY)});
+if(ENDM)setTimeout(()=>start(),600);
 addEventListener('resize',()=>{if(phase==='idle')measure();else logoGeom()});
 {const q=new URLSearchParams(location.search).get('scene');let n=0;try{n=+localStorage.getItem('al_wall')||0;localStorage.setItem('al_wall',n+1)}catch(e){}const KS=Object.keys(SCENES);SCN=SCENES[q]?q:KS[n%KS.length]}
 document.querySelectorAll('#scn button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();SCN=b.dataset.s;reset()}));
