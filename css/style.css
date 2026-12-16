@@ -192,8 +192,8 @@ body.onstart #tl,body.onstart #hstats{display:none}
 #stage{padding:10px max(14px,2vw) 28px;border-right:1px solid var(--line)}
 .zl{font:12px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--faint);margin:10px 0 8px;font-weight:400}
 .zone{border:1px solid var(--line);border-radius:4px;background:#0a0a09;overflow:hidden}
-#scene{margin:0;font:13px/1.15 var(--mono);color:color-mix(in srgb,var(--a) 55%,#6e6c67);padding:8px 0 4px;overflow:hidden;white-space:pre;user-select:none;text-align:center;border-bottom:1px solid var(--line)}
-#scene.short{padding:4px 0 2px}
+#scene{margin:0;font:13px/1.15 var(--mono);color:color-mix(in srgb,var(--a) 55%,#6e6c67);padding:0;background:#04050b;line-height:0;overflow:hidden;white-space:pre;user-select:none;text-align:center;border-bottom:1px solid var(--line)}
+#scene.short{padding:0}#scene canvas{display:block;margin:0 auto}
 #scene.tear{animation:tear .12s steps(2) 6}@keyframes tear{0%{transform:translateX(-3px) skewX(-2deg)}100%{transform:translateX(3px) skewX(2deg)}}
 .c1{color:var(--a)}.c2{color:var(--fire)}.c3{color:var(--water)}.c4{color:var(--ent)}.c5{color:color-mix(in srgb,var(--a) 35%,#6e6c67)}.c6{color:#f4f1ea}.c7{color:var(--hot)}
 #panel{padding:12px 18px 14px}
@@ -1145,3 +1145,204 @@ body[data-scr="boss"] .zone{overflow:clip}
 #menu .mft{font:13px var(--mono);text-transform:uppercase;color:var(--ink)}
 #menu .mfp{font-size:13px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #menu .mfb{padding:0 0 14px}
+/* time jump: everything outside the art picks up interference while the art warps (Anu, Dec 15) */
+body.interf #bar,body.interf #side,body.interf #panel,body.interf #move,body.interf .zl{animation:interf .14s steps(2) infinite;text-shadow:2px 0 #ff4b3a66,-2px 0 #7fe0d466}
+body.interf #side,body.interf #panel,body.interf #move{position:relative}
+body.interf #side::after,body.interf #panel::after,body.interf #move::after,body.interf #bar::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#7fe0d40d 0 1px,transparent 1px 3px),linear-gradient(180deg,transparent 0 40%,#e8e6df14 45%,transparent 52%);background-size:100% 100%,100% 300%;animation:band .45s linear infinite;mix-blend-mode:screen}
+@keyframes interf{0%{transform:translateX(0);opacity:1}25%{transform:translateX(-3px) skewX(-1deg);opacity:.75}50%{transform:translateX(2px);opacity:.9}75%{transform:translateX(-1px) skewX(1deg);opacity:.6}}
+@keyframes band{from{background-position:0 0,0 0}to{background-position:0 0,0 -300%}}
+@media(prefers-reduced-motion:reduce){body.interf *{animation:none!important}}
+
+
+/* ---------- Dec 15: pick-a-card fights ---------- */
+.rnow{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:10px;margin:0 0 12px}
+.fatebox,.nxbox{border:1px solid var(--line);background:#0b0b0a;padding:10px 12px;min-height:104px;box-sizing:border-box}
+.fatebox{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:4px 12px;align-items:center;border-color:color-mix(in srgb,var(--a) 45%,var(--line))}
+.fatebox .fl{grid-column:1/-1}.fl{font:11px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--dim);display:block}
+.fatebox .die{width:56px;height:56px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:8px;font:700 22px var(--mono);box-shadow:inset 0 0 0 3px #0b0b0a,inset 0 0 0 4px #2a2926;grid-row:2}
+.fatebox .die.good{border-color:var(--a);color:var(--a)}.fatebox .die.bad{border-color:var(--red);color:var(--red)}
+.fatebox .die.rolling{animation:dtumble .18s linear infinite;color:var(--dim);border-color:var(--dim)}@keyframes dtumble{0%{transform:rotate(0)}50%{transform:rotate(14deg) translateY(-3px)}100%{transform:rotate(0)}}
+.fatebox .die.land{animation:dland .4s ease-out}@keyframes dland{0%{transform:scale(1.25)}100%{transform:none}}
+.fatebox .ft{font-size:15px;line-height:1.25}.fatebox .ft small{display:block;color:var(--dim);font-size:13px}
+.fatebox #refate{grid-column:1/-1}
+.nxbox{display:flex;flex-direction:column;gap:3px}.nxbox .nxn{font:18px var(--mono);color:var(--ink)}.nxbox .nxh{font-size:15px}.nxbox .nxh b{color:var(--ink)}.nxbox .nxt{font-size:14px;margin-top:auto}
+#refate,#chgCards{font:13px var(--sans);padding:3px 10px;min-height:30px;border:1px solid var(--line2);background:none;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:.4em;width:max-content}
+#refate:hover,#chgCards:hover{border-color:var(--a);color:var(--a)}
+.fslot[tabindex]{cursor:pointer}.fslot[tabindex]:hover .pcard,.fslot[tabindex]:focus-visible .pcard{outline:2px solid var(--a);outline-offset:3px}
+.fslot .x2{position:absolute;z-index:4;top:-8px;right:-6px;font:700 15px var(--mono);background:var(--a);color:#070707;padding:2px 7px;border-radius:3px;box-shadow:0 2px 0 #000}
+.fslot.wk2 .pcard{box-shadow:0 0 0 2px var(--a)}
+.fo2{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);height:54px;overflow:hidden}
+.fo2>span{display:flex;flex-direction:column;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;line-height:1.05;background:#0d0d0c}
+.fo2>span+span{border-left:1px solid var(--line)}
+.fo2 i{font:normal 10px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+.fo2 b{font:700 20px var(--mono);color:var(--ink)}.fo2 small{font:10px var(--mono);color:var(--dim);max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.fo2.off{opacity:.35}
+.fo2.win{border-color:var(--a)}.fo2.win .d{background:color-mix(in srgb,var(--a) 18%,#0d0d0c)}.fo2.win .d i,.fo2.win .d b{color:var(--a)}
+.fo2.dies .t{background:color-mix(in srgb,var(--red) 18%,#0d0d0c)}.fo2.dies .t i,.fo2.dies .t b{color:var(--red)}
+.rstrip{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:10px;min-height:30px;font-size:13px}
+.rstrip .rsl{font:11px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--dim)}
+.rsv{display:inline-flex;align-items:center;gap:6px;border:1px dashed var(--line2);padding:3px 8px;white-space:nowrap}.rsv b{font-weight:600}.rsv em{font-style:normal;color:var(--dim)}
+.rsv.out{opacity:.45;text-decoration:line-through}
+.slots3.resv .pcard.sm{min-height:0}
+.pcard .pst small .abt{color:var(--dim)}
+.face .frule{margin:.4em 0 0;color:var(--dim)}
+@media(max-width:800px){.rnow{grid-template-columns:minmax(0,118px) minmax(0,1fr);gap:6px;margin:0 0 8px}.fatebox,.nxbox{padding:6px 8px;min-height:84px}.fatebox{grid-template-columns:auto;gap:3px}.fatebox .die{width:40px;height:40px;font-size:16px;grid-row:auto}.fatebox .ft{display:none}.fatebox #refate{font-size:12px;padding:2px 6px;min-height:26px}
+ .nxbox .nxn{font-size:15px}.nxbox .nxh,.nxbox .nxt{font-size:13px}.fo2{height:44px}.fo2 b{font-size:16px}.fo2 i,.fo2 small{font-size:9px}.fslot .x2{font-size:12px;top:-6px;right:-4px}.rsv{font-size:12px;padding:2px 6px}.rsv em{display:none}}
+@media(prefers-reduced-motion:reduce){.fatebox .die.rolling,.fatebox .die.land{animation:none}}
+
+/* ---------- Dec 15: choice cards, cleaned up. Title + chance, then short labelled rows. ---------- */
+.choices{max-width:720px;gap:8px}
+.ch{display:grid;grid-template-columns:22px minmax(0,1fr) 84px;grid-template-areas:"k t o" ". f o";gap:6px 12px;align-items:start;padding:12px 14px}
+.ch>.key{grid-area:k;font:11px var(--mono);color:var(--dim);border:1px solid var(--line2);border-radius:2px;padding:1px 0;text-align:center;margin-top:3px}
+.ch h3{grid-area:t;display:block;font:500 17px/1.3 var(--sans)}
+.ch .odds{grid-area:o;grid-row:1/3;grid-column:3;align-self:start;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.ch .odds b{font:400 26px/1 var(--mono);color:var(--a)}
+.ch .odds .tri{width:100%;margin:0;height:5px}
+.ch .fx{grid-area:f;margin:0;display:grid;gap:4px;font-size:14px;color:var(--ink)}
+.ch .fx .r{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;align-items:baseline}
+.ch .fx .r .l{font:11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+.ch .fx .r .v{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.ch .fx .r .v>span{display:inline-flex;align-items:center;gap:.35em;white-space:nowrap}
+.ch .fx .g .up{color:var(--a)}.ch .fx .dn{color:var(--hot)}.ch .fx .c .dn{color:#f1c27a}
+.ch .fx .w .dn{color:var(--ink)}.ch .fx .w .dn[data-k]{color:var(--ink)}
+.ch .fx .nil{color:var(--dim)}
+.ch .fx .pr{color:var(--ink);white-space:normal!important}
+.ch .fx .r.sig .l{color:var(--a)}
+.ch .fx .kill,.ch .fx .leads{display:flex;gap:6px;align-items:center;font-size:13.5px}
+.ch .fx .kill{color:var(--hot)}.ch .fx .leads{color:var(--a)}
+.ch .sub,.ch .bd,.ch .odds .l,.ch .odds small{display:none}
+.coinline{max-width:720px;box-sizing:border-box}.warnbox{max-width:720px;box-sizing:border-box}
+@media(max-width:640px){.ch{grid-template-columns:20px minmax(0,1fr) 56px;gap:6px 10px;padding:10px}.ch .odds b{font-size:20px}.ch .fx .r{grid-template-columns:48px minmax(0,1fr);gap:6px}.ch h3{font-size:16px}}
+.ch .fx .pr{display:inline!important}.ch .fx .pr .ic{display:inline-block;vertical-align:-2px;margin-right:.35em}
+@media(max-width:640px){.ch{grid-template-areas:"k t o" ". f f"}.ch .odds{grid-row:1;align-self:start}.ch .fx{grid-column:2/4}}
+/* choice cards explain themselves: the consequence in words, then the numbers */
+.ch .fx{gap:8px}
+.ch .fx .r{grid-template-columns:62px minmax(0,1fr)}
+.ch .fx .r .v{display:block}
+.ch .fx .r .vs{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.ch .fx .r .vs>span{display:inline-flex;align-items:center;gap:.35em;white-space:nowrap}
+.ch .fx .say{margin:0 0 3px;font:400 14.5px/1.45 var(--sans);color:var(--ink)}
+.ch .fx .r.who .vs{white-space:normal;color:var(--ink);font-size:14px}
+@media(max-width:640px){.ch .fx .r{grid-template-columns:1fr;gap:2px}.ch .fx .say{font-size:14px}}
+.ch .fx .vs:empty{display:none}.ch .fx .say:last-child{margin:0}
+.ch .fx .r .v>.vs{display:flex}.ch .fx .r .v>.vs:empty{display:none}
+/* the dilemma: the real question behind the choices */
+.dilemma{max-width:720px;box-sizing:border-box;margin:2px 0 10px;padding:2px 0 2px 14px;border-left:2px solid var(--a)}
+.dilemma .l{display:block;font:11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--a);margin-bottom:3px}
+.dilemma p{margin:0;font:400 16px/1.45 var(--sans);color:var(--ink)}
+/* fate dice in 3D: a cube with the six fate faces */
+.die3{--s:60px;--dc:#ffd166;position:relative;width:var(--s);height:var(--s);perspective:260px;grid-row:2;display:block;margin:4px 6px 10px}
+.die3 .cube{position:absolute;inset:0;transform-style:preserve-3d}
+.die3 .fc{position:absolute;inset:0;display:grid;place-items:center;font:700 calc(var(--s)*.36) var(--mono);color:var(--ink);background:linear-gradient(145deg,#2b2a26,#121210);border:2px solid color-mix(in srgb,var(--dc) 70%,#000);border-radius:9px;box-shadow:inset 0 0 0 3px #0e0e0c,inset 0 0 calc(var(--s)*.3) color-mix(in srgb,var(--dc) 12%,transparent);backface-visibility:hidden}
+.die3 .fc.p{color:var(--dc)}.die3 .fc.n{color:var(--red)}
+.die3 .f{transform:translateZ(calc(var(--s)/2))}.die3 .b{transform:rotateY(180deg) translateZ(calc(var(--s)/2))}
+.die3 .r{transform:rotateY(90deg) translateZ(calc(var(--s)/2))}.die3 .l{transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}
+.die3 .t{transform:rotateX(90deg) translateZ(calc(var(--s)/2))}.die3 .u{transform:rotateX(-90deg) translateZ(calc(var(--s)/2))}
+.die3 .shd{position:absolute;left:8%;right:8%;bottom:-12px;height:8px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.75),transparent 70%);transition:transform .3s,opacity .3s}
+.die3.rolling .cube{animation:dhop 1.15s cubic-bezier(.3,0,.4,1)}
+.die3.rolling .shd{animation:dshd 1.15s cubic-bezier(.3,0,.4,1)}
+@keyframes dhop{0%{translate:0 0}25%{translate:0 -12px}50%{translate:0 0}68%{translate:0 -8px}84%{translate:0 0}92%{translate:0 -2px}100%{translate:0 0}}
+@keyframes dshd{0%,50%,84%,100%{transform:scale(1);opacity:1}25%{transform:scale(.5);opacity:.4}68%{transform:scale(.8);opacity:.7}}
+.die3.land .fc{box-shadow:inset 0 0 0 3px #0e0e0c,0 0 18px color-mix(in srgb,var(--dc) 45%,transparent)}
+.die3.good .fc{border-color:var(--dc)}.die3.bad .fc{border-color:var(--red)}
+@media(max-width:800px){.die3{--s:40px;margin:2px 4px 8px}}
+@media(prefers-reduced-motion:reduce){.die3 .cube{transition:none!important;animation:none!important}}
+.fatebox .ft{transition:opacity .25s}.fatebox:has(.die3.rolling) .ft{opacity:0}
+.fatebox{overflow:visible}
+/* Anu, Dec 15: cards fill the column; the title is read first, the rest steps back */
+.choices,.coinline,.warnbox,.dilemma{max-width:none}
+.ch h3{font:600 18px/1.3 var(--sans);color:var(--ink)}
+.ch .fx .say{color:var(--dim);font-size:14px}
+.ch .fx .r.who .vs{color:var(--dim)}
+.ch .fx .r .l{color:var(--faint)}
+.ch .fx .w .dn,.ch .fx .w .dn[data-k]{color:var(--dim)}
+@media(max-width:640px){.ch h3{font-size:17px}}
+.ch .fx .pr{color:var(--dim)}
+/* Dec 16: fate's hand throws an ASCII die; next attack stands out; reserves get card spaces */
+.rnow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.fatebox,.nxbox{padding:12px 14px;min-height:0}
+.fatebox{display:flex;flex-direction:column;gap:6px;border-color:color-mix(in srgb,#ffd166 40%,var(--line))}
+.fatebox .fl{color:#ffd166}
+.fscene{margin:0;font:12px/1.1 var(--mono);color:var(--dim);white-space:pre;overflow:hidden}
+.fscene i{font-style:normal}.fscene .h{color:var(--ink)}.fscene .t{color:var(--line2)}
+.fscene .d{color:#ffd166}.fscene .d.bad{color:var(--red)}.fscene .d.good{color:#ffd166}
+.fatebox.land .fscene .d{text-shadow:0 0 10px color-mix(in srgb,#ffd166 60%,transparent)}
+.fres{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:auto}
+.fres .ft{font-size:14px;color:var(--dim);transition:opacity .2s}.fres .ft b{font:700 20px var(--mono);color:var(--ink);margin-right:4px}
+.fres .ft.good b{color:#ffd166}.fres .ft.bad b{color:var(--red)}
+.fatebox.rolling .ft{opacity:0}
+.fatebox #refate{grid-column:auto;margin-left:auto}
+.nxbox{gap:6px;border-color:color-mix(in srgb,var(--red) 45%,var(--line));background:color-mix(in srgb,var(--red) 6%,#0b0b0a)}
+.nxbox .fl{color:var(--red)}
+.nxbox .nxn{font:20px var(--mono);color:var(--ink)}
+.nxbox .nxh{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--dim)}.nxbox .nxh b{color:var(--ink);font-weight:500}
+.nxbox .nxd{display:inline-flex;align-items:center;gap:5px;font:700 22px var(--mono);color:var(--red);margin-left:auto}
+.nxbox .nxt{font-size:14px;color:var(--dim);margin-top:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rstrip{display:block;margin-top:14px}
+.rstrip .rsl{display:block;margin-bottom:6px}.rstrip .rsl em{font-style:normal;text-transform:none;letter-spacing:0;color:var(--faint);margin-left:6px;font-family:var(--sans);font-size:12px}
+.rrow{display:flex;gap:14px;flex-wrap:wrap}
+.rslot{display:flex;flex-direction:column;gap:4px;width:150px}
+.rslot .rl{font:10.5px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--faint)}
+.rslot.up .rl{color:var(--ink)}
+.rslot .pcard.res{opacity:.82;border-style:dashed}.rslot.up .pcard.res{opacity:1}
+.rslot .pcard.res .part{display:none}
+.rslot.out{opacity:.4}.rslot.out .pn{text-decoration:line-through}
+.rslot .rempty{border:1px dashed var(--line2);border-radius:6px;min-height:120px;display:grid;place-items:center;color:var(--faint);font:12px var(--mono)}
+@media(max-width:800px){.rnow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}.fatebox,.nxbox{padding:8px}
+ .fscene{font-size:min(10px,calc((50vw - 34px) / 34 / .62))}.fres .ft{font-size:12px}.fres .ft b{font-size:16px}.fatebox #refate{font-size:12px;padding:2px 6px;min-height:26px;margin-left:0}
+ .nxbox .nxn{font-size:15px}.nxbox .nxh{font-size:12.5px;gap:6px}.nxbox .nxd{font-size:17px}.nxbox .nxt{font-size:12px}
+ .rrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rslot{width:auto}.rslot .pcard.res{font-size:min(10px,calc((100vw - 70px) / 3 / 13.9))}.rslot .rempty{min-height:90px}}
+.fatebox{align-items:stretch;text-align:left}.fatebox .fl{text-align:left}
+.fscene{font-size:13.5px;align-self:center}
+@media(max-width:800px){.fatebox .ft{display:inline}.fscene{font-size:min(10px,calc((50vw - 34px) / 34 / .62))}}
+.rslot .pcard.res{min-height:0;height:auto}.rslot .pcard.res .pst{margin-top:6px}
+/* weak spot: a labelled strip across the top of the card, not a bare ×2 */
+.fslot .x2{top:-11px;left:8px;right:auto;font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.04em;padding:2px 7px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.fslot .x2 b{font-size:14px;letter-spacing:0}
+@media(max-width:800px){.fslot .x2{top:-9px;left:4px;right:auto;font-size:9px;padding:1px 5px;gap:3px}.fslot .x2 b{font-size:11px}}
+/* Dec 16: one place to choose cards; reserves are full-size cards; calmer next-attack box */
+.fhd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;min-height:30px}
+.fhd .fl em,.rstrip .rsl em{font-style:normal;text-transform:none;letter-spacing:0;color:var(--faint);margin-left:6px;font-family:var(--sans);font-size:12px}
+.fchoose{float:right;margin:-4px 0 0 10px}
+.rslot{width:auto}.rslot .pcard.res{opacity:.85}.rslot .pcard.res .part{display:block}
+.rslot .pcard.rph{display:grid;place-items:center;border:1px dashed var(--line2);background:none;color:var(--faint);font-family:var(--mono)}
+.rslot .pcard.res{height:19.375em}
+.nxbox{border-color:var(--line);background:#0b0b0a}
+.nxbox .fl{color:var(--dim)}
+@media(max-width:800px){.rrow.frow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rslot .pcard.md{font-size:min(12px,calc((100vw - 70px) / 3 / 13.9))}.fhd{margin-bottom:6px}.fhd .fl em{display:none}}
+
+/* ---------- Dec 16: welcome wallpapers (glyph light) fill the title screen ---------- */
+#iwall{position:fixed;inset:0;width:100%;height:100%;border:0;background:#04050b;z-index:5}
+#intro.walling #iui{visibility:hidden}
+/* costs share the Works line (Anu): gains in the era colour, costs in gold, side by side */
+.ch .fx .g .dn{color:#f1c27a}
+.ch{padding:10px 14px;gap:4px 12px}.ch .fx{gap:5px}.ch .fx .say{margin-bottom:1px}
+/* phone: reserves use the same compact card as the fighting cards */
+@media(max-width:800px){
+ .rrow.frow .pcard .pk{display:none}
+ .rrow.frow .pcard .part{display:block;font-size:7px;line-height:1.05;padding:4px 0;min-height:0;height:auto;flex:none;text-align:center}
+ .rrow.frow .pcard.md,.rslot .pcard.res{height:auto;min-height:0;width:100%;font-size:11px}
+ .rrow.frow .pcard .pn{min-height:0;height:auto;padding-bottom:.3em}
+ .rslot .pcard.rph{min-height:150px}
+ .rstrip .rsl em{display:none}
+}
+@media(max-width:800px){.rrow.frow{align-items:stretch}.rslot .pcard{flex:1}}
+/* ---------- Dec 16: way cards drawn in glyph light (canvas art, js/07i-glyph-cards.js) ---------- */
+.way canvas.wcv{display:block;width:100%;margin:8px 0 2px;border-radius:6px;box-shadow:inset 0 0 0 1px #1a2020}
+.way[aria-disabled="true"] canvas.wcv{opacity:.55;filter:saturate(.6)}
+@media(min-width:761px) and (max-height:820px){.way canvas.wcv{margin-top:6px}}
+/* ---------- Dec 16: fight art in glyph light (js/15b-boss-glyph.js) ---------- */
+.bart.glyph,.dart.glyph,.fart.glyph{display:block;width:100%!important;max-width:none!important;padding:0!important;margin:0!important;font-size:0!important;line-height:0;background:#04050b;overflow:hidden}
+.bart.glyph canvas.bgl,.dart.glyph canvas.bgl,.fart.glyph canvas.bgl{display:block;width:100%}
+.fart.glyph{min-width:150px;border-radius:6px}
+/* ---------- Dec 16: find cards, charms, villagers and the Oracle's eye in glyph light (js/15c-find-glyph.js) ---------- */
+.pcard .part.glyph{position:relative;display:block;padding:0;background:#04050b;overflow:hidden}
+.pcard .part.glyph canvas.fgl{position:absolute;inset:0;width:100%;display:block}
+.oart.glyph{width:100%!important;max-width:none!important;margin:0 auto 8px!important;font-size:0!important;line-height:0;display:block!important;border-radius:6px;overflow:hidden}
+.oart.glyph canvas.ogl{display:block;width:100%}
+
+/* a run in progress: the wallpaper still plays, with the Continue box on top of it */
+#intro.walling #iresume:not([hidden]){visibility:visible;position:fixed;z-index:6;top:auto;bottom:24%;left:50%;right:auto;transform:translateX(-50%);padding:14px 18px;background:rgba(4,5,11,.82);border:1px solid rgba(232,230,223,.14);border-radius:10px;max-width:min(92vw,520px)}
+
+/* the world-ending blast plays full screen: hide the dock over it */
+body.endonly #dock{display:none!important}

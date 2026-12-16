@@ -1,15 +1,58 @@
 /* After Life: art */
 /* ---------- ASCII engine ---------- */
 const pre=$('#scene');let COLS=72,ROWS=17,G,C,cw=7.8;
+/* Canvas glyph renderer (art bible, Dec 15): the grid is drawn on a near-black ground with an era-coloured haze,
+   a cheap quarter-size bloom, and a thin HUD layer of edge type. Scenes still draw with pt/tx/sp into G and C. */
+const ART={cv:document.createElement('canvas'),gl:document.createElement('canvas'),lh:15,fs:13,dpr:1,pal:[],eraHex:'#e8e6df'};
+ART.cx=ART.cv.getContext('2d');ART.gx=ART.gl.getContext('2d');pre.textContent='';pre.appendChild(ART.cv);
+function hexRgb(h){h=(h||'').trim();if(h.startsWith('rgb')){const m=h.match(/[\d.]+/g)||[0,0,0];return m.slice(0,3).map(Number)}h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16)||0;return[n>>16&255,n>>8&255,n&255]}
+const mixRgb=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k));
+const rgbS=(c,al=1)=>`rgba(${c[0]},${c[1]},${c[2]},${al})`;
+/* colour classes: 0 plain, 1 era, 2 fire, 3 water, 4 life, 5 dim, 6 white, 7 loss */
+function artPalette(){const cs=getComputedStyle(document.documentElement),g=k=>hexRgb(cs.getPropertyValue(k));const a=g('--a'),grey=[110,108,103];
+  ART.era=a;ART.pal=[rgbS(mixRgb(grey,a,.6)),rgbS(a),rgbS(g('--fire')),rgbS(g('--water')),rgbS(g('--ent')),rgbS(mixRgb(grey,a,.35),.75),'#f4f1ea',rgbS(g('--hot')),'#3a3936'];ART.eraHex=cs.getPropertyValue('--a').trim()}
+
 /* scenes fill the full width of their column. Moments use a short scene, so the choice stays on the first screen. */
 const SHORT_SCENES=['event','result','trail','oracle','duel'];
-function measure(){const sp=document.createElement('span');sp.textContent='M'.repeat(20);pre.appendChild(sp);cw=sp.getBoundingClientRect().width/20||7.8;sp.remove();COLS=clamp(Math.floor((pre.clientWidth-4)/cw),30,260);const short=S&&SHORT_SCENES.includes(S.scr);ROWS=short?(innerWidth<600?9:14):(innerWidth<600?12:16);pre.classList.toggle('short',!!short)}
-const clear=()=>{G=Array.from({length:ROWS},()=>Array(COLS).fill(' '));C=Array.from({length:ROWS},()=>Array(COLS).fill(0))};
+function measure(){const x=ART.cx,fam=getComputedStyle(pre).fontFamily||'monospace';ART.font=ART.fs+'px '+fam;x.font=ART.font;cw=x.measureText('M'.repeat(20)).width/20||7.8;
+  const short=S&&SHORT_SCENES.includes(S.scr);pre.classList.toggle('short',!!short);const wpx=Math.max(200,pre.clientWidth);COLS=clamp(Math.floor((wpx-4)/cw),30,260);const room=Math.floor((innerHeight-809)/15);ROWS=short?(innerWidth<600?12:clamp(14+room,14,24)):(innerWidth<600?14:clamp(16+room,16,24));
+  const dpr=Math.min(2,devicePixelRatio||1),hpx=ROWS*ART.lh+(short?18:22);ART.dpr=dpr;ART.w=wpx;ART.h=hpx;ART.cv.width=Math.round(wpx*dpr);ART.cv.height=Math.round(hpx*dpr);ART.cv.style.width=wpx+'px';ART.cv.style.height=hpx+'px';
+  ART.gl.width=Math.max(1,Math.round(wpx/4));ART.gl.height=Math.max(1,Math.round(hpx/4));ART.ox=Math.round((wpx-COLS*cw)/2);ART.oy=short?14:16;artPalette()}
+const clear=()=>{ART.L=[];ART.hud2=null;G=Array.from({length:ROWS},()=>Array(COLS).fill(' '));C=Array.from({length:ROWS},()=>Array(COLS).fill(0))};
 function pt(x,y,ch,c=0){x=Math.round(x);y=Math.round(y);if(x>=0&&x<COLS&&y>=0&&y<ROWS){G[y][x]=ch;C[y][x]=c}}
 function tx(x,y,s,c=0){for(let i=0;i<s.length;i++)if(s[i]!==' ')pt(x+i,y,s[i],c)}
 function sp(x,y,L,c=0){L.forEach((l,i)=>tx(x,y+i,l,c))}
 function hr(x,y,s=1){let h=(x*374761393+y*668265263+s*1442695041)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296}
-function flush(){let h='';for(let y=0;y<ROWS;y++){let rc=-1;for(let x=0;x<COLS;x++){const c=C[y][x];if(c!==rc){if(rc>0)h+='</span>';if(c>0)h+='<span class="c'+c+'">';rc=c}const ch=G[y][x];h+=ch==='<'?'&lt;':ch==='>'?'&gt;':ch==='&'?'&amp;':ch}if(rc>0)h+='</span>';h+='\n'}pre.innerHTML=h}
+function flush(t=0){const x=ART.cx,d=ART.dpr,w=ART.w,h=ART.h,ox=ART.ox,oy=ART.oy,lh=ART.lh;if(!w)return;
+  const av=document.documentElement.style.getPropertyValue('--a');if(av!==ART.av){ART.av=av;artPalette()}
+  x.setTransform(d,0,0,d,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;
+  /* ground: near-black, lifted by a soft haze of the era colour low in the frame */
+  x.fillStyle='#04050b';x.fillRect(0,0,w,h);const e=ART.era||[232,230,223];
+  let gr=x.createRadialGradient(w*.5,h*1.05,0,w*.5,h*1.05,Math.max(w*.6,h*1.4));gr.addColorStop(0,rgbS(e,.09));gr.addColorStop(.55,rgbS(e,.025));gr.addColorStop(1,rgbS(e,0));x.fillStyle=gr;x.fillRect(0,0,w,h);
+  if(typeof GL!=='undefined')GL.drawHalos(x);
+  /* glyphs: runs of one colour drawn together */
+  x.font=ART.font;x.textBaseline='top';const P=ART.pal;
+  for(let r=0;r<ROWS;r++){const row=G[r],cr=C[r],yy=oy+r*lh;let s0=0;
+    for(let c=1;c<=COLS;c++){if(c===COLS||cr[c]!==cr[s0]){let str=row.slice(s0,c).join('');if(str.trim()){x.fillStyle=typeof cr[s0]==='string'?cr[s0]:(P[cr[s0]]||P[0]);x.fillText(str,ox+s0*cw,yy)}s0=c}}}
+  if(warpK>=0)warpLight(x,w,h);
+  /* bloom: quarter-size blurred copy added back with 'lighter' */
+  if(!RM){const g=ART.gx,gw=ART.gl.width,gh=ART.gl.height;g.globalCompositeOperation='source-over';g.filter='none';g.clearRect(0,0,gw,gh);g.filter='blur(2px)';g.drawImage(ART.cv,0,0,gw,gh);g.filter='none';
+    x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='lighter';x.globalAlpha=.5;x.drawImage(ART.gl,0,0,ART.cv.width,ART.cv.height);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.setTransform(d,0,0,d,0,0)}
+  artHud(x,w,h,t);
+  /* edge vignette so the art sinks into the page */
+  gr=x.createLinearGradient(0,0,w,0);gr.addColorStop(0,'rgba(4,5,11,.9)');gr.addColorStop(.06,'rgba(4,5,11,0)');gr.addColorStop(.94,'rgba(4,5,11,0)');gr.addColorStop(1,'rgba(4,5,11,.9)');x.fillStyle=gr;x.fillRect(0,0,w,h);
+  if(typeof artLabels==='function')artLabels(x);if(ART.hud2)ART.hud2(x,w,h)}
+/* HUD layer: small edge type in the corners, like the welcome wallpapers. Never over the middle of the art. */
+function artHud(x,w,h,t){if(!S||!S.cur||!byId[S.cur]||S.scr==='start')return;const e=byId[S.cur],small=w<520;
+  x.font='9px '+(getComputedStyle(pre).fontFamily||'monospace');x.textBaseline='top';x.fillStyle='rgba(232,230,223,.38)';
+  const n=String((S.path||[]).length).padStart(3,'0'),era=String(e.era||'').toUpperCase();
+  x.textAlign='left';x.fillText('N\u00b0 '+n+(small?'':'  \u00b7  '+era),14,4);
+  x.textAlign='right';x.fillText(fmtY(e.y).toUpperCase(),w-14,4);
+  if(!small){x.textAlign='center';const tk=Math.floor(t*2)%2?'\u2022':'\u00b7';x.fillStyle=rgbS(ART.era||[232,230,223],.55);x.fillText(tk+' LIVE',w/2,4)}
+  /* crop marks */
+  x.strokeStyle='rgba(232,230,223,.22)';x.lineWidth=1;const m=3,k=7;[[m,m,1,1],[w-m,m,-1,1],[m,h-m,1,-1],[w-m,h-m,-1,-1]].forEach(([a,b,sx,sy])=>{x.beginPath();x.moveTo(a+.5,b+sy*k+.5);x.lineTo(a+.5,b+.5);x.lineTo(a+sx*k+.5,b+.5);x.stroke()});x.textAlign='left'}
+/* a pale light at the heart of the warp tunnel */
+function warpLight(x,w,h){const I=Math.sin(Math.PI*warpK);if(I<=0)return;const r=Math.max(w,h)*(.15+I*.5);const g=x.createRadialGradient(w/2,h/2,0,w/2,h/2,r);g.addColorStop(0,`rgba(235,240,255,${.55*I})`);g.addColorStop(.25,rgbS(ART.era||[200,210,255],.18*I));g.addColorStop(1,'rgba(0,0,0,0)');x.globalCompositeOperation='lighter';x.fillStyle=g;x.fillRect(0,0,w,h);x.globalCompositeOperation='source-over'}
 function stars(t,n,top,bot,seed=3){for(let i=0;i<n;i++){const x=Math.floor(hr(i,1,seed)*COLS),y=top+Math.floor(hr(i,2,seed)*(bot-top));const f=Math.sin(t*1.5+i)*.5+.5;pt(x,y,f>.85?'*':f>.4?'.':'\u00b7',f>.85?6:5)}}
 function waves(y0,y1,t,sp,c=3,dense=1){for(let y=y0;y<y1;y++)for(let x=0;x<COLS;x++){const v=Math.sin(x*.32+t*sp+y*1.7)+Math.sin(x*.11-t*sp*.6+y);if(v>1.3*dense)pt(x,y,'~',c);else if(v>.7*dense)pt(x,y,'-',5)}}
 function ground(y,ch,c=5){for(let x=0;x<COLS;x++)pt(x,y,ch,c)}
@@ -47,7 +90,7 @@ const SC={
 };
 let sceneKey='void',sceneVar=null,glitch=0,t0=performance.now(),lastF=0;
 function frame(now){requestAnimationFrame(frame);if(now-lastF<80)return;lastF=now;draw((now-t0)/1000);if(typeof drawMini==='function'&&now-lastMini>400){lastMini=now;drawMini((now-t0)/1000)}}
-function draw(t){clear();(SC[sceneKey]||SC.void)(t,sceneVar);if(S&&S.strat&&['event','result','trail','duel','oracle'].includes(S.scr))worldMarks(t);if(S&&S.mood&&['result','trail'].includes(S.scr))moodMarks(t);let amb=S&&S.scr!=='start'?Math.max(0,3-S.st.peace)*.004:0;if(glitch>0||Math.random()<amb){const g=glitch>0?glitch:.25;for(let y=0;y<ROWS;y++){if(Math.random()<g*.5){const off=Math.floor((Math.random()-.5)*g*14);G[y]=G[y].slice(off).concat(G[y].slice(0,off));C[y]=C[y].slice(off).concat(C[y].slice(0,off))}for(let x=0;x<COLS;x++)if(Math.random()<g*.35){G[y][x]='#%&@$!?/\\|<>=+'[Math.floor(Math.random()*14)];C[y][x]=[2,3,4,6][Math.floor(Math.random()*4)]}}}flush()}
+function draw(t){clear();(SC[sceneKey]||SC.void)(t,sceneVar);if(S&&S.strat&&['event','result','trail','duel','oracle'].includes(S.scr))worldMarks(t);if(S&&S.mood&&['result','trail'].includes(S.scr))moodMarks(t);let amb=S&&S.scr!=='start'?Math.max(0,3-S.st.peace)*.004:0;if(glitch>0||Math.random()<amb){const g=glitch>0?glitch:.25;for(let y=0;y<ROWS;y++){if(Math.random()<g*.5){const off=Math.floor((Math.random()-.5)*g*14);G[y]=G[y].slice(off).concat(G[y].slice(0,off));C[y]=C[y].slice(off).concat(C[y].slice(0,off))}for(let x=0;x<COLS;x++)if(Math.random()<g*.35){G[y][x]='#%&@$!?/\\|<>=+'[Math.floor(Math.random()*14)];C[y][x]=[2,3,4,6][Math.floor(Math.random()*4)]}}}if(warpK>=0)warpArt(t);flush(t)}
 
 /* the scene reacts to your world */
 function worldMarks(t){const L=S.st,y0=curY(),R=ROWS-1,tf=Math.floor(t*4);
@@ -65,5 +108,15 @@ if(S.scars)for(let i=0;i<S.scars;i++)pt(2+i*2,R,'x',2)}
 /* after a roll the scene shows how it went: more life and light when it worked, red cracks and fading when it went wrong */
 function moodMarks(t){const good=S.mood==='good',tf=Math.floor(t*3);if(good){for(let i=0;i<Math.floor(COLS/3);i++){const x=Math.floor(hr(i,1,77)*COLS),y=Math.floor(hr(i,2,77)*ROWS);if(G[y][x]===' '&&Math.sin(t*2+i)>.2)pt(x,y,hr(i,tf,5)>.6?'*':'+',1)}for(let x=0;x<COLS;x+=2)if(hr(x,3,79)>.55)pt(x,ROWS-1,Math.sin(t*2+x)>0?'"':',',1)}else{for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){if(G[y][x]!==' '&&hr(x,y,81)<.22){C[y][x]=5}}for(let i=0;i<Math.floor(COLS/6);i++){const x=Math.floor(hr(i,1,83)*COLS),y=ROWS-1-Math.floor(hr(i,2,83)*3);pt(x,y,hr(i,tf,7)>.5?'x':'/',7)}}}
 function setScene(k,v){sceneKey=k;sceneVar=v||null;measure();if(RM)draw(1)}
+window.addEventListener('resize',()=>{measure();if(RM)draw(1)});if(document.fonts)document.fonts.ready.then(()=>measure());
 function flashScene(){if(RM)return;pre.classList.remove('flash');void pre.offsetWidth;pre.classList.add('flash')}
+/* a time jump: the art becomes a tunnel of streaking stars; the old moment falls away, the new one forms out of it.
+   Meanwhile the rest of the screen picks up interference (body.interf in css/style.css). Anu, Dec 15. */
+let warpK=-1;
+function warpArt(t){const k=warpK,I=Math.sin(Math.PI*k),cx=COLS/2,cy=ROWS/2;
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(hr(x,y,Math.floor(t*20))<I*1.1){G[y][x]=' ';C[y][x]=0}
+  const sp=k<.5?k*2:2-k*2;
+  for(let i=0;i<Math.round(COLS*1.6);i++){const a=hr(i,1,13)*6.283;let z=(hr(i,2,13)-t*(.4+sp*2.2))%1;if(z<=0)z+=1;const r=.06/z,len=1+sp*sp*9*(1-z),ca=Math.cos(a),sa=Math.sin(a);
+    const g=Math.abs(ca)>.92?'─':Math.abs(sa)>.8?'│':ca*sa>0?'╲':'╱';for(let j=0;j<len;j++){const rr=r*COLS*.5+j;const x=cx+ca*rr,y=cy+sa*rr*.45;if(x<0||x>=COLS||y<0||y>=ROWS)break;pt(x,y,j===0?'·':g,z<.3?6:z<.6?1:5)}}}
+function doWarp(ms=1150){return new Promise(r=>{if(RM){r();return}document.body.classList.add('interf');const st=performance.now();const iv=setInterval(()=>{const k=(performance.now()-st)/ms;warpK=Math.min(1,k);if(k>=1){clearInterval(iv);warpK=-1;document.body.classList.remove('interf');r()}},30)})}
 function doGlitch(ms=900){return new Promise(r=>{if(RM){r();return}pre.classList.remove('tear');void pre.offsetWidth;pre.classList.add('tear');const st=performance.now();const iv=setInterval(()=>{const k=(performance.now()-st)/ms;glitch=k<.5?.2+k*1.4:Math.max(0,.9-(k-.5)*1.8);if(k>=1){clearInterval(iv);glitch=0;r()}},40)})}

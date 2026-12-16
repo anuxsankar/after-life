@@ -197,3 +197,38 @@ Anu's notes after playing v0.21, built as one batch:
 - Menu: quick settings at the top (sound, text speed), then This run, then folded sections with one key fact each (fold state remembered).
 - Phone way cards: sit lower with a bottom margin; on short screens the intro scrolls instead of cutting the cards.
 - Sound notes (no chimes on the world-ended screen, a sadder ending, deeper time warp) and the "planet carries on after humanity" ending went to the sound and end-screen threads.
+
+## Dec 15, 2026: welcome scenes instead of the Earth close-up (preview, not live yet)
+- Anu: the Earth was a good idea, but the opening should connect with what is happening on Earth. The title screen now shows ground-level scenes of one last evening, one after another with a short glitch between them: a river valley, a small town, mountains over a lake, a herd on the grassland, a beach at sunset, a forest at dusk. Each is seeded (different every world) and laid out for the screen size, so phones get their own composition.
+- Small signs of life in each: farm smoke and lit windows, windows going on and off and a car passing, a cabin by the lake, elephants walking across the sun, people walking the shore and a child's kite, a deer and fireflies.
+- Corner labels now name the scene and a small living fact (windows lit, animals, fireflies) and the local time this last evening.
+- On a key press the camera tilts up to the sky while things go wrong below (birds scatter, animals bolt, lights flicker, the sea pulls back, fireflies go out), the first sign appears in the sky, then the world ends one of the same four ways and clears to the starry void and "The world as we know it has ended."
+- Code: js/22a-scenes.js (art), js/22-intro.js (scene cycle, camera tilt, endings). The opening music is unchanged.
+
+## Dec 15, 2026: time jump warp plays inside the art
+- Anu: when travelling to a different time, the warp animation should play in the art, and the rest of the screen should glitch like interference.
+- Built: a successful jump now calls doWarp() (js/07-art.js): the art box becomes a tunnel of streaking stars, the old moment falls away and the new one forms. While it plays, body.interf adds jitter, RGB split and moving scan lines to the header, sidebar, panel and move area (css/style.css). Death paths still use the old glitch. Off under reduced motion.
+## Dec 15, 2026: "pick a card" fights (v0.23)
+
+Anu asked to look at how deck-builders handle card fights and simplify ours so new players get it fast, with room to add techniques later. Study page with a playable mock: https://claude.ai/artifact/8cGcKMgncKbxPDg2Q5WwAD (8 games compared: Slay the Spire, Balatro, Inscryption, Dicey Dungeons, Monster Train, Luck be a Landlord, Cobalt Core, Backpack Hero).
+- Found: a v0.22 fight asked a new player to learn about 17 ideas. New core has about 7.
+- New rule: each round, tap one card. It hits first, then takes the disaster's hit. Weak stat hits ×2.
+- DECIDED (Anu): standing cards come home after a fight ("that makes the strategy"). Replaces Dec 9 "cards are used up after a fight": now only fallen cards are used up, in every fight.
+- DECIDED (Anu): fate dice. Each round a dice (−2 to +3) is rolled before you pick, so luck is something you plan around. A coin rerolls it. Rolls are fixed when the fight starts, so reloading can't change them.
+- Abilities on existing cards, only Rare or better (Anu: "okay good"): Blocks half, Heals 3, Hits twice. No mid-fight changes to the cards you brought.
+- Anu: "rework all the fight screens ... simplify the instructions, and reduce unnecessary clicks and info". Built:
+  - Face it goes straight into the fight (the separate party screen is gone). Your cards are picked for you (your picks first, then your best others); "Change cards" until the first card is played.
+  - One tap per round: each card shows what it would do ("Hits 9 ×2 · takes 4 · falls"). No forecast paragraph, no play buttons, no swap step.
+  - The round panel is two lines: round and fate dice, then the disaster's next hit.
+  - Boss card: health, weak spot, every round's move (next marked). Removed: shrugs off, brace and heal turns, changing weak spot, front/middle/back places, Guard/Striker/Helper.
+  - Cards say Hit and Health (were Attack and Defence). Dock button and sheet renamed "Cards".
+  - Help text ("How fights work") is three short paragraphs.
+- Retuned with the sim (HPMUL 2.4 -> 1.6, DMGMUL 1.2 -> 1.3, small fights × 1.35, Toba 20, Arkhipov 34): careful player 6.3, bosses won 59 to 98%.
+- Round 2 (Anu's first play of v0.23: "fate needs its own area", "×2 hard to find", "status line expanded when hit", "I had no chance to fight back"):
+  - DECIDED (Anu, card): reserves step in. Bring 3 fighting cards + 2 reserves (small fights 2 + 1); when one falls, the next reserve takes its place. Anu: reserves are cards the player picks; villagers only fill empty places, so they never appear out of nowhere and can't spawn endlessly.
+  - Fate gets its own box with a rolling dice; the next move has its own box beside it. Each card's Deals/Takes panel is a fixed size; weak-spot cards wear a ×2 badge.
+  - Retuned: HPMUL 1.6 -> 1.8, Toba 20 -> 18. Sim: careful 6.21, 0.71 cards fall per fight, won fights 3.0 rounds.
+- Your move cleanup (Anu: "I am never reading the grey text ... retain only useful info, keep the layout narrow and clean, group similar info"): each choice card is now its title, its chance (number + bar), and short labelled rows: Works / Costs / the way's special row / Fails. Removed from view: the grey one-line outcome, the chance breakdown, "x% nothing · y% wrong" and "who pays" (all moved into the card's tooltip). "Also: X moves ahead of our history" became a chip in the Works row ("School for every child sooner"). Cards are at most 720px wide. Coin flip line shortened to "Free coin flip." + Flip.
+- Anu (same night): "we need to explain more about the choices and the consequences ... this is a space to explore the reasoning behind choices, not just for the stats, but ethics, morality and personal choices". So the cards now say in words what happens if it works and if it fails (OUT text), plus "Who pays". DECIDED (Anu, card): one "The dilemma" line per moment above the choices (data/dilemmas.js, 121 lines): a plain question, never telling the player which answer is right.
+- Anu (Dec 16): fate shown as Fate's hand (like Challenge Fate's rock-paper-scissors hands) throwing a die in the game's ASCII style, not a 3D cube; next attack box made louder (red); reserves get real card spaces, and empty reserve places are never filled with villagers.
+- Later layers proposed, not built: boss twists (one per boss, shown up front), each way to play bends the fight once, play two cards a round for players who want more.

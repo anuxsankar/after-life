@@ -89,26 +89,32 @@ Each strategy's "up" subjects get +10%, "down" subjects −5%. In the game these
   | Legendary | 3% | +3 | +5 | gold, longer spin |
 
 - A legendary roll draws from 22 famous era-bound finds (data/finds.js LEGENDS, e.g. Library of Alexandria, Ada Lovelace, Apollo 11, Vasili Arkhipov). Each legend appears at most once per run. If none fit the era, the card stays an ordinary find with the legendary bonus.
-- Attack = card base + half its stat's value (rounded). Defence = card base + its stat's value. So cards grow and shrink with your stats.
+- Hit = card base + half its stat's value (rounded). Health = card base + its stat's value. So cards grow and shrink with your stats. (Called Attack and Defence before Dec 15.)
 - 12% of finds (from the First humans era on) are a **lucky charm** instead: +10% on your next choice, then gone. Charms never fight.
 
 ## 8. Boss fights [data/bosses.js, js/15-raid.js]
 
-- Bosses are the moments that could end humanity (Toba, Arkhipov, Petrov, the last day, the heat years, the first smarter mind, everyone uploaded, leaving Earth, the last war, the signal) plus the Black Death.
-- Each boss shows its health, its 3 moves in order and what it is weak to (double damage) or shrugs off (half damage). Weak and shrug stats map to your tracked stats.
-- Moves: front card, every card, back card, or strongest card, for a set damage.
-- You pick up to 3 finds and their order with arrows. Empty places are filled by villagers (attack 3, defence 5). The forecast plays the fight out with the suggested move each round and says how: rounds to win, how many of your cards fall, health left on the boss, how many cards hit its weak spot, and what villagers cost. It changes with every card placed. If you own cards but placed none, Start the fight asks first: "No cards are equipped. Villagers will fight instead. Start anyway?" (Equip cards / Start anyway).
-- Danger ahead keeps showing a boss through its moment screen and fight ("Now"), and moves on to the next one after the result.
-- Turn order each round: your front card strikes first, then the others in order, then the boss uses its next move. A fight goes on until one side falls, at most 6 rounds (more than 6: if the boss has 10% health or less left it counts as close (25% before Dec 14), otherwise a loss). Every boss has 6 moves: its 3 attacks, then one "braces" turn (no hit; your hits next round do half) and one "heals" turn (no hit; heals 15% of its health), and its biggest attack again. Late bosses change their weak spot from round 4. Between rounds you can tap two of your cards to swap their places (the three cards stay the same). Boss health = data hp × 2.4 (HPMUL) and every boss hit = data damage × 1.2, rounded (DMGMUL) [js/15-raid.js]. Difficulty pass, Dec 13: was × 2.1 and × 1.0, when a careful player reached the galaxy 24% of the time, Toba fell in 2 rounds a quarter of the time, and fights hardly ever cost a card.
-- Win = boss at 0. You get the effect of the event choice that best matches your party's stats.
-- Just lost = boss at 10% health or less: you survive, badly hurt. Weak stat −2 and one other −2. Anything more left on a world-ending boss ends humanity (Anu, Dec 14). (Black Death: its losses, softened.)
-- Lost = humanity ends. (Black Death: its losses twice over.)
-- Cards used in a fight are used up, win or lose, unless the card says "never used up".
-- Bosses cannot be skipped (see 5). **Your party** (dock button, the boss screen, or Set your party in Danger ahead) holds 3 places: Front, Middle, Back. You fill them yourself, any time, by dragging cards or tapping them; empty places fight as ordinary people (attack 3, defence 5). Only the first fight of a run fills the party for you, with a suggested order. Front takes hits aimed at the front, Back takes hits aimed at the back.
-- **v0.20 raid**: every card has one job by kind: **Guard** (takes hits), **Striker** (deals damage), **Helper** (heals the most hurt card and sharpens strikers). Before each of 3 rounds you see the boss's next move and pick how to play it: **Attack** (strikers +50%, nobody protects), **Protect** (your guard takes a hit meant for one card, at half damage; everyone hits softer), **Heal** (helpers heal double, every card gets 1 back; everyone hits softer). The option that fits the next move is marked "Good now" with a one-line reason. Late bosses switch their weak stat in round 3.
-- Mini-bosses (Anu, Dec 14): Bronze Age collapse, Rome falls, The great flu, Petrov's night, The crash. Small fights: 2 cards, 3 rounds (no brace/heal turn, no change of weakness), base health 12 to 14 (× 2.4). They never end humanity: a loss costs their losses twice over, a near-win softened. Only cards that fall are used up. Winning gives a normal pick of 2 cards (not the boss trophy). They are not gates: jump past one and it hits softly like any skipped disaster. Toba base 24 -> 22 (first fight stays forgiving after the stricter loss rule).
-- Boss health = base × 2.4 (HPMUL), plus 1 per "build fast" choice since the last boss. Base: Toba 24, Black Death 34 (not fatal), Arkhipov 30, Petrov 29, The last day 34, Heat years 38, First smarter mind 40, Everyone uploaded 36, Leaving Earth 46, The swarm breaks 46, The oceans start to boil 35 (−14 if you kept the sun young), The dimming 37, The mirror weapon 48, We can be seen 40. (Dec 13: Arkhipov, boil, dimming and seen eased; Petrov, last day, leaving Earth, swarm and mirror made tougher, so every boss is won 65 to 87% of the time by a careful player.)
-- **Prize fights: removed after the Dec 12 playtest** (they ate cards right before real disasters and added complexity). Code stays in js/15-raid.js but prizeOffer() returns null. Old design: (optional, at most one per era, party of 2, losing costs only the cards): cave bear, granary raiders, pirates, a cult's champions, smugglers, spies, fake accounts, rogue drones, a Moon mutiny. Prizes: a coin, energy, a stat point, or a legendary card that is never used up [data/oracle.js PRIZES].
+**Rebuilt Dec 15 (v0.23): "pick a card" fights.** Old rules (jobs, places, Attack / Protect / Heal, bracing, healing, swapping, changing weak spot) are gone. Study: https://claude.ai/artifact/8cGcKMgncKbxPDg2Q5WwAD
+
+- Bosses are the moments that could end humanity (Toba, Arkhipov, the last day, the heat years, the first smarter mind, everyone uploaded, leaving Earth, the last war, the signal) plus the Black Death, and five small fights (mini-bosses).
+- Each disaster shows its health, what it is weak to (cards of that stat hit twice as hard) and its move for every round. A move either hits the card you play or hits every card you brought.
+- **Rounds**: big disasters 5 (its 3 moves, the first again, then its biggest single hit); small fights 3 (its 3 moves).
+- **Each round**: fate rolls a dice, −2 to +3 on your hit this round (a six-sided dice, so it leans slightly good), shown before you choose. You tap one of your cards that is still standing. It hits first: its Hit (×2 on the weak spot) + fate, at least 1. If that brings the disaster to 0, you win. Otherwise the disaster's move lands: on the card you played, or on every standing card for "hits every card".
+- Each card shows what it would do this round ("Hits 9 ×2 · takes 4 · falls"), so one tap plays it. No forecast to read.
+- **Coins**: spend one to reroll this round's fate (once a round). Coins are the Oracle's (max 3).
+- **Card abilities** (only Rare or better, printed on the card): ruins and places **Blocks half** (take only half of any hit); customs and prophecies **Heals 3** (after hitting, give 3 health to your most hurt other card); Epic or better people, inventions and relics **Hits twice** (a second hit for half).
+- **Your cards for a fight**: 3 fighting + 2 reserves (small fights: 2 + 1). You pick both; Face it goes straight into the fight, and empty places are filled with your best other cards. "Change cards" (or the Cards dock, key P) changes them until you play the first card. **When a fighting card falls, your first reserve steps in** (Anu, Dec 15). Reserves are your own cards: villagers only fill empty fighting places when you have no cards left (Hit 3, Health 5), never appear from nowhere, and only villagers that actually fought want paying (see 13).
+- **Choosing cards**: the game fills the places for you (your earlier picks first, then your strongest cards for this disaster, double-damage cards first). "Choose cards" on the fight brief, or above your cards until you play the first one, changes them. Empty reserve places stay empty: villagers only fill fighting places when you have no cards left.
+- **Screen**: Fate's ASCII hand throws an ASCII die (Reroll beside it) next to the "next attack" box; your cards in a row with a "×2 Double damage" tab on weak-spot cards; reserves as full-size cards below ("Steps in next" marks the first); each card has a fixed-size panel under it (Deals / Takes, or Wins / Falls) that never grows; weak-spot cards wear a ×2 badge.
+- **Cards that fall are used up. Cards still standing come home** (Anu, Dec 15: "that makes the strategy"), in every fight. Cards marked never used up never are.
+- A refresh mid-fight carries on from the same round, with the same fate rolls (each fight's rolls are seeded when it starts).
+- Win = disaster at 0. You get the effect of the event choice that best matches your cards' stats.
+- Just lost = still standing after its last round with a tenth of its health or less: you survive, badly hurt (weak stat −2 and one other −2). Anything more left on a world-ending disaster ends humanity (Anu, Dec 14). Black Death and small fights: their losses (softened on a near-win, twice over on a loss).
+- If all your cards fall before the last round, the fight is over.
+- Small fights (Bronze Age collapse, Rome falls, The great flu, Petrov's night, The crash): never end humanity, not gates (jump past one and it hits softly), win = a normal pick of 2 cards.
+- Big boss win = the trophy: pick 1 of 2 cards, both Rare or better, one Epic or better.
+- **Numbers (Dec 15 retune for one card a round)**: health = data hp × 1.8 (HPMUL, was 1.6 before reserves; small fights × 1.35 more), plus 1 per "build fast" choice since the last boss; every hit = data damage × 1.3 (DMGMUL). Toba base 22 -> 18, Arkhipov 30 -> 34. Sim (400 runs, Dec 16, tools/sim-400-pick-a-card.txt): careful player 6.41, Toba won 83%, bosses 68-99%, 0.75 cards fall per fight, won fights last 3.0 rounds. Skipped big bosses are fought automatically by your best cards with a careful pick each round.
+- **Prize fights: removed after the Dec 12 playtest.** Code stays in js/15-raid.js but prizeOffer() returns null.
 
 ## 9. Side games
 
@@ -142,6 +148,8 @@ Each strategy's "up" subjects get +10%, "down" subjects −5%. In the game these
 
 **Difficulty targets (Dec 13)**, for a careful player: about 85% reach Industry, 55% reach 2026, 12% reach the galaxy; a won fight takes 3 to 5 rounds and usually costs a card; Toba is won about 85% of the time, middle bosses about 75%, late bosses 65 to 70%, none under 55%. A random player should average about 4 steps.
 
+**After the Dec 15 fight rebuild** (400 runs, tools/sim-400-pick-a-card.txt): careful player 6.3 average. Bosses won 59 to 98% (Toba 80%, Black Death 80%, Arkhipov 87%, the first smarter mind 66%, leaving Earth 62%, the swarm 59%, small fights 90 to 100%). 0.67 cards fall per fight; a won fight lasts 2.8 rounds; players hold about 13 cards at a fight, because standing cards come home. Energy runs out in 8% of runs.
+
 **After the Dec 13 pass** (2,800 runs): careful player 6.5 average (builder 6.4, peace 6.7, gardener 7.7, greedy 5.8, kind 6.2, gambler 7.2, watcher 5.6). Reached Industry 80%, 1984 62%, 2026 50%, Type I 35%, Type II 29%, galaxy 13%. Boss wins 66 to 87%; a won fight lasts 3.0 to 3.7 rounds on average (Toba 3.4, 10% of Toba wins in 2 rounds); 0.5 to 1.2 cards fall per fight. Random player 4.4. Energy runs out in 8% of runs (39 left on average).
 
 The sim was fixed on Dec 13 to match the game: it now takes a card after every fight (reward cards after a win), uses lucky charms up, counts pushback, remembers earlier choices, applies the small random change on arrival, pays villagers who fell, and freezes the score when energy runs out. Coin flips, Challenge Fate and Oracle visions are still not simulated (they help a little).
@@ -150,7 +158,7 @@ Old v0.20 baseline (700 runs each, before the sim fix): careful player 7.5 avera
 
 
 ### Villagers and energy warnings
-- An empty place in your party is filled by villagers (attack 3, health 5). They want paying: 1 People (or Health, or the nearest stat you track) per band, 1 more per band that falls, at most 3 a fight.
+- An empty place in a fight is filled by villagers (Hit 3, Health 5). They want paying: 1 People (or Health, or the nearest stat you track) per band, 1 more per band that falls, at most 3 a fight.
 - Energy warnings: low when you have less than stopping at most moments needs (about 60% of the moments ahead × 3); almost out at 9 or less. Running out ends the run, like a stat at 0.
 
 ## 14. The early game by way to play [data/early.js, js/19-ways.js]

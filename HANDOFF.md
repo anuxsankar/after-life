@@ -35,7 +35,7 @@ js/               game logic, loaded in number order (classic scripts sharing gl
   01-core 02-events(+prices) 03-state(+save/resume) 04-rules(empty) 05-icons 06-chances 07-art
   08-ui(header, boxes, popovers) 09-screens(moment, roll, result) 10-fate 11-lore 12-luck
   13-oracle(visions) 14-travel(gates) 15-raid(fights, prize fights) 16-jump 17-endings(+End this run)
-  18-hud(timeline) 19-ways(early game, special choices, firsts, world right now) 19b-scenes(scene art for the new early moments) 20-present 21-finale 21b-epilogue(end screen postcards, numbers, journey) 22-intro(title, end of time, way cards, warp) 24-menu 25-keys 26-sound(Web Audio music and effects, no files) 27-sound-hooks(wraps game functions, Menu Sound, S key) 23-boot
+  18-hud(timeline) 19-ways(early game, special choices, firsts, world right now) 19b-scenes(scene art for the new early moments) 20-present 21-finale 21b-epilogue(end screen postcards, numbers, journey) 22a-scenes(the six welcome scenes: valley, town, mountains and lake, herd, beach, forest) 22-intro(title, end of time, way cards, warp) 24-menu 25-keys 26-sound(Web Audio music and effects, no files) 27-sound-hooks(wraps game functions, Menu Sound, S key) 23-boot
 tools/sim.js      headless simulation of many runs (balance check)
 ```
 No build step. It runs as static files (GitHub Pages, or open index.html locally). Scripts are plain `<script src>` tags; top-level `const`/`function` names are shared between files, so load order matters for code that runs at load time.
@@ -54,6 +54,10 @@ No build step. It runs as static files (GitHub Pages, or open index.html locally
 - Wonder and destruction both. Destruction should feel helpless.
 - Real conspiracy topics only lightly and playfully, never endorsed.
 - Short replies; lead with the result.
+
+## v0.23 (Dec 15, 2026): "pick a card" fights
+See DECISIONS.md "Dec 15" and GAME_RULES 8. js/15-raid.js: fightRound(F,i) plays card i; outcome(F,i) is what a card would do this round (shown on the card, used by autoPick and the sim); fate rolls seeded per disaster (fateRolls, S.fseed) and saved mid-fight (fightSave, S.fstate); renderBoss() is now the fight screen itself (autoFill picks cards, partyFor(B) = the cards a fight would use); abil(c) gives Rare+ cards Blocks half / Heals 3 / Hits twice. Sim: tools/sim-400-pick-a-card.txt.
+Round 2: reserves (cs[].slot, inPlay/waiting, formIdx/resOf/sizeOf; a fallen card's place goes to the first waiting reserve in fightRound), fate box (#fatebox, rollDie) and next box (#nxbox) in .rnow, fixed .fo2 panel per card, .x2 badge, reserves strip #rstrip. HPMUL 1.8, Toba 18. Choice cards rebuilt in choiceHtml (js/09-screens.js): rows via row(); js/19-ways.js fills the <!--works+--> (prLine chip) and <!--rows+--> (sigLine row) markers. Each card shows OUT[e.id][i] (works / fails sentences) and c.who. data/dilemmas.js: DILEMMA[id], shown as .dilemma above the choices; every new moment needs one. Fate is Fate's ASCII hand (HANDF from data/lore.js, the Challenge Fate hands) throwing an ASCII die: handScene()/rollDie() in js/15-raid.js (.fscene in css). Reserves are card spaces (resHtml, .rslot); empty reserve places stay empty (villagers only fill fighting places).
 
 ## v0.22 (Dec 14, 2026): playtest fixes for fights and cards
 See DECISIONS.md "Dec 14". New: SKEL placeholders + typeOut reserves space (js/08-ui.js), fitArt for Danger ahead art, per-hit fight snapshots (l.s in fightRound) and the phone fight stage .fstage/#mboss (js/15-raid.js), trophy rewardArt (js/08-ui.js), card back emblem BFRAME.
@@ -104,3 +108,13 @@ Noticed but not changed (need Anu's call):
 - Never reached in the simulation: raptor, heron (Roman steam), basic, flares, twilight, heavy, natives, galaxy. Some only appear in specific futures or hidden branches.
 - The simple simulated player ignores coin flips, Fate, and the Oracle. It picks one of the two cards at random, like a blind pick.
 - Old single-file version: prototype/index.html in the project files (v0.17), kept for reference only.
+
+## Resume plan: fights (Dec 16, branch claude/project-thread-0fcelu, PR 9, not merged)
+State: v0.23 pick-a-card fights + round 2 (reserves, Fate's hand throwing an ASCII die, Choose cards, full-size reserves, ×2 Double damage tab) + choice cards (dilemma per moment, works/fails sentences, costs on the Works line). Preview: https://claude.ai/artifact/XVRXD9W9HcrcLmZpcCBqfW. Tests used: Playwright scripts that set S at Toba, click #faceBoss, play #frow .fslot (recreate from this note).
+Dec 16: items 1-4 done (sim 6.41, brief refresh on closing Choose cards in closeSheet, rules, phone reserves). Still to do, in order:
+1. Re-run tools/sim.js (400 runs) after the "no villager reserves" change; keep careful ~6.2, won fights 3-5 rounds. Toba 18 / HPMUL 1.8 now.
+2. Brief: after closing Choose cards on the fight brief, refresh the brief's "With X, Y: likely to win" line.
+3. GAME_RULES.md 8: add Choose cards button, reserves as cards, empty reserves stay empty, Fate's hand dice.
+4. Phone pass on the fight screen at 390px (fate scene font, reserves row of 2-3 cards).
+5. Later layers (not started, need Anu's go): boss twists (one per boss), each way to play bends the fight once, two cards a round.
+6. Release only when Anu says "push": merge PR 9 to main (art thread builds on this branch, so merge order with its PR matters).

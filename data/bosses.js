@@ -1,9 +1,9 @@
 /* After Life data: Boss fights: the moments that could end humanity, their health, moves and weaknesses.
    Plain content. Edit freely; game logic lives in js/. All numbers are placeholders. */
 const BOSS={
-toba:{hp:22,weak:'life',shrug:'tech',fatal:1,mv:[['Ash cloud','all',3],['Long winter','front',7],['Hunger','back',5]]},
+toba:{hp:18,weak:'life',shrug:'tech',fatal:1,mv:[['Ash cloud','all',3],['Long winter','front',7],['Hunger','back',5]]},
 plague:{hp:34,weak:'health',shrug:'peace',fatal:0,mv:[['Fleas on the ships','front',6],['Empty cities','all',4],['Fear and blame','strong',6]]},
-arkhipov:{hp:30,weak:'peace',shrug:'tech',fatal:1,mv:[['Depth charges','all',3],['Out of air','front',7],['The vote to fire','strong',8]]},
+arkhipov:{hp:34,weak:'peace',shrug:'tech',fatal:1,mv:[['Depth charges','all',3],['Out of air','front',7],['The vote to fire','strong',8]]},
 petrov:{hp:14,weak:'peace',shrug:'tech',fatal:0,mini:1,loss:{peace:-1,trust:-1},mv:[['Five dots on the screen','front',5],['Ten minutes to decide','all',3],['Orders are orders','strong',6]]},
 /* mini-bosses (Anu, Dec 14): small fights between the big ones. 2 cards, 3 rounds, never end humanity; only cards that fall are used up. Losing costs the stats in loss. */
 bronze:{hp:12,weak:'unity',shrug:'wealth',fatal:0,mini:1,mv:[['Sea raiders','front',5],['Cities burn','all',3],['Trade routes break','back',5]]},

@@ -7,9 +7,8 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const IN=$('#intro'),cv=$('#iart'),ctx=cv.getContext('2d');
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ENDS=['A ROCK FROM SPACE','THE SUN GROWS','THE LIGHTS GO OUT','IT COMES APART'];
-const ACCS=['#f1c27a','#7fe0d4','#cfd8ff','#ff8a1f'];
 const GL='/\\|_-=#%01<>*+';
-const COL={A:'#7fe0d4',t:'#3f7a74',i:'#e8e6df',g:'#8d8b85',d:'#57554f',o:'#3b4148',r:'#ff4b3a',w:'#ffffff',a:'#f1c27a',x:'#2e2d2a',s:'#ff4b3a'};
+const COL={A:'#7fe0d4',t:'#3f7a74',i:'#e8e6df',g:'#8d8b85',d:'#57554f',o:'#3b4148',r:'#ff4b3a',w:'#ffffff',a:'#f1c27a',b:'#7fe0d4',e:'#7a6440',x:'#2e2d2a',s:'#ff4b3a'};
 let W=100,H=40,cw=7.2,ch=14,dpr=1,keep=[];
 let world,phase='idle',mode=0,parts=[],flat=null,vt=0,vt0=0,speed=1,slowReal=0,remT=0;
 let glitchUntil=0,glitchRows=[],nextGlitch=2;
@@ -18,7 +17,6 @@ function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t
 function hash(a,b,c){let h=(a*374761393+b*668265263+c*2147483647)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296}
 function waves(r,n,f0,f1){const w=[];for(let i=0;i<n;i++){const f=f0+(f1-f0)*r();let x=r()*2-1,y=r()*2-1,z=r()*2-1;const l=Math.hypot(x,y,z)||1;w.push([x/l*f,y/l*f,z/l*f,r()*6.283,1/f])}return w}
 function noise(w,x,y,z){let s=0,a=0;for(const v of w){s+=Math.sin(v[0]*x+v[1]*y+v[2]*z+v[3])*v[4];a+=v[4]}return s/a}
-function cut(arr,frac){const s=Array.from({length:3000},(_,i)=>arr[Math.floor(i*arr.length/3000)]).sort((a,b)=>a-b);return s[Math.floor(s.length*(1-frac))]}
 
 /* ---------- living text ---------- */
 function setLive(el,text){el.innerHTML='';for(const c of text){const s=document.createElement('span');s.textContent=c;s.dataset.c=c;el.appendChild(s)}}
@@ -28,94 +26,61 @@ function flicker(){if(RM||!on||phase!=='idle')return;const sp=$$('#iui .lv span:
 setInterval(()=>{if(Math.random()<.55)flicker()},220);
 
 function lines(el,rows){el.innerHTML='';for(const [t,cls] of rows){const d=document.createElement('div');d.className='lv '+(cls||'');setLive(d,t||' ');el.appendChild(d)}}
+/* corner labels: which world and scene this is, a small living fact about it, and the time this last evening */
+function clock(){const m=world.min+Math.floor((performance.now()-world.t0)/9000);return `${String(18+Math.floor(m/60)%6).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`}
+function factLine(){const f=cur?cur.fact():['',''];return `${f[0]} ${f[1]}`}
 function labels(endName,red){
-  lines($('#itl'),[[`WORLD ${String(world.seed%10000).padStart(4,'0')}`,'b'],['AGE 4.5 BILLION YEARS'],[`PEOPLE ${world.people} BILLION`],[`CITIES LIT ${world.cities.toLocaleString('en')}`,'cities']]);
-  lines($('#itr'),[['THE LAST NIGHT','b'],[`SEA ${Math.round((1-world.land)*100)}%`],[`MOONS ${world.moons}`],[world.ring?'RINGED':'NO RINGS'],[' '],['HOW IT ENDS','b q'],[endName||'UNKNOWN',red?'red':'']]);
+  lines($('#itl'),[[`WORLD ${String(world.seed%10000).padStart(4,'0')}`,'b'],[`SCENE ${sIdx%SCN.ORDER.length+1} OF ${SCN.ORDER.length}`],[cur?cur.name:' ','nm'],[factLine(),'fact']]);
+  lines($('#itr'),[['THE LAST EVENING','b'],[`LOCAL TIME ${clock()}`,'clock'],[' '],['HOW IT ENDS','b q'],[endName||'UNKNOWN',red?'red':'']]);
 }
-/* the city count ticks down now and then: lights are already going out */
-setInterval(()=>{if(!on||phase!=='idle'||!world)return;world.cities-=1+Math.floor(Math.random()*3);const el=$('#itl .cities');if(el){setLive(el,`CITIES LIT ${world.cities.toLocaleString('en')}`)}},2600);
+/* the fact and the clock tick now and then: lights go out, animals wander, time passes */
+setInterval(()=>{if(!on||phase!=='idle'||!world)return;const f=$('#itl .fact'),c=$('#itr .clock');if(f)setLive(f,factLine());if(c)setLive(c,`LOCAL TIME ${clock()}`)},2600);
 
-/* ---------- world ---------- */
-const MW=512,MH=256;
+/* ---------- the scenes (art in js/22a-scenes.js) ---------- */
+const SCN=window.ALSCENES,HOLD=9,TR=.8;
+let cur=null,sIdx=0,sT0=0,swapped=false,hz=30,hzS=30,top=12;
+/* art never draws under the 'Press any key' line */
+const inPress=(x,y)=>{const k=keep[2];return phase==='idle'&&k&&x>=k[0]+1&&x<=k[2]-1&&y>=k[1]+.4&&y<=k[3]-.4};
+const SC={P:(x,y,c,k)=>{if(!inPress(x,y))P(x,y,c,k)},clear:(x,y)=>clearOfText(x,y),get:(x,y)=>{x=Math.round(x);y=Math.round(y);return y>=0&&y<H&&x>=0&&x<W?[G[y][x],K[y][x]]:null},W:0,H:0,hz:0,top:12,pan:0,alarm:0,t:0,mode:-1};
 function newWorld(seed){
   const r=rng(seed);
-  const land=.28+r()*.2,clouds=.1+r()*.14;
-  const wl=waves(r,16,3,16),wc=waves(r,9,5,14),wy=waves(r,10,22,40),wp=waves(r,8,1,4);
-  /* bake the surface into a map once, so turning it each frame is cheap */
-  const L=new Float32Array(MW*MH),C=new Float32Array(MW*MH),Y=new Float32Array(MW*MH);
-  for(let j=0;j<MH;j++){const lat=(j+.5)/MH*Math.PI-Math.PI/2,cl=Math.cos(lat),sl=Math.sin(lat);for(let i=0;i<MW;i++){const lon=i/MW*6.283,x=cl*Math.cos(lon),z=cl*Math.sin(lon),k=j*MW+i;L[k]=noise(wl,x,sl,z);C[k]=noise(wc,x,sl,z);Y[k]=noise(wy,x,sl,z)}}
-  const tl=cut(L,land),tc=cut(C,clouds),ty=cut(Y,.24);
-  const M=new Uint8Array(MW*MH),CM=new Uint8Array(MW*MH);
-  for(let k=0;k<MW*MH;k++){M[k]=(L[k]>tl?1:0)|(Y[k]>ty?2:0);CM[k]=C[k]>tc?1:0}
-  world={seed,land,M,CM,wp,
-    tilt:.35+(r()-.5)*.4,spin:.03+r()*.02,cspin:.01+r()*.01,
-    moons:r()<.25?0:r()<.8?1:2,ring:r()<.3,acc:ACCS[Math.floor(r()*ACCS.length)],
-    people:(5.5+r()*6).toFixed(1),cities:Math.floor(2000+r()*9000),
-    end:Math.floor(r()*4),pattern:Math.floor(r()*4),px:r()*2-1,py:r()*2-1,
-    stars:Array.from({length:420},()=>[r(),r(),r()*6.28])};
-  COL.a=world.acc;document.documentElement.style.setProperty('--acc',world.acc);
-  labels();
+  world={seed,end:Math.floor(r()*4),pattern:Math.floor(r()*4),px:r()*2-1,py:r()*2-1,wp:waves(r,8,1,4),min:Math.floor(r()*50),t0:performance.now()};
+  sIdx=Math.floor(r()*SCN.ORDER.length);sT0=0;swapped=false;cur=null;
 }
+function makeScene(){Object.assign(SC,{W,H,hz,top,pan:0,alarm:0,mode:-1});cur=SCN.make(SCN.ORDER[sIdx%SCN.ORDER.length],world.seed+sIdx*977,SC);
+  Object.assign(COL,cur.pal);document.documentElement.style.setProperty('--acc',cur.pal.a)}
+function drawScene(t,pan=0,alarm=0){SC.t=t;SC.pan=pan;SC.alarm=alarm;SC.mode=alarm?mode:-1;SC.W=W;SC.H=H;SC.hz=hz;SC.top=top;cur.draw(SC)}
 
-let cells=[];
 function measure(){
   dpr=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.font='12px "Departure Mono", ui-monospace, monospace';ctx.textBaseline='top';
   cw=ctx.measureText('M').width||7.2;ch=14;
-  W=Math.ceil(innerWidth/cw)+1;H=Math.ceil(innerHeight/ch)+1;
+  W=Math.ceil(innerWidth/cw)+1;H=Math.ceil(innerHeight/ch)+1;hz=Math.round(H*(innerWidth<760?.6:.6));
   keep=$$('#ititle,#isub,#ipress,#intro .lab').map(e=>{const r=e.getBoundingClientRect();return[(r.left-12)/cw,(r.top-8)/ch,(r.right+12)/cw,(r.bottom+8)/ch]});
-  /* which screen cells show the planet, and where each one looks on it */
-  const {cy,Rpx}=geo(),ct=Math.cos(world.tilt),st=Math.sin(world.tilt);cells=[];
-  for(let y=Math.max(0,Math.floor(cy-Rpx*1.06/ch));y<H;y++)for(let x=0;x<W;x++){const [dx,dy]=toN(x,y),r2=dx*dx+dy*dy;if(r2>1.012)continue;
-    if(r2>1){cells.push({x,y,rim:1,dx,dy,r2});continue}
-    const nz=Math.sqrt(1-r2),nx=dx,ny=-dy,y1=ny*ct-nz*st,z1=ny*st+nz*ct;
-    cells.push({x,y,nx,ny,nz,r2,lon0:Math.atan2(z1,nx),lat:Math.floor((Math.asin(Math.max(-1,Math.min(1,y1)))+Math.PI/2)/Math.PI*MH)})}
+  top=Math.ceil(($('#ihead').getBoundingClientRect().bottom+10)/ch);if(top>hz-8)top=hz-8;
+  if(world)makeScene();
 }
 function clearOfText(x,y){for(const k of keep)if(x>=k[0]&&x<=k[2]&&y>=k[1]&&y<=k[3])return false;return true}
-function geo(){const vw=innerWidth,vh=innerHeight;const Rpx=Math.max(vw*.85,vh*1.1);const horizon=vh*(vw<760?.64:.58);return{cx:vw/2/cw,cy:(horizon+Rpx)/ch,Rpx}}
-function toN(x,y){const {cx,cy,Rpx}=geo();return[(x+.5-cx)*cw/Rpx,(y+.5-cy)*ch/Rpx]}
 
 let G,K;
 function clear(){G=Array.from({length:H},()=>Array(W).fill(' '));K=Array.from({length:H},()=>Array(W).fill(''))}
 function P(x,y,c,k){x=Math.round(x);y=Math.round(y);if(x>=0&&x<W&&y>=0&&y<H){G[y][x]=c;K[y][x]=k}}
 
-function stars(t,fade=0){for(const [sx,sy,p] of world.stars){const x=sx*W,y=sy*H*.75;if(!clearOfText(x,y))continue;if(fade&&hash(Math.round(x),Math.round(y),1)<fade)continue;const f=Math.sin(t*1.1+p*3);P(x,y,f>.93?'*':f>.2?'.':' ',f>.93?'g':'d')}}
-function sky(t){
-  const {cx,cy,Rpx}=geo(),w=world;
-  if(w.ring)for(let a=Math.PI;a<2*Math.PI;a+=.0025){const x=cx+Math.cos(a)*1.3*Rpx/cw,y=cy+Math.sin(a)*1.13*Rpx/ch;for(let b=0;b<3;b++){const yy=y+b;const [dx,dy]=toN(x,yy);if(dx*dx+dy*dy<1.005||!clearOfText(x,yy))continue;P(x,yy,b===1?'=':'-',b===1?'g':'d')}}
-  for(let m=0;m<w.moons;m++){const R=m?2:4,mx=((.18+m*.55+t*.004*(m?-1:1))%1+1)%1*W,my=H*(m?.2:.3);if(!clearOfText(mx,my))continue;for(let y=-R;y<=R;y++)for(let x=-R*2;x<=R*2;x++){const q=(x/2)**2+y*y;if(q<=R*R){const sh=(x/2-y*.5)/R;P(mx+x,my+y,q>(R-.7)**2?'.':sh<-.2?':':' ',sh<-.2?'g':'d')}}}
+/* while waiting: hold each scene, then a short glitch carries you to the next one */
+function idleScene(t){
+  if(!sT0)sT0=t;const e=t-sT0;
+  if(RM||e<HOLD){drawScene(t);return}
+  const p=(e-HOLD)/TR;
+  if(p>=.5&&!swapped){swapped=true;sIdx++;makeScene();labels();$$('#itl .lv').forEach(el=>decode(el,500))}
+  drawScene(t);tearing(1-Math.abs(p-.5)*2);
+  if(p>=1){sT0=t;swapped=false}
 }
+/* rows slide sideways and letters scramble: the picture tearing between two places */
+function tearing(g){if(g<=0)return;for(let y=0;y<H;y++){if(Math.random()>g*.6)continue;const s=Math.round((Math.random()-.5)*16*g);const row=G[y].slice(),kr=K[y].slice();
+  for(let x=0;x<W;x++){const sx=x-s;let c=sx>=0&&sx<W?row[sx]:' ',k=sx>=0&&sx<W?kr[sx]:'';if(c!==' '&&Math.random()<g*.3){c=GL[Math.floor(Math.random()*GL.length)];k='a'}G[y][x]=c;K[y][x]=k}}
+  if(g>.6){const y=Math.floor(Math.random()*H);for(let x=0;x<W;x++)if(Math.random()<.5)P(x,y,'-','g')}}
 
-/* draw the planet. o = what the endings change (light, heat, lights, spin) */
-function planet(t,o={}){
-  const w=world,rot=o.rot??t*w.spin,crot=rot+t*w.cspin;
-  let [sx,sy,sz]=o.sun||[-1,.35,.12];const sl=Math.hypot(sx,sy,sz);sx/=sl;sy/=sl;sz/=sl;
-  const T2=Math.floor(t*2),T3=Math.floor(t*3),T4=Math.floor(t*4),T10=Math.floor(t*10);
-  for(const q of cells){const x=q.x,y=q.y;
-    if(q.rim){const l=(q.dx*sx-q.dy*sy)/Math.sqrt(q.r2);if(l>-.1&&hash(x,y,T3)<.55)P(x,y,q.r2<1.004?'-':'.','a');continue}
-    const L=q.nx*sx+q.ny*sy+q.nz*sz;
-    const li=((Math.floor((q.lon0+rot)/6.283*MW)%MW)+MW)%MW,row=Math.min(MH-1,Math.max(0,q.lat))*MW;
-    const m=w.M[row+li],isLand=m&1;
-    let c=' ',k='';
-    if(o.heat&&L>1-o.heat){c=hash(x,y,T10)<.5?'#':'%';k='r'}
-    else if(L>.06){
-      if(isLand){c=L>.85?'#':L>.62?'*':L>.42?'+':L>.24?'=':':';k=L>.45?'i':'g'}
-      else{const sp=L>.97&&hash(x,y,9)<.5;c=sp?'-':((x+y*3+T2)%5===0?'~':(x*7+y)%11===0?'.':' ');k=sp?'g':'o'}
-      const ci=((Math.floor((q.lon0+crot)/6.283*MW)%MW)+MW)%MW;
-      if(w.CM[row+ci]&&L>.15&&hash(x,y,3)<.7){c='~';k=L>.5?'i':'g'}
-    }else{
-      if(isLand){const on=o.lights===undefined||hash(x,y,7)>o.lights;
-        if((m&2)&&on){const f=hash(x,y,T4);c=f<.15?'.':f<.6?'*':'o';k='a'}
-        else{c=hash(x,y,5)<.5?':':'.';k='d'}}
-      else if((x+y*2)%5===0){c='.';k='o'}
-    }
-    if(q.r2>.996&&c===' '){c='.';k='d'}
-    if(c!==' ')P(x,y,c,k);
-  }
-}
-function scene(t,o,fade){stars(t,fade);sky(t);planet(t,o)}
-
-function snap(all){parts=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=G[y][x];if(c===' ')continue;const [dx,dy]=toN(x,y);const onP=dx*dx+dy*dy<1.012;if(!onP&&!all)continue;parts.push({ox:x,oy:y,c,k:K[y][x],dx,dy,onP,h:hash(x,y,world.seed)})}}
+function snap(all){parts=[];const g0=hzS-Math.round(H*.2);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=G[y][x];if(c===' ')continue;const onP=y>=g0;if(!onP&&!all)continue;parts.push({ox:x,oy:y,c,k:K[y][x],dx:x/W*2-1,dy:y/H*2-1,onP,h:hash(x,y,world.seed)})}}
 function pattern(p){const w=world,X=p.ox/W*2-1,Y=p.oy/H*2-1;switch(w.pattern){
   case 0:return (noise(w.wp,X*1.6,Y*1.6,.3)+1)/2;
   case 1:{const a=Math.atan2(Y,X),r=Math.hypot(X,Y);return (a/6.283+.5+r*1.1)%1}
@@ -124,53 +89,62 @@ function pattern(p){const w=world,X=p.ox/W*2-1,Y=p.oy/H*2-1;switch(w.pattern){
 
 function idleGlitch(t){
   if(RM)return;
-  if(t>nextGlitch){glitchUntil=t+.1;nextGlitch=t+2.5+Math.random()*4;const {cy,Rpx}=geo(),top=cy-Rpx/ch;glitchRows=Array.from({length:1+Math.floor(Math.random()*3)},()=>[Math.floor(top+Math.random()*(H-top)),(Math.random()<.5?-1:1)*(1+Math.floor(Math.random()*4))])}
-  if(t<glitchUntil)for(const [y,s] of glitchRows){if(y<0||y>=H)continue;const g=G[y].slice(),k=K[y].slice();for(let x=0;x<W;x++){const sx=x-s;if(sx>=0&&sx<W){G[y][x]=g[sx];K[y][x]=k[sx]==='o'?'g':k[sx]}}}
+  if(t>nextGlitch){glitchUntil=t+.1;nextGlitch=t+2.5+Math.random()*4;glitchRows=Array.from({length:1+Math.floor(Math.random()*3)},()=>[Math.floor(hz-4+Math.random()*(H-hz+4)),(Math.random()<.5?-1:1)*(1+Math.floor(Math.random()*4))])}
+  if(t<glitchUntil)for(const [y,s] of glitchRows){if(y<0||y>=H)continue;const g=G[y].slice(),k=K[y].slice();for(let x=0;x<W;x++){const sx=x-s;if(sx>=0&&sx<W){G[y][x]=g[sx];K[y][x]=k[sx]}}}
 }
 
-/* ---------- the endings: fast, then slow motion at SLOW, then the remains ---------- */
-const SLOW=[2.1,3.1,3.9,2.2];
+/* ---------- the endings. First the camera tilts up to the sky while things go wrong below (PAN seconds),
+   then the world ends one of four ways, then the remains ---------- */
+const PAN=2,SLOW=[PAN+2.1,PAN+3.1,PAN+3.9,PAN+2.2];
+const panRows=()=>Math.round(H*(innerWidth<760?.2:.24));
+function camera(u){const p=Math.min(1,Math.max(0,u/PAN));return (1-Math.cos(p*Math.PI))/2}
+/* the first sign of what is coming, high in the sky */
+function omen(t,p){if(mode===0){const x=W*.82-p*W*.05,y=H*.1+p*2,s=p>.6?'@':p>.3?'o':'*';P(x,y,s,'w');for(let k=1;k<3+p*8;k++)P(x+k*1.4,y-k*.5,k<3?'+':'.',k<4?'r':'g')}
+  if(mode===3){const n=Math.floor(p*p*W*.5);let x=W*.3,y=H*.08;for(let i=0;i<n;i++){x+=1;y+=hash(i,1,world.seed)<.5?-.6:.7;P(x,y,hash(i,2,world.seed)<.5?'/':'\\',hash(i,Math.floor(t*14),3)<.3?'w':'r')}}}
+/* heat: the tops of things catch fire first, nearest the growing sun */
+function burn(t,h,sx){for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=G[y][x];if(c===' ')continue;const near=1-Math.abs(x-sx)/W;if(hash(x,y,5)<h*near*1.4){G[y][x]=hash(x,y,Math.floor(t*10))<.5?'#':'%';K[y][x]='r'}else if(h>.2&&K[y][x]!=='s'&&K[y][x]!=='r')K[y][x]=hash(x,y,6)<h?'e':K[y][x]}}
+/* the dark: colour drains, then the lit things go out */
+function dim(f){for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(G[y][x]===' ')continue;const k=K[y][x];if(hash(x,y,8)<f)K[y][x]=k==='a'||k==='b'||k==='i'?'g':'d';if(hash(x,y,9)<f*f*.5)G[y][x]=' '}}
 function runEnd(t,u){
-  const {cx,cy,Rpx}=geo(),aspect=cw/ch;
-  if(mode===0){ /* a rock from space hits the horizon */
-    const ix=W*.4,iy=cy-Rpx/ch*Math.sqrt(Math.max(0,1-((ix-cx)*cw/Rpx)**2))+3;
-    if(u<1){scene(t);const p=u,ax=W+6+(ix-W-6)*p,ay=-6+(iy+6)*p*p,s=Math.max(1,Math.round(1+p*2));for(let k=1;k<26;k++)P(ax+k*1.6,ay-k*.7*(1.1-p),k<5?'*':k<12?'+':'.',k<7?'r':'g');for(let yy=-s;yy<=s;yy++)for(let xx=-s*2;xx<=s*2;xx++)if((xx/2)**2+yy*yy<=s*s)P(ax+xx,ay+yy,'@','i');return}
-    if(!flat){scene(t);snap(true);flat=1;cv.classList.add('shake');for(const p of parts){p.d=Math.hypot((p.ox-ix)*aspect,p.oy-iy);p.a=Math.atan2(p.oy-iy,(p.ox-ix)*aspect);p.edge=Math.abs(((p.a/6.283+.5)*9+p.d*.015)%1-.5)>.44}}
-    const v=u-1,maxD=Math.hypot(W*aspect,H);
-    if(v<.12){for(let y=0;y<H;y++)for(let x=0;x<W;x++)P(x,y,hash(x,y,Math.floor(t*30))<.5?'#':'%','w');return}
-    const wave=(v-.12)*maxD*.7;
+  const pm=panRows(),pan=camera(u)*pm,v=u-PAN,aspect=cw/ch;hzS=Math.round(hz+pan);
+  if(v<0){drawScene(t,pan,Math.min(1,u/PAN*1.2));omen(t,u/PAN);return}
+  if(mode===0){ /* a rock from space comes down beyond the horizon */
+    const ix=W*.42,iy=hzS-2;
+    if(v<1){drawScene(t,pm,1);const p=v,ax=W*.77+(ix-W*.77)*p,ay=H*.12+(iy-H*.12)*p*p,s=Math.max(1,Math.round(1+p*2));for(let k=1;k<26;k++)P(ax+k*1.6,ay-k*.7*(1.1-p),k<5?'*':k<12?'+':'.',k<7?'r':'g');for(let yy=-s;yy<=s;yy++)for(let xx=-s*2;xx<=s*2;xx++)if((xx/2)**2+yy*yy<=s*s)P(ax+xx,ay+yy,'@','i');return}
+    if(!flat){drawScene(t,pm,1);snap(true);flat=1;cv.classList.add('shake');for(const p of parts){p.d=Math.hypot((p.ox-ix)*aspect,p.oy-iy);p.a=Math.atan2(p.oy-iy,(p.ox-ix)*aspect);p.edge=Math.abs(((p.a/6.283+.5)*9+p.d*.015)%1-.5)>.44}}
+    const w=v-1,maxD=Math.hypot(W*aspect,H);
+    if(w<.12){for(let y=0;y<H;y++)for(let x=0;x<W;x++)P(x,y,hash(x,y,Math.floor(t*30))<.5?'#':'%','w');return}
+    const wave=(w-.12)*maxD*.7;
     for(const p of parts){let x=p.ox,y=p.oy,c=p.c,k=p.k;
       if(p.d<wave){
         if(!p.onP){if(p.d>wave-6){c='#';k='r'}else continue}
         else if(p.edge){c='#';k='r'}
         else if(p.d>wave-5){c=hash(x,y,Math.floor(t*12))<.5?'#':'%';k='r'}
         else{c=hash(x,y,Math.floor(t*6))<.12?'^':'.';k=hash(x,y,2)<.3?'r':'d'}
-        if(v>.5&&p.onP){const m=(v-.5)**2*(10+p.h*14);x+=Math.cos(p.a)*m/aspect*.4;y+=m*(.5+p.h*.8)-m*.3}}
+        if(w>.5&&p.onP){const m=(w-.5)**2*(10+p.h*14);x+=Math.cos(p.a)*m/aspect*.4;y+=m*(.5+p.h*.8)-m*.3}}
       p.vx=Math.cos(p.a)*(.3+p.h)*1.2;p.vy=Math.sin(p.a)*(.3+p.h)*.5+.15;
       P(x,y,c,k)}
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=Math.hypot((x-ix)*aspect,y-iy);if(Math.abs(d-wave)<1.3&&hash(x,y,Math.floor(t*12))<.7)P(x,y,hash(x,y,3)<.5?'#':'%','r')}
-    for(let i=0;i<160;i++){const a=-Math.PI*(.08+hash(i,4,1)*.84),sp=(.4+hash(i,5,1))*v*30;P(ix+Math.cos(a)*sp/aspect,iy+Math.sin(a)*sp+v*v*5,hash(i,6,1)<.5?'*':'.',hash(i,7,1)<.6?'r':'g')}
+    for(let i=0;i<160;i++){const a=-Math.PI*(.08+hash(i,4,1)*.84),sp=(.4+hash(i,5,1))*w*30;P(ix+Math.cos(a)*sp/aspect,iy+Math.sin(a)*sp+w*w*5,hash(i,6,1)<.5?'*':'.',hash(i,7,1)<.6?'r':'g')}
     return}
-  if(mode===1){ /* the sun rises and grows */
-    const sp=Math.min(1,u/4),sr=innerHeight*.12+sp*sp*Math.max(innerWidth,innerHeight)*1.1,sxc=W*.82,syc=H*.12;
-    const sunDir=[.3+Math.min(1,u/1.4)*.4,.7,.3];
-    if(u<1.8){stars(t,u/1.8);planet(t,{sun:sunDir,heat:Math.max(0,(u-.5)*.5)})}
-    else{if(!parts.length){planet(t,{sun:sunDir,heat:.65});snap(false)}
-      const v=u-1.8;
-      for(const p of parts){const dl=(1-p.dx)/2*1.4+p.h*.4,a=v-dl;p.vx=-1.4-p.h;p.vy=.2;if(a<0){const hot=p.dx>-.2;P(p.ox,p.oy,hot?(hash(p.ox,p.oy,Math.floor(t*10))<.5?'#':'%'):p.c,hot?'r':p.k);continue}if(a>2)continue;const m=a*a*30;P(p.ox-m,p.oy+m*.25+Math.sin(p.h*20+a*3)*a*2,a<.5?'-':'.',a<.9?'r':'d')}}
-    const rc=sr/cw;for(let y=0;y<H;y++)for(let x=Math.max(0,Math.floor(sxc-rc*1.1));x<W;x++){const dx=(x-sxc)*cw/sr,dy=(y-syc)*ch/sr,d=dx*dx+dy*dy;if(d<1){const f=hash(x,y,Math.floor(t*8));P(x,y,d>.9?(f<.5?'*':'.'):f<.33?'#':f<.66?'%':'@','s')}}
+  if(mode===1){ /* the sun swells over the horizon until it fills the sky */
+    /* it grows out of this scene's own setting sun, or rises at the edge of a night scene */
+    const own=cur.sun(),sp=Math.min(1,v/4),sr=innerHeight*.08+sp*sp*Math.max(innerWidth,innerHeight)*1.1,sxc=own?own[0]:W*.78,syc=(own?own[1]+pm*.3:hzS-2)-sp*H*.25;
+    if(v<1.8){drawScene(t,pm,1);burn(t,Math.max(0,(v-.3)*.45),sxc)}
+    else{if(!parts.length){drawScene(t,pm,1);burn(t,.7,sxc);snap(false)}
+      const w=v-1.8;
+      for(const p of parts){const dl=(1-p.dx)/2*1.4+p.h*.4,a=w-dl;p.vx=-1.4-p.h;p.vy=.2;if(a<0){const hot=p.dx>-.2;P(p.ox,p.oy,hot?(hash(p.ox,p.oy,Math.floor(t*10))<.5?'#':'%'):p.c,hot?'r':p.k);continue}if(a>2)continue;const m=a*a*30;P(p.ox-m,p.oy+m*.25+Math.sin(p.h*20+a*3)*a*2,a<.5?'-':'.',a<.9?'r':'d')}}
+    const rc=sr/cw;for(let y=0;y<H;y++)for(let x=Math.max(0,Math.floor(sxc-rc*1.1));x<W;x++){const dx=(x-sxc)*cw/sr,dy=(y-syc)*ch/sr,d=dx*dx+dy*dy;if(d<1&&y<hzS+sp*H){const f=hash(x,y,Math.floor(t*8));P(x,y,d>.9?(f<.5?'*':'.'):f<.33?'#':f<.66?'%':'@','s')}}
     return}
-  if(mode===2){ /* the lights go out, then the stars */
-    const lights=Math.min(1.01,u/2.4),sd=Math.min(1,u/2);
-    const o={rot:world.rot0+world.spin*Math.min(u,2.4)*(1-Math.min(u,2.4)/4.8),sun:[-1+sd*.3,.35-sd*.6,.12-sd*1.4],lights};
-    if(u<3){scene(t,o,Math.max(0,(u-1.2)/1.6));return}
-    if(!parts.length){planet(t,o);snap(false)}
-    const v=u-3;
-    /* no sunlight: the dark side spreads until the planet is just darkness (Anu: no powdering) */for(const p of parts){p.vx=0;p.vy=0;const a=v-p.h*1.1;if(a<0){P(p.ox,p.oy,p.c,'d');continue}if(a<.3)P(p.ox,p.oy,'.','d')}
+  if(mode===2){ /* the sun goes out: colour drains, the lights fail, then darkness spreads */
+    if(v<2.6){drawScene(t,pm,1);dim(Math.min(1,v/2.6));return}
+    if(!parts.length){drawScene(t,pm,1);dim(1);snap(true)}
+    const w=v-2.6;
+    for(const p of parts){p.vx=0;p.vy=0;const a=w-p.h*1.1;if(a<0){P(p.ox,p.oy,p.c,'d');continue}if(a<.3)P(p.ox,p.oy,'.','d')}
     return}
   /* it comes apart along a pattern this world was born with */
-  if(!parts.length){scene(t);snap(true);for(const p of parts)p.td=.2+pattern(p)*2.6}
-  for(const p of parts){const a=u-p.td,ang=p.h*6.283;p.vx=Math.cos(ang)*1.2;p.vy=-.8+Math.sin(ang)*.4;
+  if(!parts.length){drawScene(t,pm,1);snap(true);for(const p of parts)p.td=.2+pattern(p)*2.6}
+  for(const p of parts){const a=v-p.td,ang=p.h*6.283;p.vx=Math.cos(ang)*1.2;p.vy=-.8+Math.sin(ang)*.4;
     if(a<-.4){P(p.ox,p.oy,p.c,p.k);continue}
     if(a<0){const f=hash(p.ox,p.oy,Math.floor(t*14));P(p.ox,p.oy,f<.5?GL[Math.floor(f*28)%GL.length]:p.c,f<.4?'r':'i');continue}
     if(a>1.6)continue;
@@ -214,7 +188,9 @@ function drawRemains(t,dt){
 
 function draw(){
   ctx.clearRect(0,0,innerWidth,innerHeight);
-  const by={};for(let y=0;y<H;y++){const g=G[y],k=K[y];for(let x=0;x<W;x++){const c=g[x];if(c===' ')continue;const kk=k[x]||'d';(by[kk]||(by[kk]=[])).push(x,y,c)}}
+  /* letters of one colour next to each other are drawn as one run of text: far fewer draw calls */
+  const by={};for(let y=0;y<H;y++){const g=G[y],k=K[y];let x=0;while(x<W){if(g[x]===' '){x++;continue}const kk=k[x]||'d';let s=g[x],e=x,j=x+1;
+    while(j<W){const c=g[j];if(c!==' '&&(k[j]||'d')!==kk)break;s+=c;if(c!==' ')e=j;j++}(by[kk]||(by[kk]=[])).push(x,y,s.slice(0,e-x+1));x=e+1}}
   for(const kk in by){ctx.fillStyle=COL[kk]||COL.d;ctx.shadowColor=COL.A;ctx.shadowBlur=kk==='A'?10:0;const a=by[kk];for(let i=0;i<a.length;i+=3)ctx.fillText(a[i+2],a[i]*cw,a[i+1]*ch)}
 }
 
@@ -232,7 +208,8 @@ function loop(now){
   const dt=Math.min(.1,(now-(lastT||now))/1000);lastT=now;last=now;const t=now/1000;
   if(RM&&phase==='idle'&&G&&G._drawn)return;
   clear();
-  if(phase==='idle'||phase==='leaving'){scene(t);if(phase==='idle')idleGlitch(t)}
+  if(phase==='idle'){idleScene(t);idleGlitch(t)}
+  else if(phase==='leaving')drawScene(t);
   else if(phase==='end'){
     const u=vt-vt0;
     if(u>=SLOW[mode]){if(!slowReal)slowReal=t;const s=t-slowReal;speed=Math.max(.3,1.4*Math.exp(-s*4));if(s>.3){runEnd(t,u);phase='rem';remT=0;toRemains();cv.classList.remove('shake');clear();drawRemains(t,0);draw();return}}
@@ -245,14 +222,14 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function start(e){
   if(phase!=='idle'||resumeOffer)return;
   mode=e??world.end;phase='leaving';
-  if(window.AL_SND){AL_SND.fx('destroy',{bang:.9});setTimeout(()=>{if(on&&!ENDONLY)AL_SND.sadOpening()},2600)} // sound: js/26-sound.js
+  if(window.AL_SND){AL_SND.fx('destroy',{bang:.9+PAN*.7});setTimeout(()=>{if(on&&!ENDONLY)AL_SND.sadOpening()},2600+PAN*700)} // sound: js/26-sound.js
   labels(ENDS[mode],true);decode($('#itr .red'),500);
   ['#ititle','#isub','#ipress','#itl'].forEach(s=>scatter($(s)));
   $$('#itr .lv:not(.red):not(.q)').forEach(el=>scatter(el,300));
   $('#ipress').style.animation='none';
   await wait(RM?0:350);
-  if(RM){phase='rem';clear();scene(0);snap(true);toRemains();remT=3;textGo=false;return}
-  phase='end';parts=[];flat=null;vt=0;vt0=0;speed=1.4;slowReal=0;world.rot0=performance.now()/1000*world.spin;
+  if(RM){phase='rem';clear();hzS=hz;drawScene(0);snap(true);toRemains();remT=3;textGo=false;return}
+  phase='end';parts=[];flat=null;vt=0;vt0=0;speed=1.4;slowReal=0;
   textGo=false;
 }
 function reset(seed){
@@ -260,7 +237,7 @@ function reset(seed){
   newWorld(seed);
   setLive($('#ititle'),'AFTER LIFE');setLive($('#isub'),'A world, one last quiet evening.');
   setLive($('#ipress'),resumeOffer?' ':'Press any key to start');$('#ipress').style.animation='';
-  measure();$$('#iui .lv').forEach(el=>decode(el,900));
+  measure();labels();measure();$$('#iui .lv').forEach(el=>decode(el,900));
 }
 
 /* ---------- the end of time: text over the void, then choosing how to play ---------- */
@@ -360,7 +337,11 @@ async function beginText(my){
   await wait2(400);if(my!==flow)return;showChooser()}
 function showChooser(){WAYS=ways();fit();renderRow();$('#wrow').scrollLeft=setW()-PEEK;arrows();renderDetail();endLabels();$('#chooser').classList.add('on');$('#imenu').classList.add('on')}
 const ROMAN=['I','II','III','IV','V','VI','VII'];
-function renderRow(){const one=c=>WAYS.map((w,i)=>`<button class="way${sel===i?' on':''}" data-w="${i}" ${w.lock?'aria-disabled="true"':''} aria-label="${esc(w.n)}${w.lock?', locked':''}"><span class="no">${ROMAN[i]}</span>${w.first&&!returning?'<span class="tag">Easiest first run</span>':w.lock?'<span class="tag lk2">Locked</span>':''}<pre aria-hidden="true" data-scene="${w.lock?'lock':w.id}">${SCENES[w.lock?'lock':w.id](i*1.3)}</pre><b>${esc(w.n)}</b><span class="d">${esc(w.lock||w.d)}</span><span class="st">${w.k.map(k=>`<div class="${k.strong?'s':''}"><span>${esc(k.n)}</span><i>${Array.from({length:10},(_,n)=>`<u class="${n<k.v?'on':''}"></u>`).join('')}</i></div>`).join('')}</span></button>`).join('');$('#wrow').innerHTML=one(0).replace(/<button /g,'<button tabindex="-1" aria-hidden="true" ')+one(1)+one(2).replace(/<button /g,'<button tabindex="-1" aria-hidden="true" ');arrows()}
+function renderRow(){const one=c=>WAYS.map((w,i)=>`<button class="way${sel===i?' on':''}" data-w="${i}" ${w.lock?'aria-disabled="true"':''} aria-label="${esc(w.n)}${w.lock?', locked':''}"><span class="no">${ROMAN[i]}</span>${w.first&&!returning?'<span class="tag">Easiest first run</span>':w.lock?'<span class="tag lk2">Locked</span>':''}<canvas class="wcv" aria-hidden="true" data-scene="${w.id}"></canvas><b>${esc(w.n)}</b><span class="d">${esc(w.lock||w.d)}</span><span class="st">${w.k.map(k=>`<div class="${k.strong?'s':''}"><span>${esc(k.n)}</span><i>${Array.from({length:10},(_,n)=>`<u class="${n<k.v?'on':''}"></u>`).join('')}</i></div>`).join('')}</span></button>`).join('');$('#wrow').innerHTML=one(0).replace(/<button /g,'<button tabindex="-1" aria-hidden="true" ')+one(1)+one(2).replace(/<button /g,'<button tabindex="-1" aria-hidden="true" ');mountCards();arrows()}
+/* glyph-light card art (js/07i-glyph-cards.js); each way keeps its clock across re-renders: slow when idle, full speed when hovered or picked */
+const WCLK={};
+function mountCards(){if(typeof GART==='undefined')return;document.querySelectorAll('#wrow canvas.wcv').forEach((cv,i)=>{const id=cv.dataset.scene,W=GART.WAYS[id];if(!W)return;const c=cv.closest('.way');
+  GART.mount(cv,{era:W[0],rows:8,fs:11,pad:5,bloom:.55,t0:WCLK[id]??(i%7)*1.3,draw:(a,t)=>{WCLK[id]=t;W[1](a,t)},speed:()=>RM?0:(c.matches(':hover')||c.classList.contains('on'))?1:c.getAttribute('aria-disabled')?.2:.45})})}
 const STEP=244;
 /* show as many whole cards as fit, plus part of the next card on each side, so it is clear there are more */
 let PEEK=0;
@@ -384,7 +365,7 @@ $('#wrow').addEventListener('pointermove',e=>{return;const c=e.target.closest('.
 $('#wrow').addEventListener('pointerout',e=>{const c=e.target.closest('.way');if(c&&!c.contains(e.relatedTarget)){c.style.setProperty('--rx','0deg');c.style.setProperty('--ry','0deg')}});
 /* each card keeps its own clock: slow when idle, full speed when hovered or picked */
 let lastS=performance.now();setInterval(()=>{const now=performance.now(),dt=(now-lastS)/1000;lastS=now;if(!on||!$('#chooser').classList.contains('on'))return;
-  document.querySelectorAll('.way pre[data-scene]').forEach((p,i)=>{const c=p.closest('.way'),fast=c.matches(':hover')||c.classList.contains('on');p._t=(p._t??i*1.3)+dt*(RM?0:fast?1:.45);p.innerHTML=SCENES[p.dataset.scene](p._t)})},120);
+  document.querySelectorAll('.way pre[data-scene]').forEach((p,i)=>{const c=p.closest('.way'),fast=c.matches(':hover')||c.classList.contains('on');p._t=(p._t??i*1.3)+dt*(RM?0:fast?1:.45);p.innerHTML=SCENES[p.dataset.scene](p._t)})},120); /* old text scenes stay as a fallback only */
 function renderDetail(){const w=WAYS[sel],d=$('#wdetail');d.classList.toggle('on',!!w);if(!w)return;
   const daily=PREFS.daily?'<small>Today’s timeline is on: everyone gets the same luck today.</small>':'';
   d.innerHTML=`<div class="dv"><h3>Playing as ${esc(w.n)}</h3><p>${esc(w.vision)}</p><p class="lead">${esc(w.lead)}</p></div><div class="dl"><h4>What goes well</h4><ul>${w.good.map(x=>`<li><i>+</i>${esc(x)}</li>`).join('')}</ul></div><div class="dl bad"><h4>What can go wrong</h4><ul>${w.risk.map(x=>`<li><i>−</i>${esc(x)}</li>`).join('')}</ul></div><div class="dgo">${w.lock?`<button class="btn" disabled>Locked</button><small>${esc(w.lock)}</small>`:`<button class="btn warpbtn" id="igo"><span class="wl" aria-hidden="true"></span><span class="wt">Start at the first life</span><span class="wa" aria-hidden="true">&gt;&gt;</span></button><small>The five bars on the card stay at the top of the screen. If one hits <b>zero</b>, humanity ends.</small>${daily}`}</div>`}
@@ -411,7 +392,7 @@ IN.addEventListener('click',e=>{if(!on)return;if(ENDONLY){ENDONLY.skip=1;return}
     if(b.id==='imenu'){openMenu();return}
     if(b.id==='iseeall'){openReport();return}
     if(b.id==='iCont'){const r=resumeOffer;resumeOffer=null;$('#iresume').hidden=true;hideIntro();resumeRun(r);return}
-    if(b.id==='iOver'){resumeOffer=null;clearRun();$('#iresume').hidden=true;setLive($('#ipress'),'Press any key to start');start();return}
+    if(b.id==='iOver'){resumeOffer=null;clearRun();$('#iresume').hidden=true;if(phase==='wall'){const f=$('#iwall');try{f&&f.contentWindow.focus()}catch(e){}return}setLive($('#ipress'),'Press any key to start');start();return}
     return}
   if(!e.target.closest('#chooser,#ibl,#iresume'))start()});
 addEventListener('keydown',e=>{if(!on||e.metaKey||e.ctrlKey||e.altKey)return;if(ENDONLY){if(e.key===' '||e.key==='Enter'||e.key==='Escape'){ENDONLY.skip=1;e.preventDefault()}return}if(!$('#menu').hidden||!$('#sheet').hidden)return;
@@ -427,19 +408,43 @@ addEventListener('keydown',e=>{if(!on||e.metaKey||e.ctrlKey||e.altKey)return;if(
 /* ---------- shown and hidden by the game ---------- */
 function showIntro(ret,offer){on=true;IN.hidden=false;document.body.classList.add('introOn');returning=!!ret;resumeOffer=offer||null;resetMine();
   if(resumeOffer){const s=resumeOffer.S,e=byId[s.cur];$('#iresumeT').textContent=`A run is still going: ${(STRATS.find(x=>x.id===s.strat)||{}).n||''}, ${fmtY(e.y)}, ${e.n}.`;$('#iresume').hidden=false}else $('#iresume').hidden=true;
-  reset(Math.floor(Math.random()*1e9));if(!looping){looping=true;requestAnimationFrame(loop)}}
-function hideIntro(){on=false;IN.hidden=true;document.body.classList.remove('introOn','picked');measureGame()}
+  reset(Math.floor(Math.random()*1e9));if(!RM)mountWall();if(!looping){looping=true;requestAnimationFrame(loop)}}
+/* the welcome wallpapers (welcome/index.html, glyph-light art bible): a living scene; one key shows the title and plays
+   that place's world-ending; then it hands back here and the void and the story take over */
+function mountWall(){unmountWall();phase='wall';IN.classList.add('walling');const f=document.createElement('iframe');f.id='iwall';f.title='After Life';f.src='welcome/index.html?embed=1';
+  f.addEventListener('load',()=>{try{f.contentWindow.focus()}catch(e){}});IN.appendChild(f);const rb=$('#iresume');if(rb&&rb.parentNode!==IN)IN.appendChild(rb);
+  /* if the wallpaper can't load here (blocked frame, offline), fall back to the old opening instead of a blank screen */
+  wallOk=false;clearTimeout(wallT);wallT=setTimeout(()=>{if(on&&phase==='wall'&&!wallOk){unmountWall();phase='idle'}},6000)}
+let wallOk=false,wallT=0;
+function unmountWall(){const f=$('#iwall');if(f)f.parentNode.removeChild(f);IN.classList.remove('walling')}
+addEventListener('message',e=>{const d=e.data;if(!on||!d||!d.al)return;
+  if(d.al==='ready'){wallOk=true;return}
+  if(ENDONLY&&d.al==='ended'){ENDONLY.done=1;return}
+  if(ENDONLY&&d.al==='skip'){ENDONLY.skip=1;return}
+  if(d.al==='start'){if(window.AL_SND){AL_SND.fx('destroy',{bang:1.3});setTimeout(()=>{if(on&&phase==='wall')AL_SND.sadOpening()},4600)}}
+  if(d.al==='ended'&&phase==='wall'){['#ititle','#isub','#ipress','#itl'].forEach(s=>setLive($(s),' '));$$('#itr .lv').forEach(el=>setLive(el,' '));unmountWall();
+    parts=[];rem=[];phase='rem';remT=0;textGo=false;clear();measure()}});
+function hideIntro(){unmountWall();on=false;IN.hidden=true;document.body.classList.remove('introOn','picked');measureGame()}
 function measureGame(){try{window.measure()}catch(e){}}
 window.showIntro=showIntro;window.hideIntro=hideIntro;
 /* when humanity ends in a run, the same world-ending plays: the Earth, then one of the four endings, then the void */
 let ENDONLY=null;
-async function playWorldEnd(m,head,sub){if(RM)return;ENDONLY={};on=true;IN.hidden=false;document.body.classList.add('introOn','endonly');resumeOffer=null;resetMine();reset(Math.floor(Math.random()*1e9));
+async function playWorldEnd(m,head,sub){if(RM)return;ENDONLY={};on=true;IN.hidden=false;document.body.classList.add('introOn','endonly');resumeOffer=null;
+ /* the new way: the same blast as the welcome wallpapers, with the ending's words over it */
+ {wallOk=false;const f=document.createElement('iframe');f.id='iwall';f.title='The end';f.src='welcome/index.html?embed=1&end=1&h='+encodeURIComponent(head||'')+'&s='+encodeURIComponent(sub||'');
+  IN.classList.add('walling');IN.appendChild(f);f.addEventListener('load',()=>{try{f.contentWindow.focus()}catch(e){}});
+  const t0=performance.now();while(!wallOk&&performance.now()-t0<5000)await wait(50);
+  if(wallOk){const t1=performance.now();while(!ENDONLY.skip&&!ENDONLY.done&&performance.now()-t1<20000)await wait(40);
+   ENDONLY=null;IN.style.transition='opacity .5s';IN.style.opacity=0;await wait(500);hideIntro();IN.style.opacity='';IN.style.transition='';document.body.classList.remove('endonly');return}
+  unmountWall()}resetMine();reset(Math.floor(Math.random()*1e9));
  setLive($('#ititle'),head);setLive($('#isub'),sub);setLive($('#ipress'),' ');decode($('#ititle'),700);decode($('#isub'),900);$('#iresume').hidden=true;
  if(!looping){looping=true;requestAnimationFrame(loop)}
  const t0=performance.now();while(performance.now()-t0<1500&&!ENDONLY.skip)await wait(40);
  if(!ENDONLY.skip){phase='idle';start(m);const t1=performance.now();while(!ENDONLY.skip&&performance.now()-t1<9000&&!(phase==='rem'&&remT>1.5))await wait(40)}
  ENDONLY=null;IN.style.transition='opacity .5s';IN.style.opacity=0;await wait(500);hideIntro();IN.style.opacity='';IN.style.transition='';document.body.classList.remove('endonly')}
 window.playWorldEnd=playWorldEnd;
+/* for testing: jump to the next scene, or end the world a chosen way */
+window.__intro={next(){sT0=-1e6},end(m){start(m)}};
 /* the game uses the title's decoding letters for the first moment after the warp */
 window.decodeText=(el,text,dur=900)=>{setLive(el,text);el.classList.add('lv');decode(el,dur);
  /* always settle into the real words, even if frames were skipped */
