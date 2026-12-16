@@ -108,3 +108,13 @@ Noticed but not changed (need Anu's call):
 - Never reached in the simulation: raptor, heron (Roman steam), basic, flares, twilight, heavy, natives, galaxy. Some only appear in specific futures or hidden branches.
 - The simple simulated player ignores coin flips, Fate, and the Oracle. It picks one of the two cards at random, like a blind pick.
 - Old single-file version: prototype/index.html in the project files (v0.17), kept for reference only.
+
+## Resume plan: fights (Dec 16, branch claude/project-thread-0fcelu, PR 9, not merged)
+State: v0.23 pick-a-card fights + round 2 (reserves, Fate's hand throwing an ASCII die, Choose cards, full-size reserves, ×2 Double damage tab) + choice cards (dilemma per moment, works/fails sentences, costs on the Works line). Preview: https://claude.ai/artifact/XVRXD9W9HcrcLmZpcCBqfW. Tests used: Playwright scripts that set S at Toba, click #faceBoss, play #frow .fslot (recreate from this note).
+Still to do, in order:
+1. Re-run tools/sim.js (400 runs) after the "no villager reserves" change; keep careful ~6.2, won fights 3-5 rounds. Toba 18 / HPMUL 1.8 now.
+2. Brief: after closing Choose cards on the fight brief, refresh the brief's "With X, Y: likely to win" line.
+3. GAME_RULES.md 8: add Choose cards button, reserves as cards, empty reserves stay empty, Fate's hand dice.
+4. Phone pass on the fight screen at 390px (fate scene font, reserves row of 2-3 cards).
+5. Later layers (not started, need Anu's go): boss twists (one per boss), each way to play bends the fight once, two cards a round.
+6. Release only when Anu says "push": merge PR 9 to main (art thread builds on this branch, so merge order with its PR matters).
