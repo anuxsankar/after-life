@@ -446,7 +446,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function type(el,s){el.textContent='';for(const c of s){el.textContent+=c;await wait(RM?0:c==='.'?300:34)}}
 /* one touch: a ring finds the name while the camera pulls back; then, far away, a light */
 let run=0;
-const EMB=new URLSearchParams(location.search).has('embed');if(EMB)document.documentElement.classList.add('emb');
+const EMB=new URLSearchParams(location.search).has('embed');if(EMB){document.documentElement.classList.add('emb');try{parent.postMessage({al:'ready'},'*')}catch(e){}}
 async function start(cx,cy){if(phase!=='idle')return;const my=++run;if(EMB)parent.postMessage({al:'start'},'*');cx=cx??innerWidth/2;cy=cy??innerHeight*.6;R0={x:cx+OX,y:cy+OY,sx:cx,sy:cy,t0:performance.now()/1000};phase='title';document.getElementById('press').style.opacity=0;
   await wait(RM?300:1700);if(my!==run)return;document.getElementById('sub').style.opacity=1;
   await wait(RM?1500:2600);if(my!==run)return;

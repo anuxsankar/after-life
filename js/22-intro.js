@@ -392,7 +392,7 @@ IN.addEventListener('click',e=>{if(!on)return;if(ENDONLY){ENDONLY.skip=1;return}
     if(b.id==='imenu'){openMenu();return}
     if(b.id==='iseeall'){openReport();return}
     if(b.id==='iCont'){const r=resumeOffer;resumeOffer=null;$('#iresume').hidden=true;hideIntro();resumeRun(r);return}
-    if(b.id==='iOver'){resumeOffer=null;clearRun();$('#iresume').hidden=true;setLive($('#ipress'),'Press any key to start');start();return}
+    if(b.id==='iOver'){resumeOffer=null;clearRun();$('#iresume').hidden=true;if(phase==='wall'){const f=$('#iwall');try{f&&f.contentWindow.focus()}catch(e){}return}setLive($('#ipress'),'Press any key to start');start();return}
     return}
   if(!e.target.closest('#chooser,#ibl,#iresume'))start()});
 addEventListener('keydown',e=>{if(!on||e.metaKey||e.ctrlKey||e.altKey)return;if(ENDONLY){if(e.key===' '||e.key==='Enter'||e.key==='Escape'){ENDONLY.skip=1;e.preventDefault()}return}if(!$('#menu').hidden||!$('#sheet').hidden)return;
@@ -408,17 +408,21 @@ addEventListener('keydown',e=>{if(!on||e.metaKey||e.ctrlKey||e.altKey)return;if(
 /* ---------- shown and hidden by the game ---------- */
 function showIntro(ret,offer){on=true;IN.hidden=false;document.body.classList.add('introOn');returning=!!ret;resumeOffer=offer||null;resetMine();
   if(resumeOffer){const s=resumeOffer.S,e=byId[s.cur];$('#iresumeT').textContent=`A run is still going: ${(STRATS.find(x=>x.id===s.strat)||{}).n||''}, ${fmtY(e.y)}, ${e.n}.`;$('#iresume').hidden=false}else $('#iresume').hidden=true;
-  reset(Math.floor(Math.random()*1e9));if(!resumeOffer&&!RM)mountWall();if(!looping){looping=true;requestAnimationFrame(loop)}}
+  reset(Math.floor(Math.random()*1e9));if(!RM)mountWall();if(!looping){looping=true;requestAnimationFrame(loop)}}
 /* the welcome wallpapers (welcome/index.html, glyph-light art bible): a living scene; one key shows the title and plays
    that place's world-ending; then it hands back here and the void and the story take over */
 function mountWall(){unmountWall();phase='wall';IN.classList.add('walling');const f=document.createElement('iframe');f.id='iwall';f.title='After Life';f.src='welcome/index.html?embed=1';
-  f.addEventListener('load',()=>{try{f.contentWindow.focus()}catch(e){}});IN.appendChild(f)}
+  f.addEventListener('load',()=>{try{f.contentWindow.focus()}catch(e){}});IN.appendChild(f);const rb=$('#iresume');if(rb&&rb.parentNode!==IN)IN.appendChild(rb);
+  /* if the wallpaper can't load here (blocked frame, offline), fall back to the old opening instead of a blank screen */
+  wallOk=false;clearTimeout(wallT);wallT=setTimeout(()=>{if(on&&phase==='wall'&&!wallOk){unmountWall();phase='idle'}},6000)}
+let wallOk=false,wallT=0;
 function unmountWall(){const f=$('#iwall');if(f)f.parentNode.removeChild(f);IN.classList.remove('walling')}
 addEventListener('message',e=>{const d=e.data;if(!on||!d||!d.al)return;
+  if(d.al==='ready'){wallOk=true;return}
   if(d.al==='start'){if(window.AL_SND){AL_SND.fx('destroy',{bang:1.3});setTimeout(()=>{if(on&&phase==='wall')AL_SND.sadOpening()},4600)}}
   if(d.al==='ended'&&phase==='wall'){['#ititle','#isub','#ipress','#itl'].forEach(s=>setLive($(s),' '));$$('#itr .lv').forEach(el=>setLive(el,' '));unmountWall();
     parts=[];rem=[];phase='rem';remT=0;textGo=false;clear();measure()}});
-function hideIntro(){on=false;IN.hidden=true;document.body.classList.remove('introOn','picked');measureGame()}
+function hideIntro(){unmountWall();on=false;IN.hidden=true;document.body.classList.remove('introOn','picked');measureGame()}
 function measureGame(){try{window.measure()}catch(e){}}
 window.showIntro=showIntro;window.hideIntro=hideIntro;
 /* when humanity ends in a run, the same world-ending plays: the Earth, then one of the four endings, then the void */

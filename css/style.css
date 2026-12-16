@@ -1340,3 +1340,6 @@ body.interf #side::after,body.interf #panel::after,body.interf #move::after,body
 .pcard .part.glyph canvas.fgl{position:absolute;inset:0;width:100%;display:block}
 .oart.glyph{width:100%!important;max-width:none!important;margin:0 auto 8px!important;font-size:0!important;line-height:0;display:block!important;border-radius:6px;overflow:hidden}
 .oart.glyph canvas.ogl{display:block;width:100%}
+
+/* a run in progress: the wallpaper still plays, with the Continue box on top of it */
+#intro.walling #iresume:not([hidden]){visibility:visible;position:fixed;z-index:6;top:auto;bottom:24%;left:50%;right:auto;transform:translateX(-50%);padding:14px 18px;background:rgba(4,5,11,.82);border:1px solid rgba(232,230,223,.14);border-radius:10px;max-width:min(92vw,520px)}
