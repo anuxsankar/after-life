@@ -111,7 +111,7 @@ Noticed but not changed (need Anu's call):
 
 ## Resume plan: fights (Dec 16, branch claude/project-thread-0fcelu, PR 9, not merged)
 State: v0.23 pick-a-card fights + round 2 (reserves, Fate's hand throwing an ASCII die, Choose cards, full-size reserves, ×2 Double damage tab) + choice cards (dilemma per moment, works/fails sentences, costs on the Works line). Preview: https://claude.ai/artifact/XVRXD9W9HcrcLmZpcCBqfW. Tests used: Playwright scripts that set S at Toba, click #faceBoss, play #frow .fslot (recreate from this note).
-Still to do, in order:
+Dec 16: items 1-4 done (sim 6.41, brief refresh on closing Choose cards in closeSheet, rules, phone reserves). Still to do, in order:
 1. Re-run tools/sim.js (400 runs) after the "no villager reserves" change; keep careful ~6.2, won fights 3-5 rounds. Toba 18 / HPMUL 1.8 now.
 2. Brief: after closing Choose cards on the fight brief, refresh the brief's "With X, Y: likely to win" line.
 3. GAME_RULES.md 8: add Choose cards button, reserves as cards, empty reserves stay empty, Fate's hand dice.

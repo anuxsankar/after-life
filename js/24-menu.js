@@ -43,7 +43,9 @@ const isFloat=()=>!sheetEl.hidden&&sheetEl.classList.contains('float');
 let FDRAG=null;sheetEl.addEventListener('pointerdown',e=>{if(!isFloat()||!e.target.closest('#fhead')||e.target.closest('button'))return;const r=sheetEl.getBoundingClientRect();FDRAG={dx:e.clientX-r.left,dy:e.clientY-r.top};e.preventDefault()});
 addEventListener('pointermove',e=>{if(!FDRAG)return;const x=Math.max(0,Math.min(innerWidth-120,e.clientX-FDRAG.dx)),y=Math.max(0,Math.min(innerHeight-60,e.clientY-FDRAG.dy));sheetEl.style.left=x+'px';sheetEl.style.top=y+'px';sheetEl.style.right='auto';sheetEl.style.bottom='auto'});
 addEventListener('pointerup',()=>FDRAG=null);
-function closeSheet(){sheetEl.hidden=true;if(typeof renderDock==='function')renderDock()}
+function closeSheet(){const k=sheetEl.dataset.k;sheetEl.hidden=true;if(typeof renderDock==='function')renderDock();
+ /* closing Choose cards on a fight brief: refresh the brief so its forecast names the new cards */
+ if(k==='party'&&!FIGHT&&S.scr==='event'&&byId[S.cur]&&isBoss(byId[S.cur]))renderEventBody(false)}
 sheetEl.addEventListener('click',e=>{if(e.target.id==='sheetBack')closeSheet()});
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!sheetEl.hidden){closeSheet();e.preventDefault()}else if(!menuEl.hidden){closeMenu();e.preventDefault()}});
 function openReport(){const LN=ladderNames();const runs=ATLAS.slice().reverse();const best=bestEver();
