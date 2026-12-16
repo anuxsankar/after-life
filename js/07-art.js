@@ -10,7 +10,7 @@ const mixRgb=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k));
 const rgbS=(c,al=1)=>`rgba(${c[0]},${c[1]},${c[2]},${al})`;
 /* colour classes: 0 plain, 1 era, 2 fire, 3 water, 4 life, 5 dim, 6 white, 7 loss */
 function artPalette(){const cs=getComputedStyle(document.documentElement),g=k=>hexRgb(cs.getPropertyValue(k));const a=g('--a'),grey=[110,108,103];
-  ART.era=a;ART.pal=[rgbS(mixRgb(grey,a,.6)),rgbS(a),rgbS(g('--fire')),rgbS(g('--water')),rgbS(g('--ent')),rgbS(mixRgb(grey,a,.35),.75),'#f4f1ea',rgbS(g('--hot'))];ART.eraHex=cs.getPropertyValue('--a').trim()}
+  ART.era=a;ART.pal=[rgbS(mixRgb(grey,a,.6)),rgbS(a),rgbS(g('--fire')),rgbS(g('--water')),rgbS(g('--ent')),rgbS(mixRgb(grey,a,.35),.75),'#f4f1ea',rgbS(g('--hot')),'#3a3936'];ART.eraHex=cs.getPropertyValue('--a').trim()}
 
 /* scenes fill the full width of their column. Moments use a short scene, so the choice stays on the first screen. */
 const SHORT_SCENES=['event','result','trail','oracle','duel'];
@@ -18,7 +18,7 @@ function measure(){const x=ART.cx,fam=getComputedStyle(pre).fontFamily||'monospa
   const short=S&&SHORT_SCENES.includes(S.scr);pre.classList.toggle('short',!!short);const wpx=Math.max(200,pre.clientWidth);COLS=clamp(Math.floor((wpx-4)/cw),30,260);ROWS=short?(innerWidth<600?9:14):(innerWidth<600?12:16);
   const dpr=Math.min(2,devicePixelRatio||1),hpx=ROWS*ART.lh+(short?18:22);ART.dpr=dpr;ART.w=wpx;ART.h=hpx;ART.cv.width=Math.round(wpx*dpr);ART.cv.height=Math.round(hpx*dpr);ART.cv.style.width=wpx+'px';ART.cv.style.height=hpx+'px';
   ART.gl.width=Math.max(1,Math.round(wpx/4));ART.gl.height=Math.max(1,Math.round(hpx/4));ART.ox=Math.round((wpx-COLS*cw)/2);ART.oy=short?14:16;artPalette()}
-const clear=()=>{G=Array.from({length:ROWS},()=>Array(COLS).fill(' '));C=Array.from({length:ROWS},()=>Array(COLS).fill(0))};
+const clear=()=>{ART.L=[];ART.hud2=null;G=Array.from({length:ROWS},()=>Array(COLS).fill(' '));C=Array.from({length:ROWS},()=>Array(COLS).fill(0))};
 function pt(x,y,ch,c=0){x=Math.round(x);y=Math.round(y);if(x>=0&&x<COLS&&y>=0&&y<ROWS){G[y][x]=ch;C[y][x]=c}}
 function tx(x,y,s,c=0){for(let i=0;i<s.length;i++)if(s[i]!==' ')pt(x+i,y,s[i],c)}
 function sp(x,y,L,c=0){L.forEach((l,i)=>tx(x,y+i,l,c))}
@@ -40,7 +40,8 @@ function flush(t=0){const x=ART.cx,d=ART.dpr,w=ART.w,h=ART.h,ox=ART.ox,oy=ART.oy
     x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='lighter';x.globalAlpha=.5;x.drawImage(ART.gl,0,0,ART.cv.width,ART.cv.height);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.setTransform(d,0,0,d,0,0)}
   artHud(x,w,h,t);
   /* edge vignette so the art sinks into the page */
-  gr=x.createLinearGradient(0,0,w,0);gr.addColorStop(0,'rgba(4,5,11,.9)');gr.addColorStop(.06,'rgba(4,5,11,0)');gr.addColorStop(.94,'rgba(4,5,11,0)');gr.addColorStop(1,'rgba(4,5,11,.9)');x.fillStyle=gr;x.fillRect(0,0,w,h)}
+  gr=x.createLinearGradient(0,0,w,0);gr.addColorStop(0,'rgba(4,5,11,.9)');gr.addColorStop(.06,'rgba(4,5,11,0)');gr.addColorStop(.94,'rgba(4,5,11,0)');gr.addColorStop(1,'rgba(4,5,11,.9)');x.fillStyle=gr;x.fillRect(0,0,w,h);
+  if(typeof artLabels==='function')artLabels(x);if(ART.hud2)ART.hud2(x,w,h)}
 /* HUD layer: small edge type in the corners, like the welcome wallpapers. Never over the middle of the art. */
 function artHud(x,w,h,t){if(!S||!S.cur||!byId[S.cur]||S.scr==='start')return;const e=byId[S.cur],small=w<520;
   x.font='9px '+(getComputedStyle(pre).fontFamily||'monospace');x.textBaseline='top';x.fillStyle='rgba(232,230,223,.38)';
