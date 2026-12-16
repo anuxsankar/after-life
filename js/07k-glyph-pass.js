@@ -12,7 +12,7 @@ function wd(stat,k=1){const v=S&&S.st&&S.st[stat]!=null?S.st[stat]:5;return Math
 const SOLID=new Set('█▓▒▀▄▌▐▟▙▛▜▖▗▘▝▚▞■▬▂▃▅▆▇'),RAMP=' .:-=+*#%@',CUT='#1a1d26';
 const SKIP=new Set(['vents','volcano']);
 window.GLYPH_SKIP=SKIP;
-function pass(){if(SKIP.has(sceneKey))return;const W=COLS,H=ROWS,era=ART.era||[200,200,200];
+function pass(){if(SKIP.has(sceneKey)||(window.FILM_ON&&FILM_ON()))return;const W=COLS,H=ROWS,era=ART.era||[200,200,200];
   /* 1: find white light bodies before the cut-out recolour */
   const seen=new Uint8Array(W*H),bodies=[];
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(seen[i]||C[y][x]!==6||!SOLID.has(G[y][x]))continue;
