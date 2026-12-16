@@ -117,7 +117,6 @@ function warpArt(t){const k=warpK,I=Math.sin(Math.PI*k),cx=COLS/2,cy=ROWS/2;
   for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(hr(x,y,Math.floor(t*20))<I*1.1){G[y][x]=' ';C[y][x]=0}
   const sp=k<.5?k*2:2-k*2;
   for(let i=0;i<Math.round(COLS*1.6);i++){const a=hr(i,1,13)*6.283;let z=(hr(i,2,13)-t*(.4+sp*2.2))%1;if(z<=0)z+=1;const r=.06/z,len=1+sp*sp*9*(1-z),ca=Math.cos(a),sa=Math.sin(a);
-    const g=Math.abs(ca)>.92?'-':Math.abs(sa)>.8?'|':ca*sa>0?'\\':'/';for(let j=0;j<len;j++){const rr=r*COLS*.5+j;const x=cx+ca*rr,y=cy+sa*rr*.45;if(x<0||x>=COLS||y<0||y>=ROWS)break;pt(x,y,j===0?'.':g,z<.3?6:z<.6?1:5)}}
-  if(I>.5)for(let i=0;i<8;i++){const an=i/8*6.283+t*4;pt(cx+Math.cos(an)*(2+sp*4)*2,cy+Math.sin(an)*(1+sp*2),'*',6)}}
+    const g=Math.abs(ca)>.92?'─':Math.abs(sa)>.8?'│':ca*sa>0?'╲':'╱';for(let j=0;j<len;j++){const rr=r*COLS*.5+j;const x=cx+ca*rr,y=cy+sa*rr*.45;if(x<0||x>=COLS||y<0||y>=ROWS)break;pt(x,y,j===0?'·':g,z<.3?6:z<.6?1:5)}}}
 function doWarp(ms=1150){return new Promise(r=>{if(RM){r();return}document.body.classList.add('interf');const st=performance.now();const iv=setInterval(()=>{const k=(performance.now()-st)/ms;warpK=Math.min(1,k);if(k>=1){clearInterval(iv);warpK=-1;document.body.classList.remove('interf');r()}},30)})}
 function doGlitch(ms=900){return new Promise(r=>{if(RM){r();return}pre.classList.remove('tear');void pre.offsetWidth;pre.classList.add('tear');const st=performance.now();const iv=setInterval(()=>{const k=(performance.now()-st)/ms;glitch=k<.5?.2+k*1.4:Math.max(0,.9-(k-.5)*1.8);if(k>=1){clearInterval(iv);glitch=0;r()}},40)})}

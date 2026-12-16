@@ -122,7 +122,7 @@ function mountIn(el){const id=el.dataset.boss||el.dataset.dart;if(!id||!B[id])re
   el.removeAttribute(el.dataset.boss?'data-boss':'data-dart');el.dataset.gboss=id;el.classList.add('glyph');el.textContent='';
   const cv=document.createElement('canvas');cv.className='bgl';el.appendChild(cv);const[col,draw]=B[id],s=SIZE[kind];
   const host=el.closest('.bcard,.box.danger,.face,.nextfight')||el;
-  GART.mount(cv,{era:col,rows:s.rows,fs:s.fs,pad:s.pad,bloom:.6,labels:kind!=='fart',draw:(a,t)=>{a.t=t;draw(a,t);rim(a)},speed:()=>host.matches(':hover')?1.6:1})}
+  GART.mount(cv,{era:col,rows:s.rows,fs:s.fs,pad:s.pad,bloom:.6,labels:a=>kind!=='fart'&&a.w>=230,draw:(a,t)=>{a.t=t;draw(a,t);rim(a)},speed:()=>host.matches(':hover')?1.6:1})}
 function scan(){document.querySelectorAll('[data-boss],[data-dart]').forEach(mountIn)}
 new MutationObserver(ms=>{if(ms.some(m=>m.addedNodes.length))scan()}).observe(document.body,{childList:true,subtree:true});
 window.BOSSG=B;scan();

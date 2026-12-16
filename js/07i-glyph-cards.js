@@ -36,7 +36,7 @@ class Art{
     for(let r=0;r<this.H;r++){let s=0;const b=r*W;for(let c=1;c<=W;c++){if(c===W||this.C[b+c]!==this.C[b+s]){const str=this.G.slice(b+s,b+c).join('');if(str.trim()){x.fillStyle=this.pal[this.C[b+s]];x.fillText(str,ox+s*cw,oy+r*lh)}s=c}}}
     if(!RMQ.matches){const gx=this.gx,gw=this.gl.width,gh=this.gl.height;gx.clearRect(0,0,gw,gh);gx.filter='blur(2px)';gx.drawImage(this.cv,0,0,gw,gh);gx.filter='none';
       x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='lighter';x.globalAlpha=this.o.bloom??.5;x.drawImage(this.gl,0,0,this.cv.width,this.cv.height);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.setTransform(d,0,0,d,0,0)}
-    if(this.o.labels!==false)this.drawLabels(x)}
+    const lb=typeof this.o.labels==='function'?this.o.labels(this):this.o.labels;if(lb!==false)this.drawLabels(x)}
   cx(c){return this.ox+c*this.cw}cy(r){return this.pad+r*this.lh}
   drawLabels(x){x.font='9px "Departure Mono",monospace';x.textBaseline='middle';
     for(const[ax,ay,lx,ly,t,col]of this.L){const px=this.cx(ax+.5),py=this.cy(ay+.5),qx=this.cx(lx),qy=this.cy(ly+.5);const c=col||'rgba(232,230,223,.75)';
