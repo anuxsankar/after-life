@@ -55,3 +55,6 @@
 @media(max-width:600px){#ftext .jstrip .tl.mid{display:none}}
 #epiArt .fv{color:#9be07f}#epiArt .fo{color:#ff8a1f}
 #epiArt .fb{color:#6fa8dc}
+
+/* glyph-light postcards (js/21c-epi-glyph.js) */
+#epiArt.epi-glyph{display:block;width:100%;height:auto;cursor:pointer}
