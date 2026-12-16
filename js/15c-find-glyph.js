@@ -90,3 +90,10 @@ if(typeof rewardArt==='function'){const RW=34,RH=10;window.rewardArt=function(t)
    if(face&&hw>2)pt(R(hx),top+2,'?');if(land)pt(R(hx),top+3,'·')});
   return g.map(r=>r.join('')).join('\n')}}
 })();
+/* the Oracle's eye as text, for the overlay's opening (it draws text): thin lids and a density-glyph iris,
+   the same eye as the glyph Oracle card; shut=2 closed, 1 half open, 0 open */
+window.oracleArt=function(t,shut){const W=30,H=7,cx=14.5,cy=3,RAMP=' .:-=+*#%@',g=Array.from({length:H},()=>Array(W).fill(' '));
+ const open=shut===2?0:shut===1?.45:1,lid=x=>Math.sqrt(Math.max(0,1-Math.pow((x-cx)/13.5,2)));
+ for(let x=1;x<W-1;x++){const h=lid(x)*2.6*open;const yt=Math.round(cy-h),yb=Math.round(cy+h);if(yt>=0)g[yt][x]=open?'▄':'▄';if(yb<H&&open)g[yb][x]='▀'}
+ if(open>0){const lx=Math.sin(t*.7)*2.2;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=Math.hypot((x-cx-lx)/2.1,(y-cy))/(2.7*open);if(d<1&&g[y][x]===' '){const v=1-d;g[y][x]=d<.28?'@':RAMP[Math.max(1,Math.min(9,Math.floor(v*10)))]}}}
+ return g.map(r=>r.join('')).join('\n')};
