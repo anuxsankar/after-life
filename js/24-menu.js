@@ -19,7 +19,7 @@ function renderMenu(){const run=inRun();const o=lvlOpen();const LN=ladderNames()
  const vis=PREFS.visions.map(id=>VISIONS.find(v=>v.id===id)).filter(Boolean);
  PREFS.mfold=PREFS.mfold||{};const fold=(id,title,peek,body)=>`<details class="mf" data-mf="${id}" ${PREFS.mfold[id]?'open':''}><summary><span class="mft">${title}</span><span class="mfp">${peek}</span></summary><div class="mfb">${body}</div></details>`;
  menuPane.innerHTML=`<div class="mtop"><h2>Menu</h2><button class="x" id="menuX">Close</button></div>
- <div class="mquick" id="mQuick"><label class="chk"><input type="checkbox" id="mFast" ${PREFS.fast?'checked':''}> Show story text instantly</label></div>
+ <div class="mquick" id="mQuick"><div class="mtheme" role="group" aria-label="Colours"><button class="seg${themeNow()==='paper'?' on':''}" data-theme="paper" aria-pressed="${themeNow()==='paper'}">Paper</button><button class="seg${themeNow()==='night'?' on':''}" data-theme="night" aria-pressed="${themeNow()==='night'}">Night</button></div><label class="chk"><input type="checkbox" id="mDetail" ${detailOn()?'checked':''}> Show more detail (every outcome and rule on screen)</label><label class="chk"><input type="checkbox" id="mFast" ${PREFS.fast?'checked':''}> Show story text instantly</label></div>
  ${runBox}
  ${fold('how','How a run works','Rules, keys and your score',howHtml())}
  ${fold('runs','Your past runs',ATLAS.length?`${ATLAS.length} run${ATLAS.length>1?'s':''} · best ${bestEver()} of 10`:'None yet',`<p>${ATLAS.length?`Furthest: ${esc(LN[bestEver()-1]||'nothing yet')}, ${bestEver()} of 10.${last?` Last: ${esc(last.sn||last.strat||'')}, ${last.m} of 10.`:''}`:'After your first run, a report of how it went appears here.'}</p>${ATLAS.length?'<button class="lk" id="mReport">Open the report</button>':''}`)}
@@ -31,7 +31,7 @@ menuPane.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.
 menuEl.addEventListener('click',e=>{if(e.target===menuEl){closeMenu();return}const t=e.target.closest('button,input');if(!t)return;const id=t.id;
  if(id==='menuX')closeMenu();else if(id==='mCards'){closeMenu();openParty()}else if(id==='mEnd'){confirmEnd=true;renderMenu();$('#mEndYes').focus()}else if(id==='mEndNo'){confirmEnd=false;renderMenu()}else if(id==='mEndYes'){closeMenu();endThisRun()}
  else if(id==='mReport'){closeMenu();openReport()}else if(id==='mBook'){closeMenu();renderBook()}
- else if(id==='mDaily'){PREFS.daily=t.checked;savePrefs()}else if(id==='mFast'){PREFS.fast=t.checked;savePrefs()}
+ else if(id==='mDaily'){PREFS.daily=t.checked;savePrefs()}else if(t.dataset.theme){PREFS.theme=t.dataset.theme;savePrefs();applyTheme();renderMenu();if(typeof artPalette==='function')artPalette()}else if(id==='mDetail'){PREFS.detail=t.checked;savePrefs();applyTheme();if(inRun())refresh()}else if(id==='mFast'){PREFS.fast=t.checked;savePrefs()}
  else if(t.dataset.lvl!=null){PREFS.lvl=+t.dataset.lvl;savePrefs();renderMenu()}});
 $('#menuBtn').addEventListener('click',openMenu);
 

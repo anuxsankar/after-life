@@ -17,7 +17,7 @@ A text-based browser roguelike about consequences. The world has already ended. 
 ## Files
 ```
 index.html        page shell: intro (title + end of time), header, zones, sidebar, menu, sheet, finale
-css/style.css     game styles (Night Signal look; era accent colour in --a)
+css/style.css     game styles. Paper (default, html.paper) and Night themes share var(--kXXXX) colours; --a = bright era colour for art, --ac = mid-tone era colour for UI text
 css/intro.css     title screen, end of time, way cards
 data/             plain content, no logic. Edit these to add or change content.
   world.js        stats, strategies, survival ladder, eras, era colours, difficulty levels
@@ -30,6 +30,7 @@ data/             plain content, no logic. Edit these to add or change content.
   history.js      the real history behind each real moment (HIST)
   oracle.js       Oracle visions and prize fights
   early.js        the early game by way to play: own moments, shuffled pool, special choices, firsts, the world right now
+  flavour.js      FLAV[card name] = one flavour line for the card frame
   lore.js         cults, conspiracies, secret truths, 2026 facts, personalities
 js/               game logic, loaded in number order (classic scripts sharing globals)
   01-core 02-events(+prices) 03-state(+save/resume) 04-rules(empty) 05-icons 06-chances 07-art
@@ -54,6 +55,9 @@ No build step. It runs as static files (GitHub Pages, or open index.html locally
 - Wonder and destruction both. Destruction should feel helpless.
 - Real conspiracy topics only lightly and playfully, never endorsed.
 - Short replies; lead with the result.
+
+## v0.24 (Dec 18, 2026): paper theme and light layout
+See DECISIONS.md "Dec 18". Themes: applyTheme() in js/08-ui.js toggles html.paper (PREFS.theme, default paper; 'night' = the old look) and html.light (on unless PREFS.detail, Menu "Show more detail"). Every fixed colour in css/style.css outside the art/overlay rules is var(--kXXXX): the :root line has the Night value, html.paper the paper value. UI accents use --ac (set from midOf(era colour) in bar(), luminance ~.17 so it reads on both themes); --a stays the bright era colour, used only inside art. --loss is red for losses. Cinematic overlays (#intro, #fin, #oracleov, #reward, #glitch) reset to the Night vars. detailOn() gates long text: works/fails sentences behind "What could happen" (.whatif), way rule as a fold (.wayf), why-it-matters inside the history fold, change chips (.cchg), boxes closed by default, jump rules shown once (PREFS.seenJump). Toasts queue one at a time, 6s. js/07q-ambient.js = soft glow of the scene colours behind the art box (#ambi). bigCard() in js/15-raid.js = new frame (.pplate art, .gems rarity, .med HIT/HEALTH, .pfl flavour, .pab ability). js/07-art.js measure() now redraws once when reduced motion is on (the art was blank before).
 
 ## v0.23 (Dec 15, 2026): "pick a card" fights
 See DECISIONS.md "Dec 15" and GAME_RULES 8. js/15-raid.js: fightRound(F,i) plays card i; outcome(F,i) is what a card would do this round (shown on the card, used by autoPick and the sim); fate rolls seeded per disaster (fateRolls, S.fseed) and saved mid-fight (fightSave, S.fstate); renderBoss() is now the fight screen itself (autoFill picks cards, partyFor(B) = the cards a fight would use); abil(c) gives Rare+ cards Blocks half / Heals 3 / Hits twice. Sim: tools/sim-400-pick-a-card.txt.

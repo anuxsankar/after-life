@@ -15,9 +15,9 @@ function artPalette(){const cs=getComputedStyle(document.documentElement),g=k=>h
 /* scenes fill the full width of their column. Moments use a short scene, so the choice stays on the first screen. */
 const SHORT_SCENES=['event','result','trail','oracle','duel'];
 function measure(){const x=ART.cx,fam=getComputedStyle(pre).fontFamily||'monospace';ART.font=ART.fs+'px '+fam;x.font=ART.font;cw=x.measureText('M'.repeat(20)).width/20||7.8;
-  const short=S&&SHORT_SCENES.includes(S.scr);pre.classList.toggle('short',!!short);const wpx=Math.max(200,pre.clientWidth);COLS=clamp(Math.floor((wpx-4)/cw),30,260);const room=Math.floor((innerHeight-809)/15);ROWS=short?(innerWidth<600?12:clamp(14+room,14,24)):(innerWidth<600?14:clamp(16+room,16,24));
+  const short=S&&SHORT_SCENES.includes(S.scr);pre.classList.toggle('short',!!short);const wpx=Math.max(200,pre.clientWidth);COLS=clamp(Math.floor((wpx-4)/cw),30,260);const room=Math.floor((innerHeight-809)/15);ROWS=short?(innerWidth<600?(PREFS.detail?12:9):PREFS.detail?clamp(14+room,14,24):clamp(10+room,10,20)):(innerWidth<600?14:clamp(16+room,16,24));
   const dpr=Math.min(2,devicePixelRatio||1),hpx=ROWS*ART.lh+(short?18:22);ART.dpr=dpr;ART.w=wpx;ART.h=hpx;ART.cv.width=Math.round(wpx*dpr);ART.cv.height=Math.round(hpx*dpr);ART.cv.style.width=wpx+'px';ART.cv.style.height=hpx+'px';
-  ART.gl.width=Math.max(1,Math.round(wpx/4));ART.gl.height=Math.max(1,Math.round(hpx/4));ART.ox=Math.round((wpx-COLS*cw)/2);ART.oy=short?14:16;artPalette()}
+  ART.gl.width=Math.max(1,Math.round(wpx/4));ART.gl.height=Math.max(1,Math.round(hpx/4));ART.ox=Math.round((wpx-COLS*cw)/2);ART.oy=short?14:16;artPalette();if(RM&&sceneKey!=null)requestAnimationFrame(()=>draw(1))} // reduced motion draws once, so redraw after a resize clears the canvas
 const clear=()=>{ART.L=[];ART.hud2=null;G=Array.from({length:ROWS},()=>Array(COLS).fill(' '));C=Array.from({length:ROWS},()=>Array(COLS).fill(0))};
 function pt(x,y,ch,c=0){x=Math.round(x);y=Math.round(y);if(x>=0&&x<COLS&&y>=0&&y<ROWS){G[y][x]=ch;C[y][x]=c}}
 function tx(x,y,s,c=0){for(let i=0;i<s.length;i++)if(s[i]!==' ')pt(x+i,y,s[i],c)}
