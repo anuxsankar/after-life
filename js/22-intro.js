@@ -416,13 +416,18 @@ function mountWall(){unmountWall();phase='wall';IN.classList.add('walling');cons
   /* if the wallpaper can't load here (blocked frame, offline), fall back to the old opening instead of a blank screen */
   wallOk=false;clearTimeout(wallT);wallT=setTimeout(()=>{if(on&&phase==='wall'&&!wallOk){unmountWall();phase='idle'}},6000)}
 let wallOk=false,wallT=0;
+/* the wallpaper hands over to the void with a slow fade, not a cut (Anu, Dec 18) */
+function fadeWall(){const f=$('#iwall');if(!f||RM)return unmountWall();f.id='iwallout';f.classList.add('out');IN.classList.remove('walling');setTimeout(()=>{if(f.parentNode)f.parentNode.removeChild(f)},1500)}
 function unmountWall(){const f=$('#iwall');if(f)f.parentNode.removeChild(f);IN.classList.remove('walling')}
 addEventListener('message',e=>{const d=e.data;if(!on||!d||!d.al)return;
   if(d.al==='ready'){wallOk=true;return}
   if(ENDONLY&&d.al==='ended'){ENDONLY.done=1;return}
   if(ENDONLY&&d.al==='skip'){ENDONLY.skip=1;return}
-  if(d.al==='start'){if(window.AL_SND){AL_SND.fx('destroy',{bang:1.3});setTimeout(()=>{if(on&&phase==='wall')AL_SND.sadOpening()},4600)}}
-  if(d.al==='ended'&&phase==='wall'){['#ititle','#isub','#ipress','#itl'].forEach(s=>setLive($(s),' '));$$('#itr .lv').forEach(el=>setLive(el,' '));unmountWall();
+  /* sound for the opening (Anu, Dec 18): the scene's last quiet seconds, a light that grows, then the blast and silence */
+  if(window.AL_SND){if(d.al==='start'){AL_SND.unlock();AL_SND.fx('evening',{scn:d.scn||'city'})}
+   if(d.al==='boom')AL_SND.fx('approach',{dur:d.dur||3.5});
+   if(d.al==='blast'){AL_SND.fx('destroy',{bang:.02,hold:7});if(!ENDONLY)setTimeout(()=>{if(on&&(phase==='wall'||phase==='rem'))AL_SND.sadOpening()},3200)}}
+  if(d.al==='ended'&&phase==='wall'){['#ititle','#isub','#ipress','#itl'].forEach(s=>setLive($(s),' '));$$('#itr .lv').forEach(el=>setLive(el,' '));fadeWall();
     parts=[];rem=[];phase='rem';remT=0;textGo=false;clear();measure()}});
 function hideIntro(){unmountWall();on=false;IN.hidden=true;document.body.classList.remove('introOn','picked');measureGame()}
 function measureGame(){try{window.measure()}catch(e){}}

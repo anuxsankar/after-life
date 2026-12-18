@@ -15,7 +15,7 @@
 html.paper{--k1c1b19:#fffdf8;--kff8a7a:#d9321b;--k111:#f9f6f0;--k161616:#fffdf8;--k141414:#fffdf8;--k0b0b0b:#f2eee5;--k070707:#e9e3d6;--k2a2a2a:#dcd4c3;--k9fd3ff:#1875c4;--kff4b3a:#dc2c1b;--k1a0d0b:#f9f6f0;--k2a1512:#e8cecb;--kffd2c9:#d4391a;--kfff:#1a1915;--kf1c27a:#9e6713;--k000:#e4ddcf;--k222:#e6dfd1;--kc3a6ff:#8453ea;--kffd166:#936c12;--krgba-3-3-3-78:rgba(233,227,214,0.78);--krgba-3-3-3-25:rgba(233,227,214,0.25);--kf4f1ea:#1a1915;--ke8e6df:#2c2a25;--krgba-3-3-3-6:rgba(233,227,214,0.6);--k3d3c39:#cbc2af;--ka3a19a:#57534a;--krgba-255-230-150-25:rgba(140,111,17,.25);--k5a4a1e:#e4d8b7;--k0a0a09:#f2eee5;--k6e6c67:#8b8578;--k8fd0ff:#1777bc;--k111110:#f9f6f0;--k000a:rgba(228,221,207,0.667);--k1e1e1e:#e6dfd1;--k7fe0d4:#1f8074;--k262626:#dcd4c3;--k232323:#e6dfd1;--krgba-255-75-58-45:rgba(220,44,27,.45);--krgba-255-75-58-4:rgba(220,44,27,.4);--krgba-0-0-0-6:rgba(228,221,207,0.6);--k1a1a1a:#fffdf8;--k333:#cbc2af;--kfff3:rgba(26,25,21,0.2);--k3a1d19:#e6c8c4;--k0d0706:#f2eee5;--krgba-10-10-9-92:rgba(242,238,229,0.92);--k121210:#f9f6f0;--k0d0d0c:#f2eee5;--k0008:rgba(228,221,207,0.533);--k1b1b19:#fffdf8;--krgba-255-75-58-6:rgba(220,44,27,.6);--k0f0e0a:#f2eee5;--k3d3a2c:#cbc2af;--k5a4d22:#e3d9b6;--k3a3a3a:#cbc2af;--krgba-255-200-180-16:rgba(200,72,25,.16);--krgba-255-255-255-22:rgba(26,25,21,0.22);--krgba-255-255-255-09:rgba(26,25,21,0.09);--k6d6a63:#8b8578;--k2a2925:#dcd4c3;--krgba-127-224-212-6:rgba(31,128,116,.6);--krgba-7-7-7-85:rgba(233,227,214,0.85);--krgba-255-75-58-35:rgba(220,44,27,.35);--krgba-7-7-7-92:rgba(233,227,214,0.92);--krgba-0-0-0-9:rgba(228,221,207,0.9);--krgba-0-0-0-94:rgba(228,221,207,0.94);--krgba-255-75-58-25:rgba(220,44,27,.25);--k0d0d0d:#f2eee5;--krgba-10-10-9-94:rgba(242,238,229,0.94);--k14120c:#f9f6f0;--krgba-255-255-255-35:rgba(26,25,21,0.35);--k242424:#dcd4c3;--k151515:#fffdf8;--k101010:#f9f6f0;--kff4b3a66:#dc2c1b66;--k7fe0d466:#1f807466;--k7fe0d40d:#1f80740d;--ke8e6df14:rgba(44,42,37,0.078);--k0b0b0a:#f2eee5;--k2a2926:#dcd4c3;--k2b2a26:#dcd4c3;--k0e0e0c:#f2eee5;--krgba-0-0-0-75:rgba(228,221,207,0.75);--k04050b:#e9e3d6;--k1a2020:#e6dfd1;--krgba-4-5-11-82:rgba(233,227,214,0.82);--krgba-232-230-223-14:rgba(44,42,37,0.14)}
 html.paper{color-scheme:light;--bg:#e9e3d6;--panel:#f6f2ea;--panel2:#fbf9f4;--line:#dcd4c3;--line2:#c4bba8;--ink:#1a1915;--dim:#55514a;--faint:#857f72;--mid:#55514a;--loss:#dc2c1b;--p0:#e9e3d6;--p1:#f2eee5;--p2:#f9f6f0;--p3:#fffdf8;--sh:0 1px 0 rgba(255,255,255,.9) inset,0 10px 26px -18px rgba(70,52,20,.35),0 2px 4px -2px rgba(70,52,20,.12)}
 /* the screens you watch stay Night in both themes, with the bright colours: the title and welcome, the end of time, the Oracle's visions, boss rewards, the ending */
-#intro,#fin,#oracleov,#reward,#glitch{color-scheme:dark;--bg:#070707;--panel:#0e0e0d;--panel2:#141412;--line:#262522;--line2:#3a3935;--ink:#e8e6df;--dim:#a3a19a;--faint:#6f6d68;--mid:#a3a19a;--loss:#ff4b3a;--ac:var(--a);--k1c1b19:#1c1b19;--kff8a7a:#ff8a7a;--k111:#111;--k161616:#161616;--k141414:#141414;--k0b0b0b:#0b0b0b;--k070707:#070707;--k2a2a2a:#2a2a2a;--k9fd3ff:#9fd3ff;--kff4b3a:#ff4b3a;--k1a0d0b:#1a0d0b;--k2a1512:#2a1512;--kffd2c9:#ffd2c9;--kfff:#fff;--kf1c27a:#f1c27a;--k000:#000;--k222:#222;--kc3a6ff:#c3a6ff;--kffd166:#ffd166;--krgba-3-3-3-78:rgba(3,3,3,.78);--krgba-3-3-3-25:rgba(3,3,3,.25);--kf4f1ea:#f4f1ea;--ke8e6df:#e8e6df;--krgba-3-3-3-6:rgba(3,3,3,.6);--k3d3c39:#3d3c39;--ka3a19a:#a3a19a;--krgba-255-230-150-25:rgba(255,230,150,.25);--k5a4a1e:#5a4a1e;--k0a0a09:#0a0a09;--k6e6c67:#6e6c67;--k8fd0ff:#8fd0ff;--k111110:#111110;--k000a:#000a;--k1e1e1e:#1e1e1e;--k7fe0d4:#7fe0d4;--k262626:#262626;--k232323:#232323;--krgba-255-75-58-45:rgba(255,75,58,.45);--krgba-255-75-58-4:rgba(255,75,58,.4);--krgba-0-0-0-6:rgba(0,0,0,.6);--k1a1a1a:#1a1a1a;--k333:#333;--kfff3:#fff3;--k3a1d19:#3a1d19;--k0d0706:#0d0706;--krgba-10-10-9-92:rgba(10,10,9,.92);--k121210:#121210;--k0d0d0c:#0d0d0c;--k0008:#0008;--k1b1b19:#1b1b19;--krgba-255-75-58-6:rgba(255,75,58,.6);--k0f0e0a:#0f0e0a;--k3d3a2c:#3d3a2c;--k5a4d22:#5a4d22;--k3a3a3a:#3a3a3a;--krgba-255-200-180-16:rgba(255,200,180,.16);--krgba-255-255-255-22:rgba(255,255,255,.22);--krgba-255-255-255-09:rgba(255,255,255,.09);--k6d6a63:#6d6a63;--k2a2925:#2a2925;--krgba-127-224-212-6:rgba(127,224,212,.6);--krgba-7-7-7-85:rgba(7,7,7,.85);--krgba-255-75-58-35:rgba(255,75,58,.35);--krgba-7-7-7-92:rgba(7,7,7,.92);--krgba-0-0-0-9:rgba(0,0,0,.9);--krgba-0-0-0-94:rgba(0,0,0,.94);--krgba-255-75-58-25:rgba(255,75,58,.25);--k0d0d0d:#0d0d0d;--krgba-10-10-9-94:rgba(10,10,9,.94);--k14120c:#14120c;--krgba-255-255-255-35:rgba(255,255,255,.35);--k242424:#242424;--k151515:#151515;--k101010:#101010;--kff4b3a66:#ff4b3a66;--k7fe0d466:#7fe0d466;--k7fe0d40d:#7fe0d40d;--ke8e6df14:#e8e6df14;--k0b0b0a:#0b0b0a;--k2a2926:#2a2926;--k2b2a26:#2b2a26;--k0e0e0c:#0e0e0c;--krgba-0-0-0-75:rgba(0,0,0,.75);--k04050b:#04050b;--k1a2020:#1a2020;--krgba-4-5-11-82:rgba(4,5,11,.82);--krgba-232-230-223-14:rgba(232,230,223,.14)}
+#intro,#fin,#glitch,html:not(.paper) #oracleov,html:not(.paper) #reward{color-scheme:dark;--bg:#070707;--panel:#0e0e0d;--panel2:#141412;--line:#262522;--line2:#3a3935;--ink:#e8e6df;--dim:#a3a19a;--faint:#6f6d68;--mid:#a3a19a;--loss:#ff4b3a;--ac:var(--a);--k1c1b19:#1c1b19;--kff8a7a:#ff8a7a;--k111:#111;--k161616:#161616;--k141414:#141414;--k0b0b0b:#0b0b0b;--k070707:#070707;--k2a2a2a:#2a2a2a;--k9fd3ff:#9fd3ff;--kff4b3a:#ff4b3a;--k1a0d0b:#1a0d0b;--k2a1512:#2a1512;--kffd2c9:#ffd2c9;--kfff:#fff;--kf1c27a:#f1c27a;--k000:#000;--k222:#222;--kc3a6ff:#c3a6ff;--kffd166:#ffd166;--krgba-3-3-3-78:rgba(3,3,3,.78);--krgba-3-3-3-25:rgba(3,3,3,.25);--kf4f1ea:#f4f1ea;--ke8e6df:#e8e6df;--krgba-3-3-3-6:rgba(3,3,3,.6);--k3d3c39:#3d3c39;--ka3a19a:#a3a19a;--krgba-255-230-150-25:rgba(255,230,150,.25);--k5a4a1e:#5a4a1e;--k0a0a09:#0a0a09;--k6e6c67:#6e6c67;--k8fd0ff:#8fd0ff;--k111110:#111110;--k000a:#000a;--k1e1e1e:#1e1e1e;--k7fe0d4:#7fe0d4;--k262626:#262626;--k232323:#232323;--krgba-255-75-58-45:rgba(255,75,58,.45);--krgba-255-75-58-4:rgba(255,75,58,.4);--krgba-0-0-0-6:rgba(0,0,0,.6);--k1a1a1a:#1a1a1a;--k333:#333;--kfff3:#fff3;--k3a1d19:#3a1d19;--k0d0706:#0d0706;--krgba-10-10-9-92:rgba(10,10,9,.92);--k121210:#121210;--k0d0d0c:#0d0d0c;--k0008:#0008;--k1b1b19:#1b1b19;--krgba-255-75-58-6:rgba(255,75,58,.6);--k0f0e0a:#0f0e0a;--k3d3a2c:#3d3a2c;--k5a4d22:#5a4d22;--k3a3a3a:#3a3a3a;--krgba-255-200-180-16:rgba(255,200,180,.16);--krgba-255-255-255-22:rgba(255,255,255,.22);--krgba-255-255-255-09:rgba(255,255,255,.09);--k6d6a63:#6d6a63;--k2a2925:#2a2925;--krgba-127-224-212-6:rgba(127,224,212,.6);--krgba-7-7-7-85:rgba(7,7,7,.85);--krgba-255-75-58-35:rgba(255,75,58,.35);--krgba-7-7-7-92:rgba(7,7,7,.92);--krgba-0-0-0-9:rgba(0,0,0,.9);--krgba-0-0-0-94:rgba(0,0,0,.94);--krgba-255-75-58-25:rgba(255,75,58,.25);--k0d0d0d:#0d0d0d;--krgba-10-10-9-94:rgba(10,10,9,.94);--k14120c:#14120c;--krgba-255-255-255-35:rgba(255,255,255,.35);--k242424:#242424;--k151515:#151515;--k101010:#101010;--kff4b3a66:#ff4b3a66;--k7fe0d466:#7fe0d466;--k7fe0d40d:#7fe0d40d;--ke8e6df14:#e8e6df14;--k0b0b0a:#0b0b0a;--k2a2926:#2a2926;--k2b2a26:#2b2a26;--k0e0e0c:#0e0e0c;--krgba-0-0-0-75:rgba(0,0,0,.75);--k04050b:#04050b;--k1a2020:#1a2020;--krgba-4-5-11-82:rgba(4,5,11,.82);--krgba-232-230-223-14:rgba(232,230,223,.14)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
@@ -1323,7 +1323,7 @@ body.interf #side::after,body.interf #panel::after,body.interf #move::after,body
 @media(max-width:800px){.rrow.frow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rslot .pcard.md{font-size:min(12px,calc((100vw - 70px) / 3 / 13.9))}.fhd{margin-bottom:6px}.fhd .fl em{display:none}}
 
 /* ---------- Dec 16: welcome wallpapers (glyph light) fill the title screen ---------- */
-#iwall{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--k04050b);z-index:5}
+#iwall,#iwallout{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--k04050b);z-index:5}
 #intro.walling #iui{visibility:hidden}
 /* costs share the Works line (Anu): gains in the era colour, costs in gold, side by side */
 .ch .fx .g .dn{color:var(--kf1c27a)}
@@ -1508,3 +1508,48 @@ html.light #move>.zl,html.light #zMove{margin-top:6px}
 .pair .pcard{width:100%!important;height:auto!important;min-height:20em}
 @media(max-width:600px){.pair .pcard{font-size:12px;min-height:22em}}
 html:not(.light) .whatif{display:none}
+/* Dec 18 round 2: buttons inside the dark screens sit on the bright era colour, so their text is dark */
+html.paper :is(#intro,#fin,#glitch) .btn:not(.ghost){color:#070707}
+html.paper :is(#intro,#fin,#glitch) .btn.ghost{color:var(--ink);background:transparent;border-color:var(--line2)}
+/* a pale era colour (2026, the stars) never makes a pale button on paper */
+html.paper .btn:not(.ghost):not(.danger){background:var(--ac);color:#fffdf8;text-shadow:0 1px 0 rgba(0,0,0,.15)}
+/* the art box: no glow, a soft wash of the era colour at the top of the moment box instead */
+#ambi{display:none}
+html.paper #zone{background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 34%,var(--p2)) 0,color-mix(in srgb,var(--ac) 18%,var(--p2)) 180px,var(--p2) 330px)}
+html:not(.paper) #zone{background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 22%,var(--panel)) 0,color-mix(in srgb,var(--ac) 8%,var(--panel)) 180px,var(--panel) 330px)}
+#panel{padding-top:18px}
+#panel .tags{margin:0 0 12px}
+html.paper .zone #panel{padding-top:22px}
+/* chevrons 25% smaller (Anu, round 2) */
+.cv{width:9px;height:9px;border-right-width:2px;border-bottom-width:2px}
+details.real summary::before,.wayf summary::after{width:7px;height:7px;border-right-width:2px;border-bottom-width:2px}
+.box .bh .pm{font-size:11px}
+/* numbered choice cards: more room inside and between the number and the words */
+.ch{padding:16px 20px 16px 16px!important;column-gap:18px!important}
+.ch .key{width:30px!important;height:30px!important;font-size:14px!important;margin-top:2px}
+.choices{gap:12px}
+/* Oracle and reward overlays on paper (Anu, round 2): paper sheet, dark art plates only */
+html.paper #oracleov,html.paper #reward{background:color-mix(in srgb,var(--p0) 88%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--ink)}
+html.paper #oracleov .ovc{background:var(--p2);border:1px solid var(--line);border-radius:var(--r);corner-shape:squircle;box-shadow:var(--sh)}
+html.paper #oracleov .ovc:hover,html.paper #oracleov .ovc:focus-within{border-color:var(--ac)}
+html.paper #oracleov,html.paper #reward{--a:var(--ac)}
+html.paper #oracleov .lnk,html.paper #reward .lnk{background:var(--p3);color:var(--ink);border:1px solid var(--line2);padding:8px 14px;border-radius:var(--rx);corner-shape:squircle;font:13px var(--mono);box-shadow:none;outline:0}
+html.paper #oracleov .lnk:hover,html.paper #reward .lnk:hover{border-color:var(--ac);color:var(--ac)}
+/* card back: dark, Art Nouveau (Anu, round 2) */
+.flip .fb2,html.paper .flip .fb2{background:radial-gradient(120% 80% at 50% 38%,#2a2117 0,#14110c 55%,#0b0907 100%);border:1.5px solid #6b5530;animation:none;box-shadow:0 14px 30px -18px rgba(0,0,0,.7)}
+.flip .fb2 .nv{position:absolute;inset:0;color:#c9a25a;pointer-events:none}
+.flip .fb2 .nouv{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);overflow:visible}
+.nouv .n1{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.nouv .n2{fill:none;stroke:currentColor;stroke-width:.7;opacity:.55}
+.nouv .nf{fill:currentColor;opacity:.75}
+.flip .fb2 .nvic{position:absolute;left:50%;top:42.1%;width:34px;height:34px;transform:translate(-50%,-50%);color:var(--rc,#c9a25a);filter:drop-shadow(0 0 8px color-mix(in srgb,var(--rc,#c9a25a) 60%,transparent))}
+.flip .fb2 .nvic .ic{width:100%;height:100%;display:block}
+.flip.r-rare .fb2 .nv{color:#8fb6e0}.flip.r-epic .fb2 .nv{color:#b9a2f0}.flip.r-legendary .fb2 .nv,.flip.r-charm .fb2 .nv{color:#e2bd68}
+.flip .fb2 span.cbt,html.paper .flip .fb2 span.cbt{bottom:6.5%;background:#14110c;color:#e9dcc0;border:1px solid #6b5530;font:12px var(--mono);z-index:2}
+@media (prefers-reduced-motion:no-preference){.flip:not(.open) .fb2 .nvic{animation:nvpulse 2.6s ease-in-out infinite}}
+@keyframes nvpulse{50%{filter:drop-shadow(0 0 16px color-mix(in srgb,var(--rc,#c9a25a) 80%,transparent))}}
+.flip.r-common .fb2 .nv{color:#a8987a}
+/* time jump: TV static over the art box (Anu, round 2) */
+#zone.static #scene::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;opacity:.55;mix-blend-mode:screen;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.35'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");animation:tvstatic .18s steps(3) infinite}
+#zone.static #scene::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 1px,transparent 1px 3px)}
+@keyframes tvstatic{0%{background-position:0 0}33%{background-position:-43px 27px}66%{background-position:31px -52px}}

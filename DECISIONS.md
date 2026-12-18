@@ -241,3 +241,14 @@ Anu asked to look at how deck-builders handle card fights and simplify ours so n
 - The art box gives off a soft glow of its own colours (like YouTube's ambient mode).
 - New card frame: art plate with rarity gems, HIT/HEALTH stamps, name, stat chip, one flavour line, ability chip. Rare = blue edge, Epic = slow rainbow foil, Legendary = gold with a light sweep.
 - Toasts show one at a time for 6s; the key hint hides after the first key or tap.
+
+## Dec 18, 2026 (later): Anu's playtest of the v0.24 preview, round 2
+- Buttons on dark screens use dark text; buttons on paper always use the mid-tone era colour with off-white text.
+- The art glow is gone: the moment box gets a soft era-colour wash at the top that fades into the box colour.
+- More room under the art and inside the numbered choice cards. Chevrons 25% smaller.
+- Danger ahead (light layout) is two lines: the name, then distance and weakness. The card line shows only when the fight is near.
+- Oracle and reward overlays are paper too; the art plates stay dark.
+- Card backs: dark with an Art Nouveau frame (arched window, sun halo, vines, lily), edge colour by rarity.
+- Time jump: no page shake or warp. Every short text on screen decodes through glitch glyphs, and the art box tears with glitch rows and TV static (js/16b-jump-glitch.js).
+- Opening: the wallpaper fades into the void instead of cutting. Way cards, the detail sheet and Start are paper on the dark sky, and the warp ends in a paper iris, so the game does not surprise.
+- Opening sound: each wallpaper scene gets its own last-evening sound (city traffic and a horn, deep-sea hum and a whale, savanna wind and crickets, coast waves and a foghorn, orbit telemetry beeps), then a rising tone as the light grows, the muffled blast at the moment it hits, then the sad opening piece.

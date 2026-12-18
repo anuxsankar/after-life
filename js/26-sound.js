@@ -40,7 +40,7 @@ const GROOVES={
 };
 
 /* ---------- audio graph ---------- */
-let ctx=null,master,comp,fxVol,musicVol,musicLP,duckG,sfx,verbFx,verbMus,crushIn,delayIn,nbuf,curVerb;
+let eveBus=null,ctx=null,master,comp,fxVol,musicVol,musicLP,duckG,sfx,verbFx,verbMus,crushIn,delayIn,nbuf,curVerb;
 function impulse(sec,decay){const r=ctx.sampleRate,len=r*sec,b=ctx.createBuffer(2,len,r);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**decay}return b}
 function gain(v=0){const g=ctx.createGain();g.gain.value=v;return g}
 function filt(type,f,q=1){const b=ctx.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;return b}
@@ -246,7 +246,7 @@ function musicRight(t){wrongUntil=0;const f=musicLP.frequency;f.cancelScheduledV
 /* ---------- sound effects ---------- */
 const FX={
  destroy(t){ // silence in orbit, then a muffled low bang; o.bang = seconds of silence first
-  const b=t+(this.bang??1);
+  const b=t+(this.bang??1);if(eveBus){eveBus.gain.cancelScheduledValues(t);eveBus.gain.setValueAtTime(.0001,b);eveBus=null}
   const a=noise(t,b-t+4.5),alp=filt('lowpass',260,.5),ag=gain();ag.gain.setValueAtTime(.0001,t);ag.gain.exponentialRampToValueAtTime(.025,b-.1);ag.gain.exponentialRampToValueAtTime(.0001,b+4.4);a.connect(alp);alp.connect(ag);ag.connect(sfx);
   const o=osc('sine',62,b),olp=filt('lowpass',150,.7),g=gain();o.frequency.exponentialRampToValueAtTime(24,b+2.4);env(g,b,.04,1,2.8);o.connect(olp);olp.connect(g);out(g,sfx,.25);play(o,b,3);
   const n=noise(b,5),lp=filt('lowpass',320,.6),g2=gain();lp.frequency.setValueAtTime(320,b);lp.frequency.exponentialRampToValueAtTime(70,b+4.5);env(g2,b,.08,.75,4.6);n.connect(lp);lp.connect(g2);out(g2,sfx,.45);
@@ -315,11 +315,42 @@ const FX={
  heal(t){bell(t,mtof(79),.12,.8,sfx,.6);bell(t+.08,mtof(86),.1,.9,sfx,.6)},
  glitch(t){for(let k=0;k<7;k++){const tt=t+k*.05;click(tt,400+Math.random()*3000,.3,crushIn,.03);if(k%2)hat(tt,.2,crushIn,.03)}blip(t,300,90,.5,.2,'sawtooth',crushIn)},
  oracle(t){[62,69,74,77].forEach((m,k)=>voiceNote(t+k*.25,m,2.4,.14,sfx,'u',1,1.1));for(let k=0;k<8;k++)twinkle(t+.8+k*.3,sfx,.05);blip(t,200,800,2,.03,'sine')},
+ /* ---- the opening (Anu, Dec 18): each wallpaper's last quiet seconds, the light that grows, then the blast ----
+    'evening' plays from the key press until the blast cuts it (it lives on eveBus so 'approach' and 'destroy' can fade it) */
+ evening(t){const scn=this.scn||'city',L=11;if(eveBus){try{eveBus.gain.cancelScheduledValues(t);eveBus.gain.setTargetAtTime(0,t,.1)}catch(e){}}
+  const bus=gain(0);bus.gain.setValueAtTime(.0001,t);bus.gain.exponentialRampToValueAtTime(1,t+1.6);bus.connect(sfx);eveBus=bus;
+  const bed=(f,q,v,type='lowpass')=>{const n=noise(t,L),fl=filt(type,f,q),g=gain(v);n.connect(fl);fl.connect(g);g.connect(bus);return g};
+  const swell=(g,at,up,v,down)=>{g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(v,at+up);g.gain.linearRampToValueAtTime(v*.15,at+up+down)};
+  if(scn==='city'){ // a far traffic rumble, the hum of a million windows, cars passing, one horn a few streets away
+   bed(170,.6,.09);const h=osc('sine',60,t),hg=gain(.018);h.connect(hg);hg.connect(bus);play(h,t,L);const h2=osc('sine',120,t),hg2=gain(.008);h2.connect(hg2);hg2.connect(bus);play(h2,t,L);
+   for(let k=0;k<3;k++){const at=t+.4+k*1.3+Math.random()*.4,n=noise(at,2.4),bp=filt('bandpass',500,1.2),g=gain();bp.frequency.setValueAtTime(380,at);bp.frequency.exponentialRampToValueAtTime(900,at+.9);bp.frequency.exponentialRampToValueAtTime(320,at+2.2);env(g,at,.9,.05,1.3);n.connect(bp);bp.connect(g);out(g,bus,.3)}
+   [[311,370],[294,349]].forEach(([a,b],i)=>{const at=t+1.9+i*.55;[a,b].forEach(f=>{const o=osc('sawtooth',f,at),lp=filt('lowpass',700,.8),g=gain();env(g,at,.03,.012,.32);o.connect(lp);lp.connect(g);out(g,bus,.6);play(o,at,.4)})})}
+  else if(scn==='deep'){ // the deep: pressure hum, slow bubbles, a whale calling far off
+   bed(90,.7,.12);const d=osc('sine',41,t),dg=gain(.05);d.connect(dg);dg.connect(bus);play(d,t,L);
+   const w=osc('sine',190,t+.8),wl=filt('lowpass',600,.7),wg=gain(),lfo=osc('sine',5,t+.8),lg=gain(6);lfo.connect(lg);lg.connect(w.frequency);w.frequency.setValueAtTime(190,t+.8);w.frequency.exponentialRampToValueAtTime(125,t+2.4);w.frequency.exponentialRampToValueAtTime(168,t+3.6);env(wg,t+.8,.7,.05,2.6);w.connect(wl);wl.connect(wg);out(wg,bus,.7);play(w,t+.8,3.5);play(lfo,t+.8,3.5);
+   for(let k=0;k<12;k++){const at=t+.3+Math.random()*4;blip(at,320+Math.random()*200,700+Math.random()*500,.07,.02,'sine',bus)}}
+  else if(scn==='savanna'){ // warm wind in the grass, crickets, one bird settling for the night
+   const wg=bed(700,.5,.05,'bandpass');for(let k=0;k<3;k++)swell(wg,t+k*1.4,.7,.09,.7);
+   for(let k=0;k<18;k++){const at=t+.2+k*.24+Math.random()*.05;for(let j=0;j<3;j++)blip(at+j*.035,4600,4500,.018,.006,'square',bus)}
+   [2.1,2.5].forEach(d=>{blip(t+d,2300,3300,.09,.02,'sine',bus);blip(t+d+.12,3100,2500,.1,.016,'sine',bus)})}
+  else if(scn==='coast'){ // waves rolling in, a gull, a foghorn from the lighthouse
+   const wv=bed(520,.5,.0001);[0,2.2].forEach(d=>swell(wv,t+d,1.1,.14,1.1));
+   const fh=osc('sawtooth',98,t+1.4),fl=filt('lowpass',380,1.1),fg=gain();env(fg,t+1.4,.25,.05,1.5);fh.connect(fl);fl.connect(fg);out(fg,bus,.8);play(fh,t+1.4,1.9);
+   blip(t+.7,1500,950,.22,.018,'sine',bus);blip(t+1,1450,1000,.2,.014,'sine',bus)}
+  else { // orbit: the station's hum, radio static, telemetry beeps
+   bed(140,.6,.05);const crk=bed(2600,2,.0001,'bandpass');for(let k=0;k<4;k++)swell(crk,t+.3+k*1.1,.08,.05,.25);
+   for(let k=0;k<5;k++){const at=t+.5+k*.8;blip(at,1180,1180,.06,.03,'sine',bus);blip(at+.1,1180,1180,.06,.025,'sine',bus)}}
+  bus.gain.setTargetAtTime(.0001,t+L-1,.4)},
+ /* a light far away grows: a rising tone and air pulled towards it, while the evening drains away */
+ approach(t){const L=this.dur??3.5;if(eveBus){eveBus.gain.cancelScheduledValues(t);eveBus.gain.setValueAtTime(eveBus.gain.value||.5,t);eveBus.gain.linearRampToValueAtTime(.25,t+L*.8)}
+  const o=osc('sine',180,t),o2=osc('triangle',181.5,t),g=gain();[o,o2].forEach(x=>x.frequency.exponentialRampToValueAtTime(820,t+L));g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.06,t+L*.9);g.gain.exponentialRampToValueAtTime(.0001,t+L+.05);o.connect(g);o2.connect(g);out(g,sfx,.5);play(o,t,L+.1);play(o2,t,L+.1);
+  const n=noise(t,L+.1),lp=filt('lowpass',150,.8),ng=gain();lp.frequency.setValueAtTime(150,t);lp.frequency.exponentialRampToValueAtTime(2600,t+L);ng.gain.setValueAtTime(.0001,t);ng.gain.exponentialRampToValueAtTime(.16,t+L*.95);ng.gain.exponentialRampToValueAtTime(.0001,t+L+.06);n.connect(lp);lp.connect(ng);out(ng,sfx,.3);
+  const sb=osc('sine',36,t),sg=gain();sb.frequency.exponentialRampToValueAtTime(58,t+L);sg.gain.setValueAtTime(.0001,t);sg.gain.exponentialRampToValueAtTime(.35,t+L);sg.gain.exponentialRampToValueAtTime(.0001,t+L+.1);sb.connect(sg);sg.connect(sfx);play(sb,t,L+.15)},
  click(t){click(t,2400,.16,sfx,.008)},
  decode(t){for(let k=0;k<14;k++){const tt=t+k*.03;blip(tt,1500+Math.random()*2800,1500+Math.random()*2800,.02,.018,'square')}}
 };
 /* how long the music stays dipped under each effect (seconds); 0 = no dip */
-const HOLD={destroy:6,warp:3.6,oracle:3.4,dice:1.2,coin:1.2,rare:1.4,rps:1.3,wrong:1.2,worked:.9,hitFate:.7,hitYou:.4,glitch:.8,jump:2,click:0,decode:0,statUp:0,statDown:0,energy:0,card:.3,heal:.3,flat:.4};
+const HOLD={evening:0,approach:3.5,destroy:6,warp:3.6,oracle:3.4,dice:1.2,coin:1.2,rare:1.4,rps:1.3,wrong:1.2,worked:.9,hitFate:.7,hitYou:.4,glitch:.8,jump:2,click:0,decode:0,statUp:0,statDown:0,energy:0,card:.3,heal:.3,flat:.4};
 
 function fx(name,o={}){
  if(!ready()||!FX[name])return;
