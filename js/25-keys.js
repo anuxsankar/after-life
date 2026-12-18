@@ -3,7 +3,7 @@
    After a new screen appears, a keyboard player's highlight lands on its first action, with a short guard so a
    held or double-tapped Space can't pick something unseen. Letters open the dock: W world right now, P party, O Oracle, Y 2026, J journey, B book, M menu. */
 (()=>{let kb=false,guardT=0;
-const ACT='.ch,.tr,[data-stance],.rps,[data-stake],[data-pick],.btn,#frow .fslot[tabindex],.board .dc';
+const ACT='.whatif,.ch,.tr,[data-stance],.rps,[data-stake],[data-pick],.btn,#frow .fslot[tabindex],.board .dc';
 const vis=el=>el.offsetParent!==null&&!el.disabled&&el.getAttribute('aria-disabled')!=='true'&&!el.closest('[hidden],.picked');
 function scope(){const o=$('#oracleov');if(o)return o.classList.contains('shown')?[o]:[];const r=$('#reward');if(r)return r.classList.contains('shown')?[r]:[];
  if(document.body.classList.contains('introOn')||!$('#menu').hidden||(!$('#sheet').hidden&&!$('#sheet').classList.contains('float')))return null;return [$('#panel'),$('#move')].filter(Boolean)}
@@ -41,5 +41,5 @@ new MutationObserver(()=>{['#oracleov','#reward'].forEach(q=>{const o=$(q);if(o&
 // a small hint the first time a run starts, and whenever a keyboard player arrives at a new run
 window.keyHint=()=>{if(matchMedia('(pointer:coarse)').matches||localStorage.getItem('al_kbhint')>2)return;localStorage.setItem('al_kbhint',(+localStorage.getItem('al_kbhint')||0)+1);
  const h=document.createElement('div');h.id='kbhint';h.innerHTML='<kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> move · <kbd>Space</kbd> choose · <kbd>P</kbd> cards · <kbd>O</kbd> Oracle · <kbd>M</kbd> menu';document.body.appendChild(h);
- requestAnimationFrame(()=>h.classList.add('on'));setTimeout(()=>{h.classList.remove('on');setTimeout(()=>h.remove(),500)},7000)};
+ requestAnimationFrame(()=>h.classList.add('on'));const bye=()=>{h.classList.remove('on');setTimeout(()=>h.remove(),500);removeEventListener('keydown',bye,true);removeEventListener('pointerdown',bye,true)};addEventListener('keydown',bye,true);addEventListener('pointerdown',bye,true);setTimeout(bye,5000)};
 })();

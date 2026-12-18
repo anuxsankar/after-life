@@ -232,3 +232,23 @@ Anu asked to look at how deck-builders handle card fights and simplify ours so n
 - Anu (same night): "we need to explain more about the choices and the consequences ... this is a space to explore the reasoning behind choices, not just for the stats, but ethics, morality and personal choices". So the cards now say in words what happens if it works and if it fails (OUT text), plus "Who pays". DECIDED (Anu, card): one "The dilemma" line per moment above the choices (data/dilemmas.js, 121 lines): a plain question, never telling the player which answer is right.
 - Anu (Dec 16): fate shown as Fate's hand (like Challenge Fate's rock-paper-scissors hands) throwing a die in the game's ASCII style, not a 3D cube; next attack box made louder (red); reserves get real card spaces, and empty reserve places are never filled with villagers.
 - Later layers proposed, not built: boss twists (one per boss, shown up front), each way to play bends the fight once, play two cards a round for players who want more.
+
+## Dec 18, 2026: paper theme and a lighter screen (v0.24, preview)
+- Paper is the default look: black text on warm off-white, four paper shades for order (page, zone, card, raised). Night (the old black look) stays as a Menu option. Art plates, title, end of time, warp, Oracle and "Humanity is over" stay dark in both.
+- One set of mid-tone accent colours works on both themes (Anu: "use colors that can be used in dark and white"). Bright era colours stay inside the art. Red only for loss.
+- Light layout is the default: story, dilemma and result first; works/fails sentences behind "What could happen"; way rule, why it matters and the rules fold away; side boxes start closed (Danger opens itself within 3 stops). Menu "Show more detail" brings everything back.
+- Squircle corners, pixel icons on zone labels, bigger chevrons on every fold.
+- The art box gives off a soft glow of its own colours (like YouTube's ambient mode).
+- New card frame: art plate with rarity gems, HIT/HEALTH stamps, name, stat chip, one flavour line, ability chip. Rare = blue edge, Epic = slow rainbow foil, Legendary = gold with a light sweep.
+- Toasts show one at a time for 6s; the key hint hides after the first key or tap.
+
+## Dec 18, 2026 (later): Anu's playtest of the v0.24 preview, round 2
+- Buttons on dark screens use dark text; buttons on paper always use the mid-tone era colour with off-white text.
+- The art glow is gone: the moment box gets a soft era-colour wash at the top that fades into the box colour.
+- More room under the art and inside the numbered choice cards. Chevrons 25% smaller.
+- Danger ahead (light layout) is two lines: the name, then distance and weakness. The card line shows only when the fight is near.
+- Oracle and reward overlays are paper too; the art plates stay dark.
+- Card backs: dark with an Art Nouveau frame (arched window, sun halo, vines, lily), edge colour by rarity.
+- Time jump: no page shake or warp. Every short text on screen decodes through glitch glyphs, and the art box tears with glitch rows and TV static (js/16b-jump-glitch.js).
+- Opening: the wallpaper fades into the void instead of cutting. Way cards, the detail sheet and Start are paper on the dark sky, and the warp ends in a paper iris, so the game does not surprise.
+- Opening sound: each wallpaper scene gets its own last-evening sound (city traffic and a horn, deep-sea hum and a whale, savanna wind and crickets, coast waves and a foghorn, orbit telemetry beeps), then a rising tone as the light grows, the muffled blast at the moment it hits, then the sad opening piece.

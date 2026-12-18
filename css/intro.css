@@ -144,3 +144,37 @@ body.endonly #ititle{font-size:clamp(30px,5vw,64px)}
  body:not(.picked) #chooser{top:max(318px,calc(100dvh - 424px));bottom:auto;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
  body.picked #chooser.on{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
 }
+
+/* ---------- Dec 18 round 2: the end of time meets the paper game (Anu) ----------
+   The sky stays dark (it follows the blast), but everything you read and touch here is already paper:
+   way cards, the detail sheet and the Start button. The warp then opens into paper, so the game never surprises. */
+html.paper .way{color:#1a1915;background:#f9f6f0;border:1px solid #c4bba8;border-radius:22px;corner-shape:squircle;padding:10px 10px 14px;box-shadow:0 18px 40px -22px #000}
+html.paper .way::before{inset:5px;border:1px dashed #dcd4c3;border-radius:18px;corner-shape:squircle}
+html.paper .way canvas.wcv{border-radius:14px;corner-shape:squircle;background:#05070a;margin-top:18px}
+html.paper .way .no{color:#857f72;top:10px;left:16px}
+html.paper .way .tag{color:#1f8074;background:#dcece7;padding:2px 7px;border-radius:8px;top:8px;right:12px}
+html.paper .way .tag.lk2{color:#55514a;background:#ece6da}
+html.paper .way>span.d{color:#55514a}
+html.paper .way .st{border-top-color:#dcd4c3}
+html.paper .way .st div{color:#55514a}
+html.paper .way .st u{background:#e6dfd1}html.paper .way .st u.on{background:#55514a}html.paper .way .st div.s u.on{background:#1f8074}html.paper .way .st div.s{color:#1f8074}
+html.paper .way:hover{border-color:#857f72}
+html.paper .way.on{border-color:#1f8074;box-shadow:0 0 0 2px #1f8074,0 22px 44px -18px #7fe0d488}
+html.paper .way[aria-disabled]{background:repeating-linear-gradient(45deg,#ece6da 0 6px,#f2eee5 6px 12px);border-color:#c4bba8}
+html.paper .way[aria-disabled] b{color:#857f72}html.paper .way[aria-disabled] span.d{color:#857f72}
+html.paper #wdetail{background:#f9f6f0;color:#1a1915;border:1px solid #c4bba8;border-radius:22px;corner-shape:squircle;padding:18px 22px;box-shadow:0 24px 50px -24px #000}
+html.paper #wdetail .dv h3,html.paper #wdetail .dv p{color:#1a1915}
+html.paper #wdetail .dv .lead,html.paper #wdetail .dl h4,html.paper #wdetail .dl li{color:#55514a}
+html.paper #wdetail .dl li i{color:#1f8074}html.paper #wdetail .dl.bad li i{color:#dc2c1b}
+html.paper #wdetail .dgo .btn{background:#1f8074;color:#fffdf8;border-radius:12px;corner-shape:squircle}
+html.paper #wdetail .dgo .btn[disabled]{background:#e6dfd1;color:#857f72}
+html.paper #wdetail .dgo small{color:#55514a}html.paper #wdetail .dgo small b{color:#dc2c1b}
+html.paper #chooser h2{background:#f9f6f0;color:#1a1915;border-radius:10px;corner-shape:squircle;padding:4px 12px;font-size:12px;letter-spacing:.08em}
+html.paper #iprev,html.paper #inext{background:#f9f6f0;color:#1a1915;border-color:#c4bba8}
+/* the story text uses the title's pixel type */
+#ie1{font-family:"Departure Mono",monospace;letter-spacing:.02em}
+#istory{font-size:18px}
+/* the warp opens into paper: a pale iris from the centre, then the game fades in under it */
+html.paper #iflash.dark{background:#e9e3d6}
+/* the wallpaper hands over to the void with a slow fade instead of a cut */
+#iwallout.out{opacity:0;transition:opacity 1.4s ease;pointer-events:none}
